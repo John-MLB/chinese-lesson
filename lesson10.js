@@ -109,8 +109,9 @@ const mountainWords=[
 function practice(id) {
  const title=sections.find(s=>s[0]===id)[1];
  const bodies={
-  write:()=>art('lesson10-strokes','十五個生字的筆順圖','stroke-chart')+
-   '<p class="visually-hidden">幻、牙、龐、旋、芝、搓、扁、盜、榮、瞬、邁、富、驗、困、遍</p>',
+  write:()=>`<div class="writing-grid">${Object.keys(lesson10Writing).map(char=>
+   `<button type="button" data-writing-card="${char}" aria-label="${char}，放大筆順字卡" aria-haspopup="dialog">${strokeCard(char)}</button>`
+  ).join('')}</div>`,
   recognize:()=>`<p class="practice-lead">念一念，認識有<mark>扁</mark>的字。</p><div class="lesson10-glyphs">${[['扁','ㄅㄧㄢˇ'],['偏','ㄆㄧㄢ'],['編','ㄅㄧㄢ'],['騙','ㄆㄧㄢˋ'],['遍','ㄅㄧㄢˋ'],['篇','ㄆㄧㄢ'],['匾','ㄅㄧㄢˇ'],['翩','ㄆㄧㄢ']].map(([glyph,sound])=>classroomVocabulary.annotatedTitle(glyph,sound)).join('')}</div>
    <p><mark>翩翩</mark>飛起把舞<mark>編</mark>，<br><mark>編</mark>織夢幻如詩<mark>篇</mark>。</p><p>牌<mark>匾</mark>內容已傳<mark>遍</mark>，<br>不<mark>偏</mark>頗也不欺<mark>騙</mark>。</p>`,
   words:()=>`<p class="practice-lead">讀一讀和「山、水」有關的詞語，你有什麼發現呢？</p><p>喜愛大自然的王爺爺，年輕時到處<mark>遊山玩水</mark>。為了探訪各地的<mark>奇山異水</mark>，就算千里迢迢、<mark>跋山涉水</mark>，也樂此不疲。後來，他找到一個<mark>依山傍水</mark>的村落住下來，終日和<mark>青山綠水</mark>相伴，過著逍遙自在的生活。</p><div class="lesson10-word-definitions">${mountainWords.map(([word,def])=>`<p><mark>${word}</mark>　${def}</p>`).join('')}</div><p>你還知道哪些和「山、水」有關的四字詞語呢？說一說這些詞語的意思。</p>`,
@@ -148,6 +149,108 @@ function shapeNote(char){
  const rows=lesson10Glyphs[char][2];
  return {category:'字音字形辨析',title:char,html:`<div class="shape-comparison"><div class="shape-brace" aria-hidden="true"><svg viewBox="0 0 44 22"><path d="M0 17H7Q20 17 22 4Q24 17 37 17H44"/></svg></div><div class="shape-grid">${rows.map(([glyph,sound,...examples])=>`<section><h3>${classroomVocabulary.annotatedTitle(glyph,sound)}</h3>${examples.map(example=>`<p>${example}</p>`).join('')}</section>`).join('')}</div></div>`};
 }
+function strokeCard(char) {
+ const index=Object.keys(lesson10Writing).indexOf(char);
+ const x=100-50*(index%3);
+ const y=25*Math.floor(index/3);
+ return `<span class="writing-stroke" role="img" aria-label="${char}的筆順字卡" style="background-position:${x}% ${y}%"></span>`;
+}
+
+const writingDialog=document.querySelector('#writing-study');
+const writingTitle=writingDialog.querySelector('h2');
+const writingContent=writingDialog.querySelector('.writing-content');
+const writingBack=writingDialog.querySelector('[data-writing-back]');
+const writingClose=writingDialog.querySelector('[data-writing-close]');
+const writingLabels={ card:'筆順字卡', meanings:'字義教學', idioms:'生字成語教學', shape:'字音字形辨似', example:'例句' };
+const dictionaryLink=(id,label='教育部辭典')=>
+ `<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=${id}&amp;la=0&amp;powerMode=0" target="_blank" rel="noopener noreferrer">${label}</a>`;
+let writingChar;
+let writingOpener;
+const writingStack=[];
+
+function studyColumns(markup) {
+ return `<div class="writing-columns">${markup}</div>`;
+}
+function writingView({kind, example, definition, source}) {
+ const [sourceId,context,senses,idioms]=lesson10Writing[writingChar];
+ if(kind==='card'){
+  const topics=['meanings','idioms'];
+  if(lesson10Glyphs[writingChar])topics.push('shape');
+  return `<div class="writing-card-view">${strokeCard(writingChar)}<div class="writing-topics" role="group" aria-label="延伸教學">
+    ${topics.map(topic=>`<button type="button" data-writing-topic="${topic}">${writingLabels[topic]}</button>`).join('')}
+   </div></div>`;
+ }
+ if(kind==='shape')return shapeNote(writingChar).html;
+ if(kind==='meanings'){
+  return studyColumns(senses.map(([id,meaning,terms],index)=>{
+   const heading=index===0?`課文用義「${context}」`:`字義 ${index+1}`;
+   return `<section><h3>${heading}</h3><p>${meaning}</p>
+    <div class="writing-terms">${terms.map(([term],i)=>`<button type="button" data-writing-term="${index}:${i}">${term}</button>`).join('')}</div>
+    ${dictionaryLink(id,id===sourceId?'教育部單字詞條':'教育部相關詞條')}</section>`;
+  }).join(''));
+ }
+ if(kind==='idioms'){
+  return studyColumns(idioms.length
+   ?idioms.map(([id,term,meaning],i)=>`<section><h3><button type="button" data-writing-idiom="${i}">${term}</button></h3>
+    <p>${meaning}</p>${dictionaryLink(id,'教育部成語詞條')}</section>`).join('')
+   :`<section><p>這個字在常用成語中較少見，可以回到字義教學讀造詞和例句。</p>${dictionaryLink(sourceId)}</section>`);
+ }
+ return studyColumns(`<section>${definition?`<h3>意思</h3><p>${definition}</p>`:''}
+  <h3>例句</h3><p class="writing-example">${example}</p>${source?dictionaryLink(source,'教育部成語詞條'):''}</section>`);
+}
+
+function renderWritingView(focusTarget) {
+ const view=writingStack.at(-1);
+ writingTitle.textContent=view.term?`${view.term}｜例句`:`${writingChar}｜${writingLabels[view.kind]}`;
+ writingContent.innerHTML=writingView(view);
+ writingBack.hidden=writingStack.length===1;
+ if(!writingBack.hidden)writingBack.textContent='返回'+writingLabels[writingStack.at(-2).kind];
+ if(view.kind!=='card')annotateLesson10(writingContent);
+ writingContent.scrollTo(view.scrollLeft||0,view.scrollTop||0);
+ (focusTarget&&writingContent.querySelector(focusTarget)||writingTitle).focus({preventScroll:true});
+}
+function pushWritingView(view,attribute,value){
+ const previous=writingStack.at(-1);
+ previous.returnTo=`[data-writing-${attribute}="${value}"]`;
+ previous.scrollLeft=writingContent.scrollLeft;
+ previous.scrollTop=writingContent.scrollTop;
+ writingStack.push(view);
+ renderWritingView();
+}
+writingContent.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const {writingTopic,writingTerm,writingIdiom}=button.dataset;
+ const [,,senses,idioms]=lesson10Writing[writingChar];
+ if(writingTopic)pushWritingView({kind:writingTopic},'topic',writingTopic);
+ if(writingTerm){
+  const [sense,index]=writingTerm.split(':').map(Number);
+  const [term,example]=senses[sense][2][index];
+  pushWritingView({kind:'example',term,example},'term',writingTerm);
+ }
+ if(writingIdiom!==undefined){
+  const [source,term,definition,example]=idioms[Number(writingIdiom)];
+  pushWritingView({kind:'example',term,definition,example,source},'idiom',writingIdiom);
+ }
+});
+function backWritingView(){
+ writingStack.pop();
+ renderWritingView(writingStack.at(-1).returnTo);
+}
+writingBack.onclick=backWritingView;
+writingClose.onclick=()=>writingDialog.close();
+writingDialog.addEventListener('cancel',event=>{
+ if(writingStack.length>1){
+  event.preventDefault();
+  backWritingView();
+ }
+});
+writingDialog.addEventListener('close',()=>{
+ if(writingOpener?.isConnected)writingOpener.focus({preventScroll:true});
+ writingOpener=null;
+ writingStack.length=0;
+});
+
 function toggleRhetoric(button){
  const stanza=button.closest(".lesson10-verse");
  const key=button.dataset.rhetoric;
@@ -186,6 +289,7 @@ function render() {
  lessonInk.beforeChange();
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
+ if(writingDialog.open)writingDialog.close();
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
@@ -211,6 +315,16 @@ function render() {
 }
 
 app.addEventListener('click',event=>{
+ const writingCard=event.target.closest('[data-writing-card]');
+ if(writingCard){
+  writingOpener=writingCard;
+  writingChar=writingCard.dataset.writingCard;
+  writingStack.length=0;
+  writingStack.push({kind:'card'});
+  writingDialog.showModal();
+  renderWritingView();
+  return;
+ }
  const opener=event.target.closest('[data-middle-east]');
  if(opener){
   movieOpener=opener;
@@ -231,7 +345,7 @@ app.addEventListener('click',event=>{
  }
 });
 document.addEventListener('keydown',event=>{
- if(dialog.open||movieDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
+ if(dialog.open||movieDialog.open||writingDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
  const step={ArrowLeft:'1',ArrowRight:'-1'}[event.key];
  if(!step)return;
  const button=document.querySelector(`[data-step="${step}"]:not([hidden]):not(:disabled)`);

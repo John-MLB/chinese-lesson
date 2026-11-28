@@ -366,3 +366,143 @@
 :is(.art-cave,.art-genie) .mark-repeat .rhetoric-repeat { top: calc(100% + 8px); left: 0; }
 :is(.art-cave,.art-genie) .mark-personify .rhetoric-personify { top: calc(100% + 8px); left: 57px; }
 .art-genie .verse-line:has(.rhetoric-buttons) { margin-right: .8em; }
+
+.writing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  direction: rtl;
+  gap: 8px;
+  width: min(100%, 640px, 72vh);
+  margin-inline: auto;
+}
+.writing-grid button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.writing-grid button:hover, .writing-grid button:focus-visible {
+  outline: 3px solid #ba760f;
+  outline-offset: 2px;
+}
+.writing-stroke {
+  display: block;
+  width: 100%;
+  aspect-ratio: 191 / 126;
+  background-image: url(lesson10-strokes.webp);
+  background-size: 300% 500%;
+  background-repeat: no-repeat;
+}
+
+#writing-study {
+  box-sizing: border-box;
+  width: 96vw;
+  max-width: none;
+  height: 94dvh;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 2px solid #56796e;
+  border-radius: 20px;
+  background: #faf7ee;
+  color: #173c36;
+  overflow: hidden;
+  font-family: var(--font-kai);
+}
+#writing-study[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#writing-study::backdrop { background: #14363166; backdrop-filter: blur(3px); }
+#writing-study > header, #writing-study > footer {
+  position: static;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 8px clamp(12px, 2vw, 30px);
+  background: #fffdf8;
+}
+#writing-study > header { border-block-end: 1px solid #c6d5ca; }
+#writing-study > footer { border-block-start: 1px solid #c6d5ca; }
+#writing-title { margin: 0; font: 700 clamp(21px, 3vw, 38px)/1.2 var(--font-kai); outline: none; }
+#writing-study button { font-family: inherit; cursor: pointer; }
+#writing-study button:focus-visible, #writing-study a:focus-visible { outline: 3px solid #bb720e; outline-offset: 3px; }
+#writing-study [data-writing-back], #writing-study [data-writing-close], .writing-topics button {
+  border: 2px solid #286a57;
+  border-radius: 10px;
+  padding: 5px 14px;
+  color: #164438;
+  background: #eaf3e6;
+  font-size: clamp(18px, 2.1vw, 31px);
+}
+#writing-study [data-writing-close] {
+  margin-inline-start: auto;
+  min-width: 48px;
+  font: 400 clamp(30px, 4vw, 48px)/1 system-ui, sans-serif;
+}
+.writing-content { min-height: 0; overflow: auto; padding: 12px; }
+.writing-content:has(.writing-columns) { direction: rtl; }
+.writing-card-view {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+.writing-card-view .writing-stroke {
+  width: min(100%, 840px, calc((94dvh - 205px) * 191 / 126));
+  min-width: min(100%, 220px);
+  box-shadow: 0 0 0 1px #bdc8b8, 0 6px 16px #284a3322;
+}
+.writing-topics { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.writing-columns {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  box-sizing: border-box;
+  height: 100%;
+  gap: 14px;
+  margin-inline: auto;
+  padding: 4px;
+}
+.writing-columns section {
+  direction: ltr;
+  writing-mode: vertical-rl;
+  height: 100%;
+  min-height: 250px;
+  box-sizing: border-box;
+  padding: .55em .65em;
+  border: 1px solid #a7c2b1;
+  border-radius: 12px;
+  background: #fffdf6;
+  font: 400 clamp(24px, 4.15vmin, 42px)/1.55 var(--font-kai);
+}
+.writing-columns h3 { margin: 0 0 0 .45em; color: #235646; font-size: 1em; }
+.writing-columns p { margin: 0 0 0 .6em; }
+.writing-columns a { display: inline-block; font-size: .64em; color: #235646; }
+.writing-columns button {
+  writing-mode: vertical-rl;
+  padding: .2em .1em;
+  border: 1px solid #92b9c8;
+  border-radius: 8px;
+  background: #ebf6fd;
+  color: #005e93;
+  font: inherit;
+}
+.writing-terms { display: inline-flex; flex-direction: column; gap: .34em; margin-left: .52em; vertical-align: top; }
+.writing-columns .writing-example { font-size: 1.15em; }
+#writing-study .shape-comparison { margin-top: 6vh; }
+#writing-study .shape-grid h3 { margin: 0 0 10px; font: 400 45px/1.1 var(--font-kai); }
+#writing-study .shape-grid p {
+  writing-mode: vertical-rl;
+  display: inline-block;
+  margin: 0 2px;
+  vertical-align: top;
+  font: 400 38px/1.48 var(--font-kai);
+}
+@media (max-width: 550px) {
+  .writing-topics { gap: 4px; }
+  .writing-topics button { padding-inline: 6px; }
+  #writing-study .shape-comparison { margin-top: 10px; }
+}
