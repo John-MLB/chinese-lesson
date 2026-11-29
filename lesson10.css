@@ -516,9 +516,10 @@ body.sentence-practice-page { background: #fff; }
 }
 .sentence-practice-board {
   display: grid;
-  width: 84%;
-  margin-inline: auto;
-  grid-template-columns: repeat(8, minmax(max-content, 1fr));
+  width: 55%;
+  margin-inline: 0 auto;
+  grid-template-columns: max-content max-content max-content minmax(max-content, 1fr) max-content max-content;
+  justify-content: start;
   align-items: start;
   justify-items: center;
   gap: clamp(10px, 1vw, 20px);
@@ -538,8 +539,13 @@ body.sentence-practice-page { background: #fff; }
 .sentence-quote {
   font: 700 calc(var(--sentence-font) * 1.04)/1.4 var(--font-kai);
 }
+.sentence-source-line {
+  display: flex;
+  align-items: flex-end;
+  gap: .3em;
+}
 .sentence-citation {
-  font: 400 calc(var(--sentence-font) * .48)/1.4 var(--font-kai);
+  font: 400 calc(var(--sentence-font) * .32)/1.4 var(--font-kai);
 }
 .sentence-citation > span { text-combine-upright: all; }
 .sentence-heading {
@@ -564,9 +570,11 @@ body.sentence-practice-page { background: #fff; }
 }
 .sentence-heading .sentence-reveal:disabled { opacity: .45; cursor: default; }
 .sentence-pattern {
-  grid-column: span 2;
-  justify-self: stretch;
-  min-width: calc(var(--sentence-font) * 2.1);
+  width: max(10.5vw, calc(var(--sentence-font) * 2.35));
+}
+.sentence-heading [aria-pressed="true"] {
+  color: white;
+  background: var(--green);
 }
 .sentence-pattern-step {
   display: grid;

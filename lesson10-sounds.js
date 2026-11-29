@@ -5,6 +5,7 @@ window.lesson10Phrases={"為了":{"0":"ㄨㄟˋ"},"為你":{"0":"ㄨㄟˋ"},"芝
 Object.assign(lesson10Sounds, {
  習:'ㄒㄧˊ', 性:'ㄒㄧㄥˋ', 組:'ㄗㄨˇ', 脆:'ㄘㄨㄟˋ', 鮮:'ㄒㄧㄢ'
 });
+Object.assign(lesson10Sounds, {翠:"ㄘㄨㄟˋ",綠:"ㄌㄩˋ",青:"ㄑㄧㄥ",蛙:"ㄨㄚ",池:"ㄔˊ"});
 Object.assign(lesson10Phrases, {
  '4行':{1:'ㄏㄤˊ'}
 });

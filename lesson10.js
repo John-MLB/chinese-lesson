@@ -112,13 +112,14 @@ function sentencePractice() {
   <div class="sentence-practice-board">
    <section class="sentence-practice-panel sentence-source">
     <h2>短語練習</h2>
-    <p class="sentence-quote">奇幻旋律在耳邊</p>
-    <p class="sentence-citation">課本<span>109</span>頁，第<span>4</span>行</p>
+    <div class="sentence-source-line"><p class="sentence-quote">奇幻旋律在耳邊</p>
+    <p class="sentence-citation">課本<span>109</span>頁，第<span>4</span>行</p></div>
    </section>
    <section class="sentence-practice-panel sentence-reveal-panel">
     <div class="sentence-heading">
      <h2>詞性組成</h2>
-     <button type="button" class="sentence-reveal" data-reveal-next aria-controls="sentence-pattern" aria-label="顯示下一組詞性" title="顯示下一組詞性">＋</button>
+     <button type="button" class="sentence-reveal" data-pattern-move="1" aria-controls="sentence-pattern" aria-label="顯示下一組詞性" title="顯示下一組詞性">＋</button>
+     <button type="button" class="sentence-reveal" data-pattern-move="-1" aria-controls="sentence-pattern" aria-label="收回一組詞性" title="收回一組詞性" disabled>−</button>
     </div>
     <div class="sentence-pattern" id="sentence-pattern" aria-live="polite">
      ${[['形容詞','奇幻'],['名詞','旋律'],['在','在'],['名詞','耳邊']].map(([role,word],index)=>
@@ -131,11 +132,12 @@ function sentencePractice() {
    <section class="sentence-practice-panel sentence-reveal-panel">
     <div class="sentence-heading">
      <h2>例句</h2>
-     <button type="button" class="sentence-reveal" data-reveal-next aria-controls="sentence-examples" aria-label="顯示下一個例句" title="顯示下一個例句">＋</button>
+     ${[1,2,3].map(n=>`<button type="button" class="sentence-reveal" data-example="${n}" aria-controls="sentence-examples" aria-pressed="false" aria-label="顯示例句${n}">${n}</button>`).join('')}
     </div>
-    <div class="sentence-examples" id="sentence-examples" data-reveal-replace aria-live="polite">
+    <div class="sentence-examples" id="sentence-examples" aria-live="polite">
      <p data-reveal-step hidden>清脆鈴聲在門外</p>
      <p data-reveal-step hidden>鮮紅番茄在桌上</p>
+     <p data-reveal-step hidden>翠綠青蛙在池邊</p>
     </div>
    </section>
   </div>

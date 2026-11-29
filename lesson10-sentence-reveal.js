@@ -1,17 +1,18 @@
-/* Build the grammar pattern cumulatively and show examples one at a time. */
 document.addEventListener('click', event => {
- const button = event.target.closest('[data-reveal-next]');
+ const button = event.target.closest('[data-pattern-move], [data-example]');
  if (!button) return;
  const group = document.getElementById(button.getAttribute('aria-controls'));
- if (group.hasAttribute('data-reveal-replace')) {
-  const steps = [...group.querySelectorAll('[data-reveal-step]')];
-  const current = steps.findIndex(step => !step.hidden);
-  if (current !== -1) steps[current].hidden = true;
-  steps[(current + 1) % steps.length].hidden = false;
+ const steps = [...group.querySelectorAll('[data-reveal-step]')];
+ if (button.hasAttribute('data-example')) {
+  const selected = Number(button.dataset.example) - 1;
+  steps.forEach((step, index) => { step.hidden = index !== selected; });
+  button.parentElement.querySelectorAll('[data-example]').forEach(choice => {
+   choice.setAttribute('aria-pressed', String(choice === button));
+  });
   return;
  }
- const next = group.querySelector('[data-reveal-step][hidden]');
- if (!next) return;
- next.hidden = false;
- button.disabled = !group.querySelector('[data-reveal-step][hidden]');
+ const count = steps.filter(step => !step.hidden).length + Number(button.dataset.patternMove);
+ steps.forEach((step, index) => { step.hidden = index >= count; });
+ button.parentElement.querySelector('[data-pattern-move="1"]').disabled = count >= steps.length;
+ button.parentElement.querySelector('[data-pattern-move="-1"]').disabled = count <= 0;
 });
