@@ -5,43 +5,101 @@
  const text = dialog.querySelector('.carpet-text');
  const control = name => dialog.querySelector('[data-story-' + name + ']');
  const seek = dialog.querySelector('input');
+ const stories = {
+  carpet: {
+   title: '三位王子和一張飛毯', cues: carpetStoryPages,
+   art: 'lesson10-carpet-art', audio: 'lesson10-carpet-story.mp3?v=2'
+  },
+  sesame: {
+   title: '阿里巴巴與四十大盜', cues: sesameStoryPages,
+   art: 'lesson10-sesame-art', audio: 'lesson10-sesame-story.mp3?v=1',
+   source: 'https://en.wikisource.org/wiki/Ali_Baba,_or,_the_Forty_Thieves',
+   illustrations: [
+    ['阿里巴巴躲進樹上', '山下來了一隊騎馬的人'],
+    ['首領對岩壁喊出暗語', '石壁敞開，出現洞口'],
+    ['阿里巴巴發現洞裡的財寶', '驢背上的柴蓋住了金幣'],
+    ['卡西姆帶著騾子上山', '他把寶物一袋袋堆到門邊'],
+    ['卡西姆忘了暗語，困在洞裡', '大盜已經回到山腳'],
+    ['莫吉安娜發現門上的記號', '整排門上都有相同的白色記號'],
+    ['假扮油商的首領帶來大油甕', '莫吉安娜聽見甕裡有人說話'],
+    ['莫吉安娜認出再次登門的首領', '莫吉安娜與阿里巴巴的兒子舉行婚禮']
+   ]
+  }
+ };
+ let story;
  const words = [];
  const pages = [];
  const finish = control('finish');
  const narrator = control('narrator');
+ let page = -1, word = -1, frame = 0;
  function artPath(index, side) {
-  return 'lesson10-carpet-art/' + String(index + 1).padStart(2, '0') + '-' + side + '.webp';
+  return story.art + '/' + String(index + 1).padStart(2, '0') + '-' + side + '.webp';
  }
- for (const [page, paragraphs] of carpetStoryPages.entries()) {
+ function loadStory(nextStory) {
+  if (story === nextStory) return;
+  story = nextStory;
+  audio.pause();
+  cancelAnimationFrame(frame);
+  page = word = -1;
+  words.length = pages.length = 0;
+  for (const [index, paragraphs] of story.cues.entries()) {
+   const start = words.length;
+   for (const paragraph of paragraphs) {
+    for (const [label, ms, reading] of paragraph) {
+     words.push({label, ms, reading, page: index});
+    }
+   }
+   pages.push({paragraphs, start});
+  }
+  control('title').textContent = story.title;
+  const source = control('source');
+  source.hidden = !story.source;
+  if (story.source) source.href = story.source;
+  else source.removeAttribute('href');
+  audio.src = story.audio;
+ }
+ function buildPage(entry) {
   const section = document.createElement('section');
-  const start = words.length;
-  for (const paragraph of paragraphs) {
+  let offset = entry.start;
+  for (const paragraph of entry.paragraphs) {
    const p = document.createElement('p');
-   for (const [label, ms] of paragraph) {
+   for (let i = 0; i < paragraph.length; i++) {
+    const cue = words[offset++];
     const span = document.createElement('span');
     span.className = 'carpet-word';
-    span.textContent = label;
+    if (cue.reading) {
+     const sounds = cue.reading.split(' ');
+     let soundIndex = 0;
+     for (const char of cue.label) {
+      if (/\p{Script=Han}/u.test(char)) {
+       const ruby = document.createElement('ruby');
+       ruby.className = 'lesson-reading zhuyin-vertical';
+       ruby.innerHTML = classroomVocabulary.annotatedTitle(char, sounds[soundIndex++]);
+       span.append(ruby);
+      } else span.append(char);
+     }
+    } else span.textContent = cue.label;
+    cue.span = span;
     p.append(span);
-    words.push({ms, page, span});
    }
    section.append(p);
   }
-  pages.push({section, start});
+  return section;
  }
- let page = -1, word = -1, frame = 0;
  function showPage(n) {
   if (page === n) return;
   page = n;
-  const section = pages[n].section;
+  const section = pages[n].section ??= buildPage(pages[n]);
   text.replaceChildren(section);
   for (const side of ['left', 'right']) {
+   control(side).alt = story.illustrations?.[n][side === 'left' ? 0 : 1] ?? '';
    control(side).src = artPath(n, side);
    if (n + 1 < pages.length) {
     const preload = new Image();
     preload.src = artPath(n + 1, side);
    }
   }
-  if (!section.dataset.annotated) {
+  if (!words[pages[n].start].reading && !section.dataset.annotated) {
    annotateLesson10(section);
    section.dataset.annotated = 'true';
   }
@@ -114,7 +172,9 @@
  window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
  window.addEventListener('pagehide', () => { audio.pause(); });
  document.addEventListener('click', event => {
-  if (!event.target.closest('[data-carpet-story]')) return;
+  const trigger = event.target.closest('[data-reading-story]');
+  if (!trigger) return;
+  loadStory(stories[trigger.dataset.readingStory]);
   dialog.showModal();
   control('play').focus();
   jump(0);

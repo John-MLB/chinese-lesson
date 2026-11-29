@@ -86,11 +86,15 @@ function markedText(text,page,line,token){
 }
 function lineMarkup(line, stanza, index) {
  const hasRhetoric=index===0 && stanza>=2 && stanza<=4;
+ const readingStory = stanza === 2 ? 'carpet' : stanza === 3 ? 'sesame' : '';
+ const storyButton = hasRhetoric && readingStory
+  ? `<button type="button" data-reading-story="${readingStory}" ${stanza===2?'data-carpet-story':''} aria-haspopup="dialog" aria-controls="carpet-story">故事</button>`
+  : '';
  const mediaLinks=stanza===1&&index===3
   ? `<div class="lesson10-media"><a href="https://docs.google.com/document/d/1u8ZncBwNWFHqeUYCF2pceQCLBJuj38yuhu3pPdD16po/edit?usp=drivesdk&amp;ouid=108673303949062286007" target="_blank" rel="noopener noreferrer">音樂</a>
     <a href="https://youtu.be/zrWLyjv_JBw" target="_blank" rel="noopener noreferrer">101夜故事影片</a><button type="button" data-middle-east aria-haspopup="dialog">中東世界</button></div>`
   : '';
- return `<div class="verse-line"><small aria-hidden="true">${index+1}</small><div class="verse-text">${hasRhetoric?'<span class="rhetoric-repeat">類疊修辭</span><span class="rhetoric-personify">轉化修辭</span>':''}${markedText(line,108+stanza,index+1,i=>`l${stanza}-r${index}-c${i}`)}</div>${mediaLinks}${hasRhetoric?`<div class="rhetoric-buttons" role="group" aria-label="修辭標記"><button type="button" data-rhetoric="repeat" aria-label="類疊修辭" aria-pressed="false">修辭</button><button type="button" data-rhetoric="personify" aria-label="轉化修辭" aria-pressed="false">修辭</button>${stanza===2?'<button type="button" data-carpet-story aria-haspopup="dialog">故事</button>':''}</div>`:''}</div>`;
+ return `<div class="verse-line"><small aria-hidden="true">${index+1}</small><div class="verse-text">${hasRhetoric?'<span class="rhetoric-repeat">類疊修辭</span><span class="rhetoric-personify">轉化修辭</span>':''}${markedText(line,108+stanza,index+1,i=>`l${stanza}-r${index}-c${i}`)}</div>${mediaLinks}${hasRhetoric?`<div class="rhetoric-buttons" role="group" aria-label="課文補充"><button type="button" data-rhetoric="repeat" aria-label="類疊修辭" aria-pressed="false">修辭</button><button type="button" data-rhetoric="personify" aria-label="轉化修辭" aria-pressed="false">修辭</button>${storyButton}</div>`:''}</div>`;
 }
 function reader(index) {
  const page = index===0?'108':stanzas[index-1][1];
