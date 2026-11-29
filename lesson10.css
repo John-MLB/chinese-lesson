@@ -574,7 +574,7 @@ body.sentence-practice-page { background: #fff; }
 .sentence-pattern {
   width: max(10.5vw, calc(var(--sentence-font) * 2.35));
 }
-.sentence-heading [aria-pressed="true"] {
+.sentence-heading .sentence-reveal[aria-pressed="true"] {
   color: white;
   background: var(--green);
 }
@@ -599,6 +599,7 @@ body.sentence-practice-page { background: #fff; }
   min-width: calc(var(--sentence-font) * 1.5);
 }
 .sentence-examples p {
+  color: #b52227;
   font: 400 calc(var(--sentence-font) * 1.04)/1.48 var(--font-kai);
 }
 

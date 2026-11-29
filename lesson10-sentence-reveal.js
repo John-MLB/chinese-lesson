@@ -5,18 +5,21 @@ document.addEventListener('click', event => {
  if (button.hasAttribute('data-other')) {
   const phrases = [...group.children];
   const turn = Number(group.dataset.turn || 0);
-  const active = Math.floor(turn / 2);
+  const active = Math.floor(turn / 4);
   phrases.forEach((phrase, index) => {
    phrase.hidden = index !== active;
-   phrase.querySelector('[data-ending]').hidden = turn % 2 === 0;
+   for (const word of phrase.querySelectorAll('[data-stage]')) {
+    word.hidden = Number(word.dataset.stage) > turn % 4 + 1;
+   }
   });
-  group.dataset.turn = (turn + 1) % (phrases.length * 2);
+  group.dataset.turn = (turn + 1) % (phrases.length * 4);
   return;
  }
  const steps = [...group.querySelectorAll('[data-reveal-step]')];
  if (button.hasAttribute('data-example')) {
-  steps[Number(button.dataset.example) - 1].hidden = false;
-  button.setAttribute('aria-pressed', 'true');
+  const example = steps[Number(button.dataset.example) - 1];
+  example.hidden = !example.hidden;
+  button.setAttribute('aria-pressed', String(!example.hidden));
   return;
  }
  const count = steps.filter(step => !step.hidden).length + Number(button.dataset.patternMove);
