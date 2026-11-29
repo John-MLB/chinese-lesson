@@ -7,7 +7,7 @@
  <link rel="stylesheet" href="classroom-layout.css">
  <link rel="stylesheet" href="ink.css?v=7">
  <link rel="stylesheet" href="lesson9.css?v=7">
- <link rel="stylesheet" href="lesson10.css?v=36">
+ <link rel="stylesheet" href="lesson10.css?v=37">
  <link rel="stylesheet" href="classroom-vocabulary.css?v=2">
 </head>
 <body data-lesson="lesson10">
@@ -22,6 +22,21 @@
   <button type="button" data-writing-close aria-label="關閉，回到我會寫字">×</button>
  </footer>
 </dialog>
+<dialog id="carpet-story" aria-labelledby="carpet-title">
+ <div class="carpet-book">
+  <div class="carpet-heading"><h2 id="carpet-title">三位王子和一張飛毯</h2><button type="button" data-story-close>回到課文 ×</button></div>
+  <div class="carpet-sheet"><div class="carpet-text"></div></div>
+  <div class="carpet-controls">
+   <button type="button" data-story-play>開始朗讀</button>
+   <button type="button" data-story-restart>從頭聽</button>
+   <input type="range" min="0" max="145" step=".05" value="0" aria-label="朗讀進度">
+   <span data-story-clock>0:00</span>
+   <button type="button" data-story-back>上一頁</button><span data-story-page></span><button type="button" data-story-next>下一頁</button>
+  </div>
+  <p role="status" data-story-status hidden></p>
+ </div>
+ <audio preload="none" src="lesson10-carpet-story.mp3"></audio>
+</dialog>
 <dialog id="middle-east-video" aria-labelledby="middle-east-title">
  <video controls playsinline preload="none" src="Keelung-Middle-East-Living-Map.mp4" aria-label="從基隆飛到中東"></video>
  <p data-video-error role="status" hidden>影片載入失敗，請重新整理後再試。</p>
@@ -35,10 +50,12 @@
 <script src="lesson9.js?v=7"></script>
 <script src="classroom-route.js?v=1"></script>
 <script src="classroom-vocabulary.js?v=2"></script>
-<script src="lesson10-sounds.js?v=16"></script>
+<script src="lesson10-sounds.js?v=17"></script>
 <script src="lesson10-study.js?v=1"></script>
 <script src="lesson10-writing-data.js?v=1"></script>
-<script src="lesson10.js?v=30"></script>
+<script src="lesson10.js?v=31"></script>
 <script src="lesson10-sentence-reveal.js?v=8"></script>
+<script src="lesson10-carpet-cues.js"></script>
+<script src="lesson10-carpet-story.js"></script>
 </body>
 </html>
