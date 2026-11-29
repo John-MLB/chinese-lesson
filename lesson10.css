@@ -626,12 +626,12 @@ body.sentence-practice-page { background: #fff; }
 .idiom-source small span { text-combine-upright:all; }
 .idiom-writing h3 { font-size:44px; }
 .idiom-blocks { display:flex; flex-direction:row-reverse; gap:12px; flex:1; min-width:0; height:100%; }
-.idiom-block { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-end; border:1px solid #aeccc3; border-radius:12px; padding:9px; background:#fff; }
+.idiom-block { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-end; border:1px solid #aeccc3; border-radius:12px; padding:9px 20px 9px 9px; background:#fff; }
 .idiom-block .sentence-reveal { min-height:32px; padding:2px 10px; border-radius:6px; font:20px/1.2 var(--font-kai); }
 .idiom-block [aria-pressed="true"] { background:var(--green); color:white; }
 .idiom-block .idiom-lines,#idiom-more { height:calc(100% - 40px); margin-top:6px; }
 #idiom-more { width:100%; display:flex; flex-direction:row-reverse; }
 #idiom-more .idiom-lines { height:100%; margin:0; }
-.idiom-lines { font:400 var(--idiom-body-size)/1.35 var(--font-kai); color:#b52227; }
+.idiom-lines { font:400 calc(var(--idiom-body-size) * 1.2)/1.35 var(--font-kai); color:#b52227; }
 
 .blink-situation { color:#b52227; }
