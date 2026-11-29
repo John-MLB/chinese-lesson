@@ -159,8 +159,8 @@ const idiomPrompts = [
 ];
 function idiomPractice(page) {
  const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
- if(page===1)return `<section class="idiom-page idiom-source">${heading}<b>原</b><p><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。</p><small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small><div class="idiom-literal"><b>字面</b><p>想像一匹神馬，在天空中自在地奔跑。</p></div></section>`;
- if(page===2)return `<section class="idiom-page idiom-meaning">${heading}<b>比喻</b><p>把人的想像力比作這匹馬，想法可以自由奔馳。</p><b>用法</b><p>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></section>`;
+ if(page===1)return `<section class="idiom-page idiom-source">${heading}
+ <div class="idiom-flow"><b>原</b><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。<small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small><b>字面</b>想像一匹神馬，在天空中自在地奔跑。<b>比喻</b>把人的想像力比作這匹馬，想法可以自由奔馳。<b>用法</b>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</div></section>`;
  return `<section class="idiom-page idiom-writing"><h3>天馬行空</h3><h2>例句</h2>
  <div class="idiom-blocks" id="idiom-examples">
  ${idiomExamples.map((parts,i)=>`<section class="idiom-block">
@@ -347,7 +347,7 @@ movieDialog.addEventListener('close',()=>{
 });
 function render() {
  const hash=location.hash.slice(1);
- const route=hash==='lesson10-text'?'lesson10-text-1':hash;
+ const route=hash==='lesson10-text'?'lesson10-text-1':hash==='lesson10-idiom-2'?'lesson10-idiom-1':hash;
  if(route===currentRoute)return;
  currentRoute=route;
  if(route!==hash)history.replaceState(null,'','#'+route);
@@ -358,7 +358,7 @@ function render() {
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
- const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-2','lesson10-idiom-3'];
+ const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3'];
  const practiceIndex=practicePages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
@@ -385,7 +385,7 @@ function render() {
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();
  if(practiceIndex>=0){
-  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句','解說','例句'][i]}</a>`).join('')}</nav>`);
+  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句'][i]}</a>`).join('')}</nav>`);
  }
  if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;

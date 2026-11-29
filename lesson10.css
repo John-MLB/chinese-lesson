@@ -611,22 +611,17 @@ body.sentence-practice-page { background: #fff; }
 .practice-folio { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:12px; font-size:18px; color:#40665d; }
 .practice-folio a { padding:3px 8px; border-radius:4px; }
 .practice-folio [aria-current] { color:white; background:var(--green); }
-.idiom-page { display:flex; flex-direction:row-reverse; align-items:flex-start; justify-content:flex-start; gap:12px; color:#171717; padding-top:3vh; height:80vh; }
+.idiom-page { --idiom-body-size:clamp(42px,6.4vh,64px); display:flex; flex-direction:row-reverse; align-items:flex-start; justify-content:flex-start; gap:12px; color:#171717; padding-top:3vh; height:80vh; }
 .idiom-page :is(h2,h3,b,p,small) { writing-mode:vertical-rl; }
-.idiom-page h2,.idiom-page b { color:#08728c; font-size:32px; }
+.idiom-page h2,.idiom-page b { color:#08728c; font-size:56px; }
 .idiom-page h3 { font-size:62px; color:#a11370; }
-.idiom-page b { font-size:28px; }
-.idiom-source > p,.idiom-meaning > p,.idiom-lines,.idiom-literal b { font-size:56px; }
-.idiom-literal p { height:100%; flex:none; }
-.idiom-source > p { font:400 clamp(42px,6.4vh,64px)/1.28 var(--font-kai); }
+.idiom-flow { writing-mode:vertical-rl; height:100%; font:400 var(--idiom-body-size)/1.42 var(--font-kai); }
+.idiom-flow b { margin-inline:.45em .16em; white-space:nowrap; }
+.idiom-flow b:first-child { margin-inline-start:0; }
 .idiom-book { text-decoration:underline wavy; text-decoration-thickness:1px; }
 .idiom-name { text-decoration:underline; text-decoration-thickness:1px; }
 .idiom-source small { font-size:33px; align-self:flex-end; }
 .idiom-source small span { text-combine-upright:all; }
-.idiom-literal { height:100%; display:flex; flex-direction:row-reverse; gap:6px; }
-.idiom-literal b { font-size:56px; }
-.idiom-literal p { font-size:48px; line-height:1.4; }
-.idiom-meaning > p { font:400 clamp(68px,9.8vh,96px)/1.38 var(--font-kai); }
 .idiom-writing h3 { font-size:44px; }
 .idiom-blocks { display:flex; flex-direction:row-reverse; gap:12px; flex:1; min-width:0; height:100%; }
 .idiom-block { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-end; border:1px solid #aeccc3; border-radius:12px; padding:9px; background:#fff; }
@@ -635,4 +630,4 @@ body.sentence-practice-page { background: #fff; }
 .idiom-block .idiom-lines,#idiom-more { height:calc(100% - 40px); margin-top:6px; }
 #idiom-more { width:100%; display:flex; flex-direction:row-reverse; }
 #idiom-more .idiom-lines { height:100%; margin:0; }
-.idiom-lines { font:400 min(7.55vh,5.5vw)/1.22 var(--font-kai); color:#b52227; }
+.idiom-lines { font:400 var(--idiom-body-size)/1.35 var(--font-kai); color:#b52227; }
