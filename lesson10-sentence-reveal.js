@@ -9,7 +9,7 @@ document.addEventListener('click', event => {
   phrases.forEach((phrase, index) => {
    phrase.hidden = index !== active;
    for (const word of phrase.querySelectorAll('[data-stage]')) {
-    word.hidden = Number(word.dataset.stage) > turn % 4 + 1;
+    word.style.visibility = Number(word.dataset.stage) > turn % 4 + 1 ? "hidden" : "visible";
    }
   });
   group.dataset.turn = (turn + 1) % (phrases.length * 4);
