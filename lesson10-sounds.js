@@ -66,6 +66,16 @@ Object.assign(lesson10Phrases, {
  '王子':{1:'ㄗˇ'},'不了':{1:'ㄌㄧㄠˇ'},'找得到':{1:'˙ㄉㄜ'},'射得':{1:'˙ㄉㄜ'},'找不到':{1:'ㄅㄨˊ'}
 });
 
+Object.assign(lesson10Sounds, {
+ 歡:'ㄏㄨㄢ',沿:'ㄧㄢˊ',溪:'ㄒㄧ',散:'ㄙㄢˋ',易:'ㄧˋ',買:'ㄇㄞˇ',鹽:'ㄧㄢˊ',幾:'ㄐㄧˇ',
+ 窮:'ㄑㄩㄥˊ',盡:'ㄐㄧㄣˋ',辦:'ㄅㄢˋ',沖:'ㄔㄨㄥ',貨:'ㄏㄨㄛˋ',鄰:'ㄌㄧㄣˊ',居:'ㄐㄩ',
+ 欣:'ㄒㄧㄣ',賞:'ㄕㄤˇ',姊:'ㄐㄧㄝˇ',箏:'ㄓㄥ',靜:'ㄐㄧㄥˋ',參:'ㄘㄢ',考:'ㄎㄠˇ',案:'ㄢˋ'
+});
+Object.assign(lesson10Phrases, {
+ '那一帶':{1:'ㄧˊ'},'一路':{0:'ㄧˊ'},'得走':{0:'ㄉㄟˇ'},'重新':{0:'ㄔㄨㄥˊ'},
+ '樂曲':{0:'ㄩㄝˋ',1:'ㄑㄩˇ'},'正當':{1:'ㄉㄤ'},'姊姊':{1:'˙ㄐㄧㄝ'},'懂得':{1:'˙ㄉㄜ'}
+});
+
 /* Annotate text in reading order without replacing buttons, links, or ink anchors. */
 window.annotateLesson10 = function(root) {
  const overrides=Object.keys(lesson10Phrases).sort((a,b)=>b.length-a.length);

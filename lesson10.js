@@ -245,7 +245,7 @@ function practice(id) {
   ).join('')}</div>`,
   recognize:()=>`<p class="practice-lead">念一念，認識有<mark>扁</mark>的字。</p><div class="lesson10-glyphs">${[['扁','ㄅㄧㄢˇ'],['偏','ㄆㄧㄢ'],['編','ㄅㄧㄢ'],['騙','ㄆㄧㄢˋ'],['遍','ㄅㄧㄢˋ'],['篇','ㄆㄧㄢ'],['匾','ㄅㄧㄢˇ'],['翩','ㄆㄧㄢ']].map(([glyph,sound])=>classroomVocabulary.annotatedTitle(glyph,sound)).join('')}</div>
    <p><mark>翩翩</mark>飛起把舞<mark>編</mark>，<br><mark>編</mark>織夢幻如詩<mark>篇</mark>。</p><p>牌<mark>匾</mark>內容已傳<mark>遍</mark>，<br>不<mark>偏</mark>頗也不欺<mark>騙</mark>。</p>`,
-  words:()=>`<p class="practice-lead">讀一讀和「山、水」有關的詞語，你有什麼發現呢？</p><p>喜愛大自然的王爺爺，年輕時到處<mark>遊山玩水</mark>。為了探訪各地的<mark>奇山異水</mark>，就算千里迢迢、<mark>跋山涉水</mark>，也樂此不疲。後來，他找到一個<mark>依山傍水</mark>的村落住下來，終日和<mark>青山綠水</mark>相伴，過著逍遙自在的生活。</p><div class="lesson10-word-definitions">${mountainWords.map(([word,def])=>`<p><mark>${word}</mark>　${def}</p>`).join('')}</div><p>你還知道哪些和「山、水」有關的四字詞語呢？說一說這些詞語的意思。</p>`,
+  words:()=>`<p class="practice-lead">讀一讀和「山、水」有關的詞語，你有什麼發現呢？</p><p>喜愛大自然的王爺爺，年輕時到處<mark>遊山玩水</mark>。為了探訪各地的<mark>奇山異水</mark>，就算千里迢迢、<mark>跋山涉水</mark>，也樂此不疲。後來，他找到一個<mark>依山傍水</mark>的村落住下來，終日和<mark>青山綠水</mark>相伴，過著逍遙自在的生活。</p><div class="lesson10-word-definitions">${mountainWords.map(([word,def])=>`<p><mark>${word}</mark>　${def}</p>`).join('')}</div><p>你還知道哪些和「山、水」有關的四字詞語呢？說一說這些詞語的意思。<button class="mountain-answer-open" type="button" data-mountain-open aria-haspopup="dialog" aria-controls="mountain-answers">參考答案</button></p>`,
   listen:()=>`<p class="practice-lead">看圖聽故事，故事中有許多令人感到不可思議的事物。</p><a class="button primary" href="https://qr.knsh.com.tw/GQ7HZ" target="_blank" rel="noopener noreferrer">開啟課本聆聽音檔 ↗</a><p>一、請和同學分享，在故事中，你發現了哪些奇幻的事物？</p><p>二、想一想，圖四中的人會說什麼呢？</p>${art('lesson10-listen','四格故事圖：洞門、大盜、黃金寶物與神燈巨人','lesson10-listening-art')}`
  };
  const layout=id==='write'?'':` vertical-practice practice-${id}`;
@@ -286,6 +286,47 @@ function strokeCard(char) {
  const y=25*Math.floor(index/3);
  return `<span class="writing-stroke" role="img" aria-label="${char}的筆順字卡" style="background-position:${x}% ${y}%"></span>`;
 }
+
+// Meanings adapted from MOE dictionaries; examples written for this lesson.
+const mountainAnswerPages = [
+ [
+  ['山明水秀','形容山和水都很美。','外婆家那一帶山明水秀，我最喜歡沿著溪邊散步。'],
+  ['山高水遠','形容兩地相隔很遠，來往不容易。','以前村裡的人要到山外買鹽，一路山高水遠，來回得走好幾天。']
+ ],
+ [
+  ['山窮水盡','原指已經沒有路可走，也比喻遇到困難，想不出辦法。','大水沖走了店裡的貨，正當爸爸以為山窮水盡時，鄰居們幫他重新開了店。'],
+  ['高山流水','形容樂曲十分美妙，也用來比喻兩個人懂得欣賞彼此。','姊姊的古箏聲有如高山流水，連愛說話的弟弟也安靜下來聽。']
+ ]
+];
+const mountainDialog = document.querySelector('#mountain-answers');
+const mountainEntries = mountainDialog.querySelector('.mountain-entries');
+const mountainPrev = mountainDialog.querySelector('[data-mountain-prev]');
+const mountainNext = mountainDialog.querySelector('[data-mountain-next]');
+let mountainPage = 0;
+function showMountainPage(page) {
+ if (!mountainAnswerPages[page]) return;
+ mountainPage = page;
+ mountainEntries.innerHTML = mountainAnswerPages[page].map(([term,meaning,example]) =>
+  `<article><h3>${term}</h3><p><b>意思</b>${meaning}</p><p class="mountain-example"><b>例句</b>${example}</p></article>`
+ ).join('');
+ annotateLesson10(mountainEntries);
+ mountainDialog.querySelector('[data-mountain-page]').textContent = (page + 1) + ' / ' + mountainAnswerPages.length;
+ const focused = document.activeElement;
+ mountainPrev.disabled = page === 0;
+ mountainNext.disabled = page === mountainAnswerPages.length - 1;
+ if (focused === mountainPrev && mountainPrev.disabled) mountainNext.focus();
+ if (focused === mountainNext && mountainNext.disabled) mountainPrev.focus();
+}
+mountainPrev.onclick = () => showMountainPage(mountainPage - 1);
+mountainNext.onclick = () => showMountainPage(mountainPage + 1);
+mountainDialog.querySelector('[data-mountain-close]').onclick = () => mountainDialog.close();
+mountainDialog.addEventListener('keydown', event => {
+ if (event.altKey || event.ctrlKey || event.metaKey) return;
+ const step = {ArrowLeft:1, ArrowRight:-1}[event.key];
+ if (!step) return;
+ event.preventDefault();
+ showMountainPage(mountainPage + step);
+});
 
 const writingDialog=document.querySelector('#writing-study');
 const writingTitle=writingDialog.querySelector('h2');
@@ -421,6 +462,7 @@ function render() {
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
  if(writingDialog.open)writingDialog.close();
+ if(mountainDialog.open)mountainDialog.close();
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
@@ -460,6 +502,11 @@ function render() {
 }
 
 app.addEventListener('click',event=>{
+ if (event.target.closest('[data-mountain-open]')) {
+  mountainDialog.showModal();
+  showMountainPage(0);
+  return;
+ }
  const writingCard=event.target.closest('[data-writing-card]');
  if(writingCard){
   writingOpener=writingCard;
@@ -490,7 +537,7 @@ app.addEventListener('click',event=>{
  }
 });
 document.addEventListener('keydown',event=>{
- if(document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||writingDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
+ if(mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||writingDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
  const step={ArrowLeft:'1',ArrowRight:'-1'}[event.key];
  if(!step)return;
  const button=document.querySelector(`[data-step="${step}"]:not([hidden]):not(:disabled)`);
