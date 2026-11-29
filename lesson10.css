@@ -615,6 +615,8 @@ body.sentence-practice-page { background: #fff; }
 .idiom-page :is(h2,h3,b,p,small) { writing-mode:vertical-rl; }
 .idiom-page h2,.idiom-page b { color:#08728c; font-size:56px; }
 .idiom-page h3 { font-size:62px; color:#a11370; }
+.practice-dash { display:inline-block; position:relative; inline-size:2em; block-size:1em; vertical-align:middle; color:transparent; }
+.practice-dash::after { content:""; position:absolute; inset-inline:0; inset-block-start:50%; border-block-start:.055em solid #a11370; }
 .idiom-flow { writing-mode:vertical-rl; height:100%; font:400 var(--idiom-body-size)/1.42 var(--font-kai); }
 .idiom-flow > p { margin:0; height:100%; }
 .idiom-flow > p + p { margin-block-start:.45em; }

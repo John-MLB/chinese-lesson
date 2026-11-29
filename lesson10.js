@@ -175,16 +175,19 @@ const instantPrompts = [
  ['接力棒掉下去的那一瞬間，','我聽見隊友喊了一聲。'],
  ['妹妹一看見生日蛋糕，','一瞬間就笑開了。']
 ];
+function practiceTitle(title) {
+ return `<h3>${title}<span class="practice-dash">——</span></h3>`;
+}
 function idiomPractice(page) {
- const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
+ const heading = `<h2>造句練習</h2>${practiceTitle('天馬行空')}`;
  if(page===1)return `<section class="idiom-page idiom-source">${heading}
  <div class="idiom-flow"><p><b>原句</b><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。<small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small></p><p><b>字面</b>想像一匹神馬，在天空中自在地奔跑。</p><p><b>比喻</b>把人的想像力比作這匹馬，想法可以自由奔馳。</p><p><b>用法</b>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></div></section>`;
- if(page===3)return `<section class="idiom-page idiom-source"><h2>造句練習</h2><h3>一轉眼</h3>
+ if(page===3)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('一轉眼')}
  <div class="idiom-flow"><p><b>原句</b>輕輕薄薄身子扁，上天下地一轉眼。<small>課本第<span>110</span>頁，第<span>1</span>至<span>2</span>行</small></p>
  <p><b>用法</b>先說原來的樣子，再用「一轉眼」說出變化有多快。</p>
  <p class="blink-situation"><b>生活情境</b>球剛飛過來，一轉眼就滾進草叢了。</p>
  <p class="blink-situation"><b>時間感受</b>暑假好像才開始，一轉眼就要開學了。</p></div></section>`;
- if(page===5)return `<section class="idiom-page idiom-source"><h2>造句練習</h2><h3>一瞬間</h3>
+ if(page===5)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('一瞬間')}
  <div class="idiom-flow"><p><b>原句</b>我載你離開危險，一瞬間來到天邊。<small>課本第<span>110</span>頁，第<span>4</span>至<span>5</span>行</small></p>
  <p><b>用法</b>「一瞬間」是很短的時間。可以說事情變得多快，也可以指出事情發生的那一刻。</p>
  <p class="blink-situation"><b>生活情境</b>雷聲一響，弟弟一瞬間就躲進被窩。</p>
@@ -194,7 +197,7 @@ function idiomPractice(page) {
   4:['一轉眼',blinkExamples,blinkPrompts],
   6:['一瞬間',instantExamples,instantPrompts]
  }[page];
- return `<section class="idiom-page idiom-writing"><h3>${title}</h3><h2>例句</h2>
+ return `<section class="idiom-page idiom-writing">${practiceTitle(title)}<h2>例句</h2>
  <div class="idiom-blocks" id="idiom-examples">
  ${examples.map((parts,i)=>`<section class="idiom-block">
   <button class="sentence-reveal" data-example="${i+1}" aria-controls="idiom-example-${i+1}" aria-pressed="false" aria-label="例句${i+1}">${i+1}</button>
