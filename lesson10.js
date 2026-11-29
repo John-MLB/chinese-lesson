@@ -161,11 +161,13 @@ function idiomPractice(page) {
  const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
  if(page===1)return `<section class="idiom-page idiom-source">${heading}<b>原</b><p><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。</p><small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small><div class="idiom-literal"><b>字面</b><p>想像一匹神馬，在天空中自在地奔跑。</p></div></section>`;
  if(page===2)return `<section class="idiom-page idiom-meaning">${heading}<b>比喻</b><p>把人的想像力比作這匹馬，想法可以自由奔馳。</p><b>用法</b><p>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></section>`;
- return `<section class="idiom-page idiom-writing"><h3>天馬行空</h3><div class="sentence-heading"><h2>例句</h2>
- ${[1,2].map(n=>`<button class="sentence-reveal" data-example="${n}" aria-controls="idiom-examples" aria-pressed="false" aria-label="例句${n}">${n}</button>`).join('')}
- <button class="sentence-reveal sentence-other" data-idiom-next data-other aria-controls="idiom-more">其它</button></div>
- <div id="idiom-examples" aria-live="polite">${idiomExamples.map(parts=>`<p class="idiom-lines" data-reveal-step hidden>${parts.join('')}</p>`).join('')}</div>
- <div id="idiom-more" aria-live="polite">${idiomPrompts.map(parts=>`<p class="idiom-lines" hidden>${parts.map(t=>`<span>${t}</span>`).join('')}</p>`).join('')}</div></section>`;
+ return `<section class="idiom-page idiom-writing"><h3>天馬行空</h3><h2>例句</h2>
+ <div class="idiom-blocks" id="idiom-examples">
+ ${idiomExamples.map((parts,i)=>`<section class="idiom-block">
+  <button class="sentence-reveal" data-example="${i+1}" aria-controls="idiom-example-${i+1}" aria-pressed="false" aria-label="例句${i+1}">${i+1}</button>
+  <p class="idiom-lines" id="idiom-example-${i+1}" data-reveal-step hidden>${parts.join('')}</p></section>`).join('')}
+ <section class="idiom-block"><button class="sentence-reveal sentence-other" data-idiom-next data-other aria-controls="idiom-more">其它</button>
+ <div id="idiom-more" aria-live="polite">${idiomPrompts.map(parts=>`<p class="idiom-lines" hidden>${parts.map(t=>`<span>${t}</span>`).join('')}</p>`).join('')}</div></section></div></section>`;
 }
 
 function practice(id) {

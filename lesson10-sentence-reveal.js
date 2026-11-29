@@ -31,7 +31,7 @@ document.addEventListener('click', event => {
  }
  const steps = [...group.querySelectorAll('[data-reveal-step]')];
  if (button.hasAttribute('data-example')) {
-  const example = steps[Number(button.dataset.example) - 1];
+  const example = group.matches('[data-reveal-step]') ? group : steps[Number(button.dataset.example) - 1];
   example.hidden = !example.hidden;
   button.setAttribute('aria-pressed', String(!example.hidden));
   return;
