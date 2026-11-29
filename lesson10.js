@@ -175,6 +175,24 @@ const instantPrompts = [
  ['接力棒掉下去的那一瞬間，','我聽見隊友喊了一聲。'],
  ['妹妹一看見生日蛋糕，','一瞬間就笑開了。']
 ];
+const mountainExamples = [
+ ['候鳥飛過千山萬水，','來到臺灣過冬。'],
+ ['我和外婆隔著千山萬水，','卻能天天用手機聊天。']
+];
+const mountainPrompts = [
+ ['明信片越過千山萬水，','終於送到我的手中。'],
+ ['就算要走過千山萬水，','故事裡的女孩也要找到爸爸。'],
+ ['我在地球儀上找到阿姨的家，','才知道我們相隔千山萬水。']
+];
+const feastExamples = [
+ ['桌上擺滿山珍海味，','弟弟卻先夾了煎蛋。'],
+ ['爬完山吃到熱飯糰，','我覺得比山珍海味還好吃。']
+];
+const feastPrompts = [
+ ['叔叔請客端出山珍海味，','我頭一次吃到鮑魚。'],
+ ['要是神燈能變出山珍海味，','你最想嘗哪一道菜？'],
+ ['這鍋湯裡只有蘿蔔和豆腐，','爺爺卻說勝過山珍海味。']
+];
 function practiceTitle(title) {
  return `<h3>${title}<span class="practice-dash">——</span></h3>`;
 }
@@ -192,10 +210,22 @@ function idiomPractice(page) {
  <p><b>用法</b>「一瞬間」是很短的時間。可以說事情變得多快，也可以指出事情發生的那一刻。</p>
  <p class="blink-situation"><b>生活情境</b>雷聲一響，弟弟一瞬間就躲進被窩。</p>
  <p class="blink-situation"><b>那一刻</b>吹熄蠟燭的那一瞬間，我許了個願。</p></div></section>`;
+ if(page===7)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('千山萬水')}
+ <div class="idiom-flow"><p><b>原句</b>一起遨遊！千山萬水來體驗。<small>課本第<span>110</span>頁，第<span>6</span>至<span>7</span>行</small></p>
+ <p><b>字面</b>許多座山，許多條河。</p>
+ <p><b>意思</b>形容兩地相隔很遠，或一路上走得很辛苦。</p>
+ <p><b>用法</b>說路程可以用「走過千山萬水」，說距離可以用「隔著千山萬水」。</p></div></section>`;
+ if(page===9)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('山珍海味')}
+ <div class="idiom-flow"><p><b>原句</b>神燈巨人就出現，報答恩情送心願。山珍海味、榮華富貴……說吧！說吧！為你實現！<small>課本第<span>112</span>頁，第<span>5</span>至<span>9</span>行</small></p>
+ <p><b>字面</b>山裡的珍貴食材，海裡的美味食物。</p>
+ <p><b>意思</b>指難得吃到的珍貴菜餚。</p>
+ <p><b>用法</b>可以寫桌上的好菜，也可以用來比較哪道菜更合自己的口味。</p></div></section>`;
  const [title,examples,prompts]={
   2:['天馬行空',idiomExamples,idiomPrompts],
   4:['一轉眼',blinkExamples,blinkPrompts],
-  6:['一瞬間',instantExamples,instantPrompts]
+  6:['一瞬間',instantExamples,instantPrompts],
+  8:['千山萬水',mountainExamples,mountainPrompts],
+  10:['山珍海味',feastExamples,feastPrompts]
  }[page];
  return `<section class="idiom-page idiom-writing">${practiceTitle(title)}<h2>例句</h2>
  <div class="idiom-blocks" id="idiom-examples">
@@ -394,7 +424,7 @@ function render() {
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
- const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples','lesson10-instant','lesson10-instant-examples'];
+ const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples','lesson10-instant','lesson10-instant-examples','lesson10-mountains','lesson10-mountains-examples','lesson10-feast','lesson10-feast-examples'];
  const practiceIndex=practicePages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
@@ -421,7 +451,7 @@ function render() {
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();
  if(practiceIndex>=0){
-  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句'][i]}</a>`).join('')}</nav>`);
+  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句','千山萬水','例句','山珍海味','例句'][i]}</a>`).join('')}</nav>`);
  }
  if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;
