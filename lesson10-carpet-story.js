@@ -24,6 +24,22 @@
     ['假扮油商的首領帶來大油甕', '莫吉安娜聽見甕裡有人說話'],
     ['莫吉安娜認出再次登門的首領', '莫吉安娜與阿里巴巴的兒子舉行婚禮']
    ]
+  },
+  lamp: {
+   title: '阿拉丁與神燈', cues: lampStoryPages,
+   art: 'lesson10-lamp-art', audio: 'lesson10-lamp-story.mp3?v=1',
+   source: 'https://en.wikisource.org/wiki/Aladdin_and_the_Wonderful_Lamp_(1875,_Crane)',
+   sourceLabel: '改寫出處（1875 年英文繪本）',
+   illustrations: [
+    ['阿拉丁在石門前探頭張望', '自稱叔叔的魔法師把戒指交給阿拉丁'],
+    ['地下花園的樹上結著寶石般的果子', '一盞尖嘴舊油燈藏在石壁的凹處'],
+    ['石門關上，阿拉丁在黑暗中碰到戒指', '戒指精靈出現，準備送他回家'],
+    ['媽媽用布擦拭舊油燈的圓肚子', '燈神現身，銀盤上盛著一頓大餐'],
+    ['阿拉丁的母親向國王獻上寶石', '阿拉丁和公主站在燈神蓋好的宮殿前'],
+    ['女僕在宮殿前用舊油燈換新燈', '整座宮殿被燈神搬向遠方'],
+    ['阿拉丁回家只見一片空地', '戒指精靈帶阿拉丁到非洲與公主相見'],
+    ['魔法師睡著後，阿拉丁和公主取回舊燈', '宮殿回到家鄉，國王迎接公主與阿拉丁']
+   ]
   }
  };
  let story;
@@ -54,6 +70,7 @@
   control('title').textContent = story.title;
   const source = control('source');
   source.hidden = !story.source;
+  source.textContent = story.sourceLabel || '故事出處（英文）';
   if (story.source) source.href = story.source;
   else source.removeAttribute('href');
   audio.src = story.audio;

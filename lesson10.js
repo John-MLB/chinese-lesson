@@ -84,9 +84,10 @@ function markedText(text,page,line,token){
  }
  return result;
 }
+const readingStories = {2: 'carpet', 3: 'sesame', 4: 'lamp'};
 function lineMarkup(line, stanza, index) {
  const hasRhetoric=index===0 && stanza>=2 && stanza<=4;
- const readingStory = stanza === 2 ? 'carpet' : stanza === 3 ? 'sesame' : '';
+ const readingStory = readingStories[stanza];
  const storyButton = hasRhetoric && readingStory
   ? `<button type="button" data-reading-story="${readingStory}" ${stanza===2?'data-carpet-story':''} aria-haspopup="dialog" aria-controls="carpet-story">故事</button>`
   : '';
