@@ -641,9 +641,10 @@ body.sentence-practice-page { background: #fff; }
 /* 第 108 頁第一個圈詞：兩欄共用彈窗的可讀範圍。 */
 #lesson-note[data-note="l10-word-天馬行空"] {
   .note-content { container-type: size; }
-  .note-paper { width: 100%; }
-  .note-paper > .board { flex: 1; min-width: 0; }
-  .vertical-vocab-body { justify-content: space-around; }
+  .note-paper { width: 100%; justify-content: center; gap: 20px; }
+  .note-paper > .board { flex: none; width: max-content; }
+  .vertical-vocab-body { gap: 20px; }
+  .vertical-vocab-body > .vertical-vocab-card { flex: none; }
   .vertical-vocab-card { height: calc(100cqh - 60px); padding-block: 18px; }
   .vertical-vocab-card h3 { font-size: 31.2px; }
   .vertical-vocab-card p { font-size: 52.8px; line-height: 1.52; }
