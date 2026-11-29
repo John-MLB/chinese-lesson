@@ -124,7 +124,7 @@ function sentencePractice() {
     <div class="sentence-pattern" id="sentence-pattern" aria-live="polite">
      ${[['形容詞','奇幻'],['名詞','旋律'],['在','在'],['名詞','耳邊']].map(([role,word],index)=>
       `<div class="sentence-pattern-step" data-reveal-step hidden>
-       <p>${role}</p><p>${word}</p>
+       <p class="sentence-role">${role}</p><p>${word}</p>
        ${index<3?'<span>＋</span><span>＋</span>':''}
       </div>`).join('')}
     </div>
@@ -133,11 +133,16 @@ function sentencePractice() {
     <div class="sentence-heading">
      <h2>例句</h2>
      ${[1,2,3].map(n=>`<button type="button" class="sentence-reveal" data-example="${n}" aria-controls="sentence-examples" aria-pressed="false" aria-label="顯示例句${n}">${n}</button>`).join('')}
+     <button type="button" class="sentence-reveal sentence-other" data-other aria-controls="sentence-other">其它</button>
     </div>
     <div class="sentence-examples" id="sentence-examples" aria-live="polite">
      <p data-reveal-step hidden>清脆鈴聲在門外</p>
      <p data-reveal-step hidden>鮮紅番茄在桌上</p>
      <p data-reveal-step hidden>翠綠青蛙在池邊</p>
+     <div id="sentence-other">
+      ${[['美麗雲彩','在天上'],['金黃稻穗','在田裡'],['柔軟抱枕','在床頭'],['可愛松鼠','在枝頭']].map(([first,last])=>
+       `<p hidden>${first}<span data-ending hidden>${last}</span></p>`).join('')}
+     </div>
     </div>
    </section>
   </div>
