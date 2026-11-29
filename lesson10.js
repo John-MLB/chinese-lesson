@@ -166,6 +166,15 @@ const blinkPrompts = [
  ['我們正忙著堆沙堡，','一轉眼太陽就下山了。'],
  ['開學時種下的小苗，','一轉眼就長得比尺還高了。']
 ];
+const instantExamples = [
+ ['教室一停電，','眼前一瞬間就變黑了。'],
+ ['球進籃框的那一瞬間，','全班都跳了起來。']
+];
+const instantPrompts = [
+ ['肥皂泡碰到我的鼻尖，','一瞬間就破了。'],
+ ['接力棒掉下去的那一瞬間，','我聽見隊友喊了一聲。'],
+ ['妹妹一看見生日蛋糕，','一瞬間就笑開了。']
+];
 function idiomPractice(page) {
  const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
  if(page===1)return `<section class="idiom-page idiom-source">${heading}
@@ -175,10 +184,17 @@ function idiomPractice(page) {
  <p><b>用法</b>先說原來的樣子，再用「一轉眼」說出變化有多快。</p>
  <p class="blink-situation"><b>生活情境</b>球剛飛過來，一轉眼就滾進草叢了。</p>
  <p class="blink-situation"><b>時間感受</b>暑假好像才開始，一轉眼就要開學了。</p></div></section>`;
- const blink=page===4;
- const examples=blink?blinkExamples:idiomExamples;
- const prompts=blink?blinkPrompts:idiomPrompts;
- return `<section class="idiom-page idiom-writing"><h3>${blink?'一轉眼':'天馬行空'}</h3><h2>例句</h2>
+ if(page===5)return `<section class="idiom-page idiom-source"><h2>造句練習</h2><h3>一瞬間</h3>
+ <div class="idiom-flow"><p><b>原句</b>我載你離開危險，一瞬間來到天邊。<small>課本第<span>110</span>頁，第<span>4</span>至<span>5</span>行</small></p>
+ <p><b>用法</b>「一瞬間」是很短的時間。可以說事情變得多快，也可以指出事情發生的那一刻。</p>
+ <p class="blink-situation"><b>生活情境</b>雷聲一響，弟弟一瞬間就躲進被窩。</p>
+ <p class="blink-situation"><b>那一刻</b>吹熄蠟燭的那一瞬間，我許了個願。</p></div></section>`;
+ const [title,examples,prompts]={
+  2:['天馬行空',idiomExamples,idiomPrompts],
+  4:['一轉眼',blinkExamples,blinkPrompts],
+  6:['一瞬間',instantExamples,instantPrompts]
+ }[page];
+ return `<section class="idiom-page idiom-writing"><h3>${title}</h3><h2>例句</h2>
  <div class="idiom-blocks" id="idiom-examples">
  ${examples.map((parts,i)=>`<section class="idiom-block">
   <button class="sentence-reveal" data-example="${i+1}" aria-controls="idiom-example-${i+1}" aria-pressed="false" aria-label="例句${i+1}">${i+1}</button>
@@ -375,7 +391,7 @@ function render() {
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
- const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples'];
+ const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples','lesson10-instant','lesson10-instant-examples'];
  const practiceIndex=practicePages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
@@ -402,7 +418,7 @@ function render() {
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();
  if(practiceIndex>=0){
-  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句'][i]}</a>`).join('')}</nav>`);
+  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句'][i]}</a>`).join('')}</nav>`);
  }
  if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;

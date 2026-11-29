@@ -31,6 +31,14 @@ Object.assign(lesson10Phrases, {
  '還在':{0:'ㄏㄞˊ'},'還記得':{0:'ㄏㄞˊ',2:'˙ㄉㄜ'},'還高':{0:'ㄏㄞˊ'},'輕輕薄薄':{2:'ㄅㄛˊ',3:'ㄅㄛˊ'}
 });
 
+Object.assign(lesson10Sounds, {
+ 室:'ㄕˋ',停:'ㄊㄧㄥˊ',籃:'ㄌㄢˊ',框:'ㄎㄨㄤ',全:'ㄑㄩㄢˊ',班:'ㄅㄢ',肥:'ㄈㄟˊ',皂:'ㄗㄠˋ',碰:'ㄆㄥˋ',
+ 接:'ㄐㄧㄝ',棒:'ㄅㄤˋ',友:'ㄧㄡˇ',喊:'ㄏㄢˇ',糕:'ㄍㄠ',雷:'ㄌㄟˊ',被:'ㄅㄟˋ',窩:'ㄨㄛ',吹:'ㄔㄨㄟ',熄:'ㄒㄧ',蠟:'ㄌㄚˋ',燭:'ㄓㄨˊ'
+});
+Object.assign(lesson10Phrases, {
+ '一看見':{0:'ㄧˊ'},'一響':{0:'ㄧˋ'},'一刻':{0:'ㄧˊ'},'一停電':{0:'ㄧˋ'},'一聲':{0:'ㄧˋ'},'我載你':{1:'ㄗㄞˋ'},'變得':{1:'˙ㄉㄜ'}
+});
+
 /* Annotate text in reading order without replacing buttons, links, or ink anchors. */
 window.annotateLesson10 = function(root) {
  const overrides=Object.keys(lesson10Phrases).sort((a,b)=>b.length-a.length);
