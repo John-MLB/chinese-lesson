@@ -148,6 +148,26 @@ function sentencePractice() {
   </div>
  </section>`;
 }
+const idiomExamples = [
+ ['美術課要畫未來的家，','妹妹天馬行空地想像，','把自己的房間畫在鯨魚背上。'],
+ ['阿哲寫的故事天馬行空，','主角是一枝鉛筆，','每天放學都偷偷幫橡皮擦寫日記。']
+];
+const idiomPrompts = [
+ ['弟弟的想法天馬行空，','他想在書包上裝一雙翅膀，','讓書包每天自己飛到學校。'],
+ ['我們輪流編故事，','小安的點子天馬行空，','連月亮都跑來向螢火蟲借手電筒。'],
+ ['老師請我們設計雨傘，','我天馬行空地畫了一朵雲，','希望它能一路吸光頭頂的雨滴。']
+];
+function idiomPractice(page) {
+ const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
+ if(page===1)return `<section class="idiom-page idiom-source">${heading}<b>原</b><p><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。</p><small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small></section>`;
+ if(page===2)return `<section class="idiom-page idiom-meaning">${heading}<b>字面</b><p>想像一匹神馬，在天空中自在地奔跑。</p><b>比喻</b><p>把人的想像力比作這匹馬，想法可以自由奔馳。</p><b>用法</b><p>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></section>`;
+ return `<section class="idiom-page idiom-writing">${heading}<div class="sentence-heading"><h2>例句</h2>
+ ${[1,2].map(n=>`<button class="sentence-reveal" data-example="${n}" aria-controls="idiom-examples" aria-pressed="false" aria-label="例句${n}">${n}</button>`).join('')}
+ <button class="sentence-reveal sentence-other" data-idiom-next data-other aria-controls="idiom-more">其它</button></div>
+ <div id="idiom-examples" aria-live="polite">${idiomExamples.map(parts=>`<div class="idiom-lines" data-reveal-step hidden>${parts.map(t=>`<p>${t}</p>`).join('')}</div>`).join('')}</div>
+ <div id="idiom-more" aria-live="polite">${idiomPrompts.map(parts=>`<div class="idiom-lines" hidden>${parts.map(t=>`<p>${t}</p>`).join('')}</div>`).join('')}</div></section>`;
+}
+
 function practice(id) {
  if(id==='sentences')return sentencePractice();
  const title=sections.find(s=>s[0]===id)[1];
@@ -336,19 +356,29 @@ function render() {
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
+ const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-2','lesson10-idiom-3'];
+ const practiceIndex=practicePages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
  document.body.classList.toggle('reading-mode',index!==null);
  document.body.classList.toggle('teaching-page',index!==null);
- document.body.classList.toggle('sentence-practice-page',section==='sentences');
+ document.body.classList.toggle('sentence-practice-page',practiceIndex>=0);
  document.querySelectorAll('[data-menu]').forEach(a=>a.hidden=isUnit||route==='lesson10');
  document.querySelectorAll('[data-step]').forEach(a=>{
+  if(practiceIndex>=0){
+   const next=practiceIndex+Number(a.dataset.step);
+   a.hidden=false;
+   a.disabled=!practicePages[next];
+   a.onclick=()=>{if(practicePages[next])location.hash=practicePages[next]};
+   return;
+  }
   a.hidden=index===null;
   const target=index===null?0:index+1+Number(a.dataset.step);
   a.disabled=target<1||target>6;
   a.onclick=()=>{location.hash='lesson10-text-'+target};
  });
  if(isUnit)app.innerHTML=unit();
+ else if(practiceIndex>0)app.innerHTML=idiomPractice(practiceIndex);
  else if(index!==null)app.innerHTML=reader(index);
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();

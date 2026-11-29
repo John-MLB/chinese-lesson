@@ -2,6 +2,20 @@ document.addEventListener('click', event => {
  const button = event.target.closest('[data-pattern-move], [data-example], [data-other]');
  if (!button) return;
  const group = document.getElementById(button.getAttribute('aria-controls'));
+ if (button.hasAttribute('data-idiom-next')) {
+  const groups = [...group.children];
+  const turn = Number(group.dataset.turn || 0);
+  const clauseCount = groups[0].children.length;
+  const active = Math.floor(turn / clauseCount);
+  groups.forEach((phrase, i) => {
+   phrase.hidden = i !== active;
+   [...phrase.children].forEach((clause, j) => {
+    clause.style.visibility = j <= turn % clauseCount ? 'visible' : 'hidden';
+   });
+  });
+  group.dataset.turn = (turn + 1) % (groups.length * clauseCount);
+  return;
+ }
  if (button.hasAttribute('data-other')) {
   const phrases = [...group.children];
   const turn = Number(group.dataset.turn || 0);
