@@ -7,6 +7,11 @@
  const seek = dialog.querySelector('input');
  const words = [];
  const pages = [];
+ const finish = control('finish');
+ const narrator = control('narrator');
+ function artPath(index, side) {
+  return 'lesson10-carpet-art/' + String(index + 1).padStart(2, '0') + '-' + side + '.webp';
+ }
  for (const [page, paragraphs] of carpetStoryPages.entries()) {
   const section = document.createElement('section');
   const start = words.length;
@@ -29,6 +34,13 @@
   page = n;
   const section = pages[n].section;
   text.replaceChildren(section);
+  for (const side of ['left', 'right']) {
+   control(side).src = artPath(n, side);
+   if (n + 1 < pages.length) {
+    const preload = new Image();
+    preload.src = artPath(n + 1, side);
+   }
+  }
   if (!section.dataset.annotated) {
    annotateLesson10(section);
    section.dataset.annotated = 'true';
@@ -40,6 +52,10 @@
  function showTime() {
   if (!dialog.open) return;
   const seconds = audio.currentTime;
+  if (finish.hidden === audio.ended) {
+   finish.hidden = !audio.ended;
+   narrator.hidden = audio.ended;
+  }
   let lo = 0, hi = words.length;
   while (lo < hi) {
    const mid = Math.floor((lo + hi) / 2);
