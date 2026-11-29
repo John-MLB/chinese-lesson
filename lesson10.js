@@ -21,7 +21,8 @@ const sections = [
  ['write','我會寫字','✎','本課生字與筆順'],
  ['recognize','我會認字','字','認識有「扁」的字'],
  ['words','認識詞語','詞','和山、水有關的四字詞語'],
- ['listen','我會聆聽','聽','看圖聽故事']
+ ['listen','我會聆聽','聽','看圖聽故事'],
+ ['sentences','造句練習','句','短語與造句']
 ];
 // Definitions are adapted from the matching Moedict entries for this passage.
 const words = {
@@ -106,7 +107,42 @@ const mountainWords=[
  ['依山傍水','靠山臨水，形容風景清幽如畫。'],
  ['青山綠水','青綠的山巒和河水，通常指風景秀麗的地方。']
 ];
+function sentencePractice() {
+ return `<section class="sentence-practice" aria-label="造句練習">
+  <div class="sentence-practice-board">
+   <section class="sentence-practice-panel sentence-source">
+    <h2>短語練習</h2>
+    <p class="sentence-quote">奇幻旋律在耳邊</p>
+    <p class="sentence-citation">課本<span>109</span>頁，第<span>4</span>行</p>
+   </section>
+   <section class="sentence-practice-panel sentence-reveal-panel">
+    <div class="sentence-heading">
+     <h2>詞性組成</h2>
+     <button type="button" class="sentence-reveal" data-reveal-next aria-controls="sentence-pattern" aria-label="顯示下一組詞性" title="顯示下一組詞性">＋</button>
+    </div>
+    <div class="sentence-pattern" id="sentence-pattern" aria-live="polite">
+     ${[['形容詞','奇幻'],['名詞','旋律'],['在','在'],['名詞','耳邊']].map(([role,word],index)=>
+      `<div class="sentence-pattern-step" data-reveal-step hidden>
+       <p>${role}</p><p>${word}</p>
+       ${index<3?'<span>＋</span><span>＋</span>':''}
+      </div>`).join('')}
+    </div>
+   </section>
+   <section class="sentence-practice-panel sentence-reveal-panel">
+    <div class="sentence-heading">
+     <h2>例句</h2>
+     <button type="button" class="sentence-reveal" data-reveal-next aria-controls="sentence-examples" aria-label="顯示下一個例句" title="顯示下一個例句">＋</button>
+    </div>
+    <div class="sentence-examples" id="sentence-examples" data-reveal-replace aria-live="polite">
+     <p data-reveal-step hidden>清脆鈴聲在門外</p>
+     <p data-reveal-step hidden>鮮紅番茄在桌上</p>
+    </div>
+   </section>
+  </div>
+ </section>`;
+}
 function practice(id) {
+ if(id==='sentences')return sentencePractice();
  const title=sections.find(s=>s[0]===id)[1];
  const bodies={
   write:()=>`<div class="writing-grid">${Object.keys(lesson10Writing).map(char=>
@@ -297,6 +333,7 @@ function render() {
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
  document.body.classList.toggle('reading-mode',index!==null);
  document.body.classList.toggle('teaching-page',index!==null);
+ document.body.classList.toggle('sentence-practice-page',section==='sentences');
  document.querySelectorAll('[data-menu]').forEach(a=>a.hidden=isUnit||route==='lesson10');
  document.querySelectorAll('[data-step]').forEach(a=>{
   a.hidden=index===null;

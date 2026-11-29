@@ -506,3 +506,81 @@
   .writing-topics button { padding-inline: 6px; }
   #writing-study .shape-comparison { margin-top: 10px; }
 }
+
+body.sentence-practice-page { background: #fff; }
+.sentence-practice {
+  --sentence-font: clamp(45px, min(5vw, 10dvh), 76px);
+  direction: rtl;
+  overflow-x: auto;
+  padding-block: 12px;
+}
+.sentence-practice-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(max-content, 1fr));
+  align-items: start;
+  justify-items: center;
+  gap: clamp(10px, 1vw, 20px);
+  min-width: max-content;
+}
+.sentence-practice-panel { display: contents; }
+.sentence-practice h2, .sentence-quote, .sentence-citation,
+.sentence-pattern-step p, .sentence-examples p {
+  direction: ltr;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.sentence-practice h2 {
+  color: var(--ink);
+  font: 700 calc(var(--sentence-font) * .59)/1.4 var(--font-kai);
+}
+.sentence-quote {
+  font: 700 calc(var(--sentence-font) * 1.04)/1.4 var(--font-kai);
+}
+.sentence-citation {
+  font: 400 calc(var(--sentence-font) * .48)/1.4 var(--font-kai);
+}
+.sentence-citation > span { text-combine-upright: all; }
+.sentence-heading {
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sentence-heading .sentence-reveal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  margin-left: max(0px, calc((var(--sentence-font) * .59 - 30px) / 2));
+  padding: 0;
+  border: 1px solid var(--green);
+  border-radius: 5px;
+  background: #fff;
+  font: 400 20px/1 system-ui, sans-serif;
+}
+.sentence-heading .sentence-reveal:disabled { opacity: .45; cursor: default; }
+.sentence-pattern {
+  grid-column: span 2;
+  justify-self: stretch;
+  min-width: calc(var(--sentence-font) * 2.1);
+}
+.sentence-pattern-step {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  font: 400 calc(var(--sentence-font) * .67)/1.15 var(--font-kai);
+}
+.sentence-pattern-step > span {
+  font-size: .72em;
+  line-height: 1.35;
+}
+.sentence-examples {
+  display: grid;
+  justify-items: center;
+  min-width: calc(var(--sentence-font) * 1.5);
+}
+.sentence-examples p {
+  font: 400 calc(var(--sentence-font) * 1.04)/1.48 var(--font-kai);
+}
