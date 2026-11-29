@@ -516,6 +516,8 @@ body.sentence-practice-page { background: #fff; }
 }
 .sentence-practice-board {
   display: grid;
+  width: 84%;
+  margin-inline: auto;
   grid-template-columns: repeat(8, minmax(max-content, 1fr));
   align-items: start;
   justify-items: center;
