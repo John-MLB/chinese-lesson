@@ -637,3 +637,16 @@ body.sentence-practice-page { background: #fff; }
 .idiom-lines { font:400 calc(var(--idiom-body-size) * 1.2)/1.35 var(--font-kai); color:#b52227; }
 
 .blink-situation { color:#b52227; }
+
+/* 第 108 頁第一個圈詞：兩欄共用彈窗的可讀範圍。 */
+#lesson-note[data-note="l10-word-天馬行空"] {
+  .note-content { container-type: size; }
+  .note-paper { width: 100%; }
+  .note-paper > .board { flex: 1; min-width: 0; }
+  .vertical-vocab-body { justify-content: space-around; }
+  .vertical-vocab-card { height: calc(100cqh - 60px); padding-block: 18px; }
+  .vertical-vocab-card h3 { font-size: 31.2px; }
+  .vertical-vocab-card p { font-size: 52.8px; line-height: 1.52; }
+  .vertical-vocab-sources { margin-top: 0; }
+  .note-paper:has(.vertical-vocab) > h1 { font-size: 81.6px; }
+}
