@@ -157,17 +157,34 @@ const idiomPrompts = [
  ['「月亮找螢火蟲借手電筒？」','小安的點子也太天馬行空了！'],
  ['我提議用雲來當雨傘，','同學問：「這會不會太天馬行空了？」']
 ];
+const blinkExamples = [
+ ['小貓剛才還在門口，','一轉眼就跳上了窗臺。'],
+ ['我還記得剛上小學的那天，','一轉眼我已經四年級了。']
+];
+const blinkPrompts = [
+ ['我才低頭綁好鞋帶，','一轉眼弟弟已經跑到前面了。'],
+ ['我們正忙著堆沙堡，','一轉眼太陽就下山了。'],
+ ['開學時種下的小苗，','一轉眼就長得比尺還高了。']
+];
 function idiomPractice(page) {
  const heading = '<h2>造句練習</h2><h3>天馬行空</h3>';
  if(page===1)return `<section class="idiom-page idiom-source">${heading}
  <div class="idiom-flow"><p><b>原句</b><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。<small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small></p><p><b>字面</b>想像一匹神馬，在天空中自在地奔跑。</p><p><b>比喻</b>把人的想像力比作這匹馬，想法可以自由奔馳。</p><p><b>用法</b>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></div></section>`;
- return `<section class="idiom-page idiom-writing"><h3>天馬行空</h3><h2>例句</h2>
+ if(page===3)return `<section class="idiom-page idiom-source"><h2>造句練習</h2><h3>一轉眼</h3>
+ <div class="idiom-flow"><p><b>原句</b>輕輕薄薄身子扁，上天下地一轉眼。<small>課本第<span>110</span>頁，第<span>1</span>至<span>2</span>行</small></p>
+ <p><b>用法</b>先說原來的樣子，再用「一轉眼」說出變化有多快。</p>
+ <p class="blink-situation"><b>生活情境</b>球剛飛過來，一轉眼就滾進草叢了。</p>
+ <p class="blink-situation"><b>時間感受</b>暑假好像才開始，一轉眼就要開學了。</p></div></section>`;
+ const blink=page===4;
+ const examples=blink?blinkExamples:idiomExamples;
+ const prompts=blink?blinkPrompts:idiomPrompts;
+ return `<section class="idiom-page idiom-writing"><h3>${blink?'一轉眼':'天馬行空'}</h3><h2>例句</h2>
  <div class="idiom-blocks" id="idiom-examples">
- ${idiomExamples.map((parts,i)=>`<section class="idiom-block">
+ ${examples.map((parts,i)=>`<section class="idiom-block">
   <button class="sentence-reveal" data-example="${i+1}" aria-controls="idiom-example-${i+1}" aria-pressed="false" aria-label="例句${i+1}">${i+1}</button>
   <p class="idiom-lines" id="idiom-example-${i+1}" data-reveal-step hidden>${parts.join('')}</p></section>`).join('')}
  <section class="idiom-block"><button class="sentence-reveal sentence-other" data-idiom-next data-other aria-controls="idiom-more">其它</button>
- <div id="idiom-more" aria-live="polite">${idiomPrompts.map(parts=>`<p class="idiom-lines" hidden>${parts.map(t=>`<span>${t}</span>`).join('')}</p>`).join('')}</div></section></div></section>`;
+ <div id="idiom-more" aria-live="polite">${prompts.map(parts=>`<p class="idiom-lines" hidden>${parts.map(t=>`<span>${t}</span>`).join('')}</p>`).join('')}</div></section></div></section>`;
 }
 
 function practice(id) {
@@ -358,7 +375,7 @@ function render() {
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
- const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3'];
+ const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples'];
  const practiceIndex=practicePages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
@@ -385,7 +402,7 @@ function render() {
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();
  if(practiceIndex>=0){
-  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句'][i]}</a>`).join('')}</nav>`);
+  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句'][i]}</a>`).join('')}</nav>`);
  }
  if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;

@@ -633,3 +633,5 @@ body.sentence-practice-page { background: #fff; }
 #idiom-more { width:100%; display:flex; flex-direction:row-reverse; }
 #idiom-more .idiom-lines { height:100%; margin:0; }
 .idiom-lines { font:400 var(--idiom-body-size)/1.35 var(--font-kai); color:#b52227; }
+
+.blink-situation { color:#b52227; }

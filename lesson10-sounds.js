@@ -22,6 +22,15 @@ Object.assign(lesson10Phrases, {
  '點子':{1:'˙ㄗ'},'天馬行空':{2:'ㄒㄧㄥˊ'},'主角':{1:'ㄐㄩㄝˊ'},'一匹':{0:'ㄧˋ'},'一朵':{0:'ㄧˋ'},'一雙':{0:'ㄧˋ'},'一枝':{0:'ㄧˋ'},'一路':{0:'ㄧˊ'}
 });
 
+Object.assign(lesson10Sounds, {
+ 貓:'ㄇㄠ',剛:'ㄍㄤ',窗:'ㄔㄨㄤ',臺:'ㄊㄞˊ',那:'ㄋㄚˋ',綁:'ㄅㄤˇ',忙:'ㄇㄤˊ',沙:'ㄕㄚ',堡:'ㄅㄠˇ',
+ 苗:'ㄇㄧㄠˊ',尺:'ㄔˇ',至:'ㄓˋ',樣:'ㄧㄤˋ',滾:'ㄍㄨㄣˇ',草:'ㄘㄠˇ',叢:'ㄘㄨㄥˊ',暑:'ㄕㄨˇ',假:'ㄐㄧㄚˇ'
+});
+Object.assign(lesson10Phrases, {
+ '暑假':{1:'ㄐㄧㄚˋ'},'長得':{0:'ㄓㄤˇ',1:'˙ㄉㄜ'},'樣子':{1:'˙ㄗ'},'忙著':{1:'˙ㄓㄜ'},
+ '還在':{0:'ㄏㄞˊ'},'還記得':{0:'ㄏㄞˊ',2:'˙ㄉㄜ'},'還高':{0:'ㄏㄞˊ'},'輕輕薄薄':{2:'ㄅㄛˊ',3:'ㄅㄛˊ'}
+});
+
 /* Annotate text in reading order without replacing buttons, links, or ink anchors. */
 window.annotateLesson10 = function(root) {
  const overrides=Object.keys(lesson10Phrases).sort((a,b)=>b.length-a.length);
