@@ -473,6 +473,12 @@ function render() {
  const section=route.replace('lesson10-','');
  const practicePages=['lesson10-sentences','lesson10-idiom-1','lesson10-idiom-3','lesson10-blink','lesson10-blink-examples','lesson10-instant','lesson10-instant-examples','lesson10-mountains','lesson10-mountains-examples','lesson10-feast','lesson10-feast-examples'];
  const practiceIndex=practicePages.indexOf(route);
+ const teachingPages=[
+  ...Array.from({length:6},(_,i)=>'lesson10-text-'+(i+1)),
+  ...sections.slice(1,-1).map(([id])=>'lesson10-'+id),
+  ...practicePages
+ ];
+ const pageIndex=teachingPages.indexOf(route);
  const isUnit=route==='unit4';
  document.title=(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
  document.body.classList.toggle('reading-mode',index!==null);
@@ -480,17 +486,10 @@ function render() {
  document.body.classList.toggle('sentence-practice-page',practiceIndex>=0);
  document.querySelectorAll('[data-menu]').forEach(a=>a.hidden=isUnit||route==='lesson10');
  document.querySelectorAll('[data-step]').forEach(a=>{
-  if(practiceIndex>=0){
-   const next=practiceIndex+Number(a.dataset.step);
-   a.hidden=false;
-   a.disabled=!practicePages[next];
-   a.onclick=()=>{if(practicePages[next])location.hash=practicePages[next]};
-   return;
-  }
-  a.hidden=index===null;
-  const target=index===null?0:index+1+Number(a.dataset.step);
-  a.disabled=target<1||target>6;
-  a.onclick=()=>{location.hash='lesson10-text-'+target};
+  const target=teachingPages[pageIndex+Number(a.dataset.step)];
+  a.hidden=pageIndex<0;
+  a.disabled=pageIndex<0||!target;
+  a.onclick=()=>{if(pageIndex>=0&&target)location.hash=target};
  });
  if(isUnit)app.innerHTML=unit();
  else if(practiceIndex>0)app.innerHTML=idiomPractice(practiceIndex);
@@ -500,6 +499,7 @@ function render() {
  if(practiceIndex>=0){
   app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句','千山萬水','例句','山珍海味','例句'][i]}</a>`).join('')}</nav>`);
  }
+ if(pageIndex>=0&&index===null)app.firstElementChild.dataset.inkPage=section;
  if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;
  window.scrollTo(0,0);

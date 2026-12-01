@@ -25,8 +25,9 @@ function validate(raw){
  if(!raw||raw.format!=='chinese-lesson-notes'||raw.version!==1||!Object.hasOwn(lessonNumbers,raw.lesson)||!raw.surfaces||typeof raw.surfaces!=='object'||Array.isArray(raw.surfaces))throw Error('這不是本站的課堂筆記檔。');
  const clean={format:raw.format,version:1,lesson:raw.lesson,surfaces:{}};let count=0,total=0;
  for(const [key,strokes] of Object.entries(raw.surfaces)){
-  if(key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
-  if(key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');
+  const practice=raw.lesson==='lesson10'&&/^page:(?:write|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
+  if(!practice&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
+  if(!practice&&key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');
   if(!Array.isArray(strokes)||(total+=strokes.length)>5000)throw Error('筆記筆數太多。');
   clean.surfaces[key]=strokes.map(s=>{
    if(!s||!(s.tool==='highlight'?HIGHLIGHT_COLORS:COLORS).includes(s.color)||![3,6,10].includes(s.width)||!['pen','line','highlight'].includes(s.tool)||!Array.isArray(s.points)||s.points.length<1||s.points.length>12000)throw Error('筆跡資料不完整。');
@@ -104,8 +105,8 @@ function syncMode(){
 }
 function toolMarkup(){return `<button class="rail-control" data-ink-action="paint" aria-label="畫筆：輕點切換，長按設定" title="輕點：書寫／光筆；長按：畫筆設定"><span class="ink-tool-symbol" aria-hidden="true">✎</span><span>畫筆</span></button><button class="rail-control" data-ink-action="erase" aria-label="橡皮擦（擦除整筆）"><span class="ink-tool-symbol" aria-hidden="true">▱</span><span>橡皮擦</span></button><button class="rail-control" data-ink-action="undo" data-history="undo" aria-label="上一步：復原筆跡" title="上一步：復原筆跡"><span class="ink-tool-symbol" aria-hidden="true">↶</span><span>上一步</span></button><button class="rail-control" data-ink-action="redo" data-history="redo" aria-label="下一步：重做筆跡" title="下一步：重做筆跡"><span class="ink-tool-symbol" aria-hidden="true">↷</span><span>下一步</span></button><button class="rail-control" data-ink-action="save" aria-label="儲存與開啟筆記"><span class="ink-tool-symbol" aria-hidden="true">▣</span><span>存檔</span></button>`}
 const penPresses=new WeakMap();
-function setupTools(){
- document.querySelectorAll('.nav-rail').forEach(rail=>{if(!rail.querySelector('[data-ink-action]'))rail.insertAdjacentHTML('beforeend',toolMarkup());rail.querySelectorAll('[data-ink-action]').forEach(b=>b.hidden=!document.body.classList.contains('reading-mode'));rail.dataset.inkSide=rail.classList.contains('nav-rail-left')?'left':'right'});
+function setupTools(hasSurface){
+ document.querySelectorAll('.nav-rail').forEach(rail=>{if(!rail.querySelector('[data-ink-action]'))rail.insertAdjacentHTML('beforeend',toolMarkup());rail.querySelectorAll('[data-ink-action]').forEach(b=>b.hidden=!hasSurface);rail.dataset.inkSide=rail.classList.contains('nav-rail-left')?'left':'right'});
  document.querySelectorAll('.note-tools').forEach(rail=>{if(!rail.children.length)rail.innerHTML=toolMarkup()});
  document.querySelectorAll('[data-ink-action]').forEach(b=>{
   const action=b.dataset.inkAction;
@@ -175,6 +176,7 @@ function geometry(){
   if(r.width&&r.height)surface.anchors.set(el.dataset.token||el.dataset.inkBlock,
    {x:(r.left-bounds.left)*sx,y:(r.top-bounds.top)*sy,w:r.width*sx,h:r.height*sy});
  }
+ if(root.dataset.inkPage)surface.anchors.set('b0',{x:0,y:0,w,h});
 }
 function nearestAnchor(p,anchors){
  let best=null,distance=Infinity;
@@ -262,10 +264,14 @@ function finishGesture(cancel=false){
 }
 function beforeChange(){document.querySelectorAll('[data-ink-action="paint"]').forEach(b=>penPresses.get(b)?.cancel());finishGesture(true);closePanel();setMode('view');surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null}
 function refresh(){
- finishGesture(true);surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null;activateLesson(lessonNumbers[document.body.dataset.lesson]?document.body.dataset.lesson:'lesson8');setupTools();
- const dialog=document.getElementById('lesson-note'),root=dialog.open?dialog.querySelector('.note-paper'):document.querySelector('.continuous-board');
+ finishGesture(true);surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null;activateLesson(lessonNumbers[document.body.dataset.lesson]?document.body.dataset.lesson:'lesson8');
+ const dialog=document.getElementById('lesson-note'),root=dialog.open?dialog.querySelector('.note-paper'):document.querySelector('.continuous-board,[data-ink-page]');
+ setupTools(Boolean(root));
  if(!root){syncMode();return}
- const key=dialog.open?'note:'+dialog.dataset.note:book.lesson;
+ const key=dialog.open?'note:'+dialog.dataset.note:root.dataset.inkPage?'page:'+root.dataset.inkPage:book.lesson;
+ if(root.dataset.inkPage){
+  root.querySelectorAll('h1,h2,h3,p,[data-writing-card],img,.sentence-practice-board').forEach((el,i)=>el.dataset.inkBlock='b'+(i+1));
+ }
  if(key.startsWith('note:'))root.querySelectorAll('h1,h3,p,.takeaway,img,figcaption').forEach((el,i)=>el.dataset.inkBlock='b'+i);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('ink-layer');svg.setAttribute('aria-hidden','true');root.append(svg);surface={root,key,svg,anchors:new Map()};surface.light=createLightPen(root);
  svg.addEventListener('pointerdown',begin);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId){move(e);finishGesture()}});svg.addEventListener('pointercancel',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId)finishGesture(true)});svg.addEventListener('lostpointercapture',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId)finishGesture(true)});
