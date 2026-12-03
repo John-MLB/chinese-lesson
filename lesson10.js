@@ -404,15 +404,17 @@ function writingPage(view){
  }
  const back=kind==='example'?`<a class="writing-return" href="#${writingRoute(char,topic)}">回到${writingLabels[topic]}</a>`:'';
  const animated=kind==='strokes';
+ const topicLinks=Object.entries(writingLabels).map(([key,label])=>
+  `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
  const title=writingLabels[topic]||'生字卡';
  return `<section class="writing-page" aria-label="${char}，${title}">
+  <nav class="writing-topics" aria-label="左側生字教學">${topicLinks}</nav>
   <div class="writing-main">
    ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${view.term?view.term+'｜例句':char+'｜'+writingLabels[topic]}</h1>${back}</div>`}
    <div class="writing-content ${kind==='card'?'stroke-stage':animated?'stroke-stage animated-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${location.hash.slice('#lesson10-'.length)}">${writingView(view)}</div></div>
    ${animated?lesson10StrokePlayer.controls():''}
   </div>
-  <nav class="writing-topics" aria-label="生字教學">${Object.entries(writingLabels).map(([key,label])=>
-   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+  <nav class="writing-topics" aria-label="右側生字教學">${topicLinks}</nav>
   <nav class="writing-turns" aria-label="生字換頁">${turn(next,true)}${turn(previous,false)}</nav>
  </section>`;
 }

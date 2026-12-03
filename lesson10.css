@@ -397,7 +397,7 @@
 
 .writing-page {
   display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
   gap: 8px 18px;
   height: calc(100dvh - 16px);
 }
@@ -433,7 +433,7 @@ body:has(.writing-overview) > main { padding-block: 12px; }
   border-radius: 8px; background: white; color: var(--green); font: 700 30px/1.15 var(--font-kai);
 }
 .writing-topics a[aria-current] { background: var(--green); color: white; }
-.writing-turns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 3px; }
+.writing-turns { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 3px; }
 .writing-turns > * {
   display: inline-flex; align-items: center; justify-self: start; gap: 10px;
   min-height: 54px; padding: 0; border: 0; background: transparent;
