@@ -26,7 +26,7 @@ function validate(raw){
  const clean={format:raw.format,version:1,lesson:raw.lesson,surfaces:{}};let count=0,total=0;
  for(const [key,strokes] of Object.entries(raw.surfaces)){
   const lesson10Page=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
-  const practice=lesson10Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize(?:-2)?|words(?:-[23])?|listen(?:-2)?|sentences(?:-[1-6](?:-examples)?|-5-source)?|understand|structure(?:-[1-3])?|summary(?:-2)?|quiz-[1-4])$/.test(key));
+  const practice=lesson10Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize(?:-2)?|words(?:-[23])?|listen(?:-2)?|sentences(?:-[1-6](?:-examples)?|-5-source)?|understand|structure(?:-[1-3])?|summary(?:-2)?|quiz-[1-4]|workbook-(?:8[6-9]|9[0-3])-(?:[1-9]\d?|original))$/.test(key));
   const scriptNote=raw.lesson==='lesson11'&&/^note:l11-[a-z0-9\p{Script=Han}-]{1,64}$/u.test(key);
   if(!practice&&!scriptNote&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
   if(!practice&&key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');

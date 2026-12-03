@@ -8,7 +8,8 @@ const cards=[
  ['words','認識詞語','詞','怎麼說，畫面更清楚？'],
  ['listen','我會聆聽','聽','聽角色說話，找出線索'],
  ['sentences','造句練習','句','短語、句型與詞語造句'],
- ['understand','讀懂課文','讀','課文結構、大意與主旨、閱讀測驗']
+ ['understand','讀懂課文','讀','課文結構、大意與主旨、閱讀測驗'],
+ ['workbook','習作','習','第 86～93 頁・點空格看答案']
 ];
 const go=route=>{location.hash=route};
 const pageRoutes=(stem,count)=>Array.from({length:count},(_,i)=>prefix+stem+'-'+(i+1));
@@ -28,6 +29,10 @@ function render(app,route,catalogue){
  if(oldNumber)canonical=reader.legacyRoute(Number(oldNumber[1]))||requested;
  if(requested==='lesson11-sentences-5-source')canonical=prefix+'sentences-5';
  if(requested==='lesson11-script')canonical=reader.routeForLine(123,1);
+ const workbookRoutes=lesson11Workbook.routes;
+ if(requested===prefix+'workbook')canonical=workbookRoutes[0];
+ const workbookRoute=canonical.replace(/-original$/,'');
+ const workbook=workbookRoutes.includes(workbookRoute);
  const suffix=canonical.slice(prefix.length);
  const readerIndex=readers.indexOf(canonical);
  const language=lesson11Language.routes.includes(canonical);
@@ -38,15 +43,15 @@ function render(app,route,catalogue){
  const summary=/^summary(?:-(2))?$/.exec(suffix);
  const quiz=Number(/^quiz-([1-4])$/.exec(suffix)?.[1]||0);
  const studyPage=practiceNumber>=0||structure||summary||quiz||suffix==='understand';
- const menu=readerIndex<0&&!language&&!studyPage;
+ const menu=readerIndex<0&&!language&&!studyPage&&!workbook;
  const order=[...readers,...lesson11Language.sequence,...sentenceRoutes,
   prefix+'understand',prefix+'structure',
-  ...pageRoutes('structure',3),prefix+'summary',prefix+'summary-2',...pageRoutes('quiz',4)];
+  ...pageRoutes('structure',3),prefix+'summary',prefix+'summary-2',...pageRoutes('quiz',4),...workbookRoutes];
  const writingDetail=language&&suffix.startsWith('write-');
- const position=order.indexOf(writingDetail?prefix+'write':canonical);
+ const position=order.indexOf(writingDetail?prefix+'write':workbook?workbookRoute:canonical);
  document.body.dataset.lesson='lesson11';
  document.body.classList.toggle('reading-mode',readerIndex>=0);
- document.body.classList.toggle('teaching-page',readerIndex>=0||writingDetail);
+ document.body.classList.toggle('teaching-page',readerIndex>=0||writingDetail||workbook);
  document.body.classList.toggle('sentence-practice-page',Boolean(studyPage));
  document.title='兔子先生等等我｜國語科備課';
  for(const link of document.querySelectorAll('[data-menu]')){link.hidden=menu;link.href='#lesson11'}
@@ -85,6 +90,8 @@ function render(app,route,catalogue){
   }else if(!writingDetail)annotateLesson11(app);
   else if(!suffix.endsWith('-strokes'))annotateLesson11(app.querySelector('.writing-main'));
   cleanup=lesson11Language.bind(app,canonical,{open,go});
+ }else if(workbook){
+  cleanup=lesson11Workbook.render(app,canonical);
  }else if(studyPage){
   if(practiceNumber>=0){
    app.innerHTML=study.practicePage(practiceNumber);
