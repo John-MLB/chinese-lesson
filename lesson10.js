@@ -408,6 +408,7 @@ function writingPage(view){
   <button type="button" data-sense-step="1" aria-label="下一個字義" ${view.sense===senses.length-1?'disabled':''}>▼</button>
  </div>`:'';
  const animated=kind==='strokes';
+ const contentClass={card:'stroke-stage',strokes:'stroke-stage animated-stage',idioms:'writing-fit'}[kind]||'';
  const topicLinks=Object.entries(writingLabels).map(([key,label])=>
   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
  const title=writingLabels[topic]||'生字卡';
@@ -422,7 +423,7 @@ function writingPage(view){
   <nav class="writing-topics" aria-label="左側生字教學">${topicLinks}</nav>
   <div class="writing-main">
    ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${char}｜${title}</h1></div>`}
-   <div class="writing-content ${kind==='card'?'stroke-stage':animated?'stroke-stage animated-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${inkPage}" data-ink-base="${inkBase}">${writingView(view)}</div></div>
+   <div class="writing-content ${contentClass}" tabindex="-1"><div class="writing-paper" data-ink-page="${inkPage}" data-ink-base="${inkBase}">${writingView(view)}</div></div>
    ${animated?lesson10StrokePlayer.controls():''}
   </div>
   <nav class="writing-topics" aria-label="右側生字教學">${topicLinks}${pager}</nav>
@@ -446,6 +447,26 @@ let movieOpener=null;
 let currentRoute='';
 let stopStrokePlayer;
 const exampleDialog=document.querySelector('#writing-example-dialog');
+// Measure after adding zhuyin: its width and the vertical line breaks both
+// contribute to the space needed between the two toolbars.
+function fitWritingSheets(){
+ for(const sheet of document.querySelectorAll('main .writing-fit,dialog[open] .writing-fit')){
+  const columns=sheet.querySelector('.writing-columns');
+  if(!columns||!sheet.clientWidth)continue;
+  columns.style.removeProperty('--writing-font');
+  if(columns.offsetWidth<=sheet.clientWidth)continue;
+  let low=1,high=Math.floor(parseFloat(getComputedStyle(columns.firstElementChild).fontSize));
+  while(low<high){
+   const size=Math.ceil((low+high)/2);
+   columns.style.setProperty('--writing-font',size+'px');
+   if(columns.offsetWidth<=sheet.clientWidth)low=size;
+   else high=size-1;
+  }
+  columns.style.setProperty('--writing-font',low+'px');
+ }
+}
+window.addEventListener('resize',fitWritingSheets);
+document.fonts.addEventListener('loadingdone',fitWritingSheets);
 function openExample(view,route){
  lessonInk.beforeChange();
  exampleDialog.querySelector('h2').textContent=view.term+'｜例句';
@@ -455,6 +476,7 @@ function openExample(view,route){
  exampleDialog.showModal();
  annotateLesson10(exampleDialog.querySelector('h2'));
  annotateLesson10(paper);
+ fitWritingSheets();
  lessonInk.refresh();
 }
 exampleDialog.querySelector('[data-close-example]').onclick=()=>exampleDialog.close();
@@ -531,6 +553,7 @@ function render() {
  if(writing){
   if(writing.kind==='strokes')stopStrokePlayer=lesson10StrokePlayer.start(app.querySelector('.writing-main'));
   else annotateLesson10(app.querySelector('.writing-main'));
+  if(writing.kind==='idioms')fitWritingSheets();
   app.querySelector('.writing-content').focus({preventScroll:true});
  }else if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;

@@ -475,7 +475,7 @@ body:has(.writing-overview) > main { padding-block: 12px; }
   border: 1px solid #a7c2b1;
   border-radius: 12px;
   background: #fffdf6;
-  font: 400 clamp(48px, 8.3vmin, 84px)/1.55 var(--font-kai);
+  font: 400 var(--writing-font, clamp(48px, 8.3vmin, 84px))/1.55 var(--font-kai);
 }
 .writing-columns h3 { margin: 0 0 0 .45em; color: #235646; font-size: 1em; }
 .writing-columns p { margin: 0 0 0 .6em; }
@@ -751,11 +751,17 @@ body.sentence-practice-page { background: #fff; }
 .sense-pager button:disabled { opacity: .35; }
 #writing-example-dialog {
  width: 88vw; height: 86dvh; max-width: none; max-height: none; padding: 0;
+ overflow: clip;
  border: 2px solid var(--green); border-radius: 14px; background: var(--paper); color: var(--ink);
 }
 #writing-example-dialog::backdrop { background: #102c2777; backdrop-filter: blur(2px); }
-.example-panel { height: 100%; padding: 14px; display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 8px; }
+.example-panel { height: 100%; padding: 14px; display: grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr); gap: 8px; }
 .example-panel h2 { font: 700 38px/1.35 var(--font-kai); }
 .example-body { min-height: 0; display: flex; gap: 8px; }
-.example-sheet { direction: rtl; flex: 1; min-width: 0; overflow: auto; }
+.example-sheet { direction: rtl; flex: 1; min-width: 0; }
+.writing-fit { overflow: clip; }
+.writing-fit .writing-paper { width: 100%; }
+#writing-example-dialog .ink-panel { position: absolute; bottom: 78px; }
+#writing-example-dialog .ink-panel.left { left: 16px; }
+#writing-example-dialog .ink-panel.right { right: 16px; }
 .example-panel [data-close-example] { justify-self: end; width: 60px; height: 60px; padding: 0; font: 44px/1 system-ui,sans-serif; }
