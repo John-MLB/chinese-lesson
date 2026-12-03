@@ -405,7 +405,7 @@ body:has(.writing-page) > main { padding-block: 8px; }
 body:has(.writing-overview) > main { padding-block: 12px; }
 .writing-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .writing-heading { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; }
-.writing-heading h1 { font-size: 38px; }
+.writing-heading h1 { font-size: 76px; line-height: 1.35; }
 .writing-return { font-size: 24px; text-decoration: underline; }
 .writing-content { flex: 1; min-height: 0; overflow: auto; outline: none; }
 .writing-paper { min-height: 100%; height: 100%; width: fit-content; min-width: 100%; }
@@ -414,6 +414,16 @@ body:has(.writing-overview) > main { padding-block: 12px; }
 .stroke-stage .writing-paper {
   width: min(100cqw, calc(100cqh * 191 / 126)); height: auto; min-width: 0; min-height: 0;
 }
+.animated-stage .writing-paper { width: min(100cqw,100cqh); aspect-ratio: 1; }
+.stroke-board { display: block; width: 100%; height: 100%; border: 2px solid #bdc8b8; background: white; }
+.pen-grid { fill: none; stroke: #d4ded7; stroke-width: 4; stroke-dasharray: 20 16; }
+.pen-outline { stroke: #596e65; stroke-width: 4; fill: none; stroke-linejoin: round; }
+.pen-track { stroke: #b54829; stroke-width: 360; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.pen-filled { fill: #1c3730; }
+.stroke-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding-top: 6px; }
+.stroke-controls output { min-width: 6.8em; font-size: 27px; text-align: center; }
+.stroke-controls button { min-height: 46px; padding: 4px 16px; font-size: 26px; }
+.stroke-controls a { color: var(--green); font-size: 18px; text-decoration: underline; }
 .writing-topics {
   display: flex; flex-direction: column; align-self: center; gap: 10px;
 }
@@ -456,7 +466,7 @@ body:has(.writing-overview) > main { padding-block: 12px; }
   border: 1px solid #a7c2b1;
   border-radius: 12px;
   background: #fffdf6;
-  font: 400 clamp(24px, 4.15vmin, 42px)/1.55 var(--font-kai);
+  font: 400 clamp(48px, 8.3vmin, 84px)/1.55 var(--font-kai);
 }
 .writing-columns h3 { margin: 0 0 0 .45em; color: #235646; font-size: 1em; }
 .writing-columns p { margin: 0 0 0 .6em; }
@@ -472,14 +482,20 @@ body:has(.writing-overview) > main { padding-block: 12px; }
 }
 .writing-terms { display: inline-flex; flex-direction: column; gap: .34em; margin-left: .52em; vertical-align: top; }
 .writing-columns .writing-example { font-size: 1.15em; }
-.writing-page .shape-comparison { margin-top: 6vh; }
-.writing-page .shape-grid h3 { margin: 0 0 10px; font: 400 45px/1.1 var(--font-kai); }
+.writing-content:has(.shape-comparison) { direction: rtl; }
+.writing-content:has(.shape-comparison) .writing-paper { width: max-content; padding-top: 20px; }
+.writing-page .shape-comparison { direction: ltr; margin: 0 auto; }
+.writing-page .shape-grid { flex-wrap: nowrap; }
+.writing-page .shape-grid section { flex: none; }
+.writing-page .shape-grid h3 > .vocab-glyph .vocab-zhuyin { width: 68px; margin-left: 8px; font-size: 38px; }
+.writing-page .shape-grid h3 > .vocab-glyph :is(.vocab-tone,.vocab-neutral) { font-size: 34px; }
+.writing-page .shape-grid h3 { margin: 0 0 10px; font: 400 90px/1.1 var(--font-kai); }
 .writing-page .shape-grid p {
   writing-mode: vertical-rl;
   display: inline-block;
   margin: 0 2px;
   vertical-align: top;
-  font: 400 38px/1.48 var(--font-kai);
+  font: 400 76px/1.48 var(--font-kai);
 }
 
 

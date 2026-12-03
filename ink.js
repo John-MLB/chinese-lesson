@@ -25,7 +25,7 @@ function validate(raw){
  if(!raw||raw.format!=='chinese-lesson-notes'||raw.version!==1||!Object.hasOwn(lessonNumbers,raw.lesson)||!raw.surfaces||typeof raw.surfaces!=='object'||Array.isArray(raw.surfaces))throw Error('這不是本站的課堂筆記檔。');
  const clean={format:raw.format,version:1,lesson:raw.lesson,surfaces:{}};let count=0,total=0;
  for(const [key,strokes] of Object.entries(raw.surfaces)){
-  const practice=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
+  const practice=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
   if(!practice&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
   if(!practice&&key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');
   if(!Array.isArray(strokes)||(total+=strokes.length)>5000)throw Error('筆記筆數太多。');

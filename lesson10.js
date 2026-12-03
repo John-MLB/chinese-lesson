@@ -335,13 +335,13 @@ mountainDialog.addEventListener('keydown', event => {
 
 // The printed chart is read down each column, starting at the top right.
 const writingOrder=Array.from('幻旋扁瞬驗牙芝盜邁困龐搓榮富遍');
-const writingLabels={card:'筆順',meanings:'字義',idioms:'成語',shape:'字音字形'};
+const writingLabels={strokes:'筆順',meanings:'字義',idioms:'成語',shape:'字音字形'};
 function writingRoute(char,topic='card',detail=''){
  const base='lesson10-write-'+(writingOrder.indexOf(char)+1);
  return base+(topic==='card'?'':'-'+topic)+(detail?'-'+detail:'');
 }
 function readWritingRoute(route){
- const match=/^lesson10-write-(\d+)(?:-(meanings|idioms|shape)(?:-(\d+)(?:-(\d+))?)?)?$/.exec(route);
+ const match=/^lesson10-write-(\d+)(?:-(strokes|meanings|idioms|shape)(?:-(\d+)(?:-(\d+))?)?)?$/.exec(route);
  if(!match)return null;
  const char=writingOrder[Number(match[1])-1];
  if(!char)return null;
@@ -369,6 +369,7 @@ function studyColumns(markup) {
 function writingView({char, kind, example, definition, source}) {
  const [sourceId,context,senses,idioms]=lesson10Writing[char];
  if(kind==='card')return strokeCard(char);
+ if(kind==='strokes')return lesson10StrokePlayer.board(char);
  if(kind==='shape'){
   if(lesson10Glyphs[char])return shapeNote(char).html;
   const examples=senses[0][2].map(([term])=>`<p>${term}</p>`).join('');
@@ -399,13 +400,16 @@ function writingPage(view){
  function turn(target,forward){
   const arrow=`<span class="turn-arrow" aria-hidden="true">${forward?'◀':'▶'}</span>`;
   if(!target)return `<button disabled aria-label="${forward?'沒有下一字':'沒有上一字'}">${arrow}</button>`;
-  return `<a href="#${writingRoute(target)}" aria-label="${forward?'下一字':'上一字'}，${target}">${forward?target+arrow:arrow+target}</a>`;
+  return `<a href="#${writingRoute(target,kind==='strokes'?'strokes':'card')}" aria-label="${forward?'下一字':'上一字'}，${target}">${forward?target+arrow:arrow+target}</a>`;
  }
  const back=kind==='example'?`<a class="writing-return" href="#${writingRoute(char,topic)}">回到${writingLabels[topic]}</a>`:'';
- return `<section class="writing-page" aria-label="${char}，${writingLabels[topic]}">
+ const animated=kind==='strokes';
+ const title=writingLabels[topic]||'生字卡';
+ return `<section class="writing-page" aria-label="${char}，${title}">
   <div class="writing-main">
-   ${kind==='card'?'':`<div class="writing-heading"><h1>${view.term?view.term+'｜例句':char+'｜'+writingLabels[topic]}</h1>${back}</div>`}
-   <div class="writing-content ${kind==='card'?'stroke-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${location.hash.slice('#lesson10-'.length)}">${writingView(view)}</div></div>
+   ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${view.term?view.term+'｜例句':char+'｜'+writingLabels[topic]}</h1>${back}</div>`}
+   <div class="writing-content ${kind==='card'?'stroke-stage':animated?'stroke-stage animated-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${location.hash.slice('#lesson10-'.length)}">${writingView(view)}</div></div>
+   ${animated?lesson10StrokePlayer.controls():''}
   </div>
   <nav class="writing-topics" aria-label="生字教學">${Object.entries(writingLabels).map(([key,label])=>
    `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
@@ -427,6 +431,7 @@ const movie=movieDialog.querySelector('video');
 const movieError=movieDialog.querySelector('[data-video-error]');
 let movieOpener=null;
 let currentRoute='';
+let stopStrokePlayer;
 
 function playMovie(){
  movie.play().catch(()=>{if(movie.error)movieError.hidden=false});
@@ -448,6 +453,8 @@ function render() {
  if(route===currentRoute)return;
  currentRoute=route;
  if(route!==hash)history.replaceState(null,'','#'+route);
+ stopStrokePlayer?.();
+ stopStrokePlayer=null;
  lessonInk.beforeChange();
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
@@ -465,7 +472,7 @@ function render() {
  ];
  const pageIndex=teachingPages.indexOf(writing?'lesson10-write':route);
  const isUnit=route==='unit4';
- document.title=(writing?writing.char+'・'+writingLabels[writing.topic]+'｜':'')+(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
+ document.title=(writing?writing.char+'・'+(writingLabels[writing.topic]||'生字卡')+'｜':'')+(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
  document.body.classList.toggle('reading-mode',index!==null);
  document.body.classList.toggle('teaching-page',index!==null||!!writing);
  document.body.classList.toggle('sentence-practice-page',practiceIndex>=0);
@@ -487,7 +494,8 @@ function render() {
  }
  if(pageIndex>=0&&index===null&&!writing)app.firstElementChild.dataset.inkPage=section;
  if(writing){
-  annotateLesson10(app.querySelector('.writing-main'));
+  if(writing.kind==='strokes')stopStrokePlayer=lesson10StrokePlayer.start(app.querySelector('.writing-main'));
+  else annotateLesson10(app.querySelector('.writing-main'));
   app.querySelector('.writing-content').focus({preventScroll:true});
  }else if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;
