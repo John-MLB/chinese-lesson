@@ -1,0 +1,76 @@
+/* Same reading board, Kai type, ruby, numbered vocabulary and page rails as Lesson 10. */
+.l11-reader {
+ --l11-paper:#fffdf7;
+ --l11-art-height:83%;
+ background-image:linear-gradient(270deg,var(--l11-paper) 20%,color-mix(in srgb,var(--l11-paper) 88%,transparent) 54%,transparent 85%),var(--l11-art);
+ background-color:var(--l11-paper);
+ background-size:100% 100%,auto var(--l11-art-height);
+ background-position:center,left bottom;
+}
+.l11-p118 { --l11-art:url("lesson11-art/p118.webp"); --l11-art-height:99%; --l11-paper:#fcfbff; }
+.l11-p119 { --l11-art:url("lesson11-art/p119.webp"); --l11-art-height:72%; --l11-paper:#fffaf6; }
+.l11-p120 { --l11-art:url("lesson11-art/p120.webp"); --l11-art-height:57%; --l11-paper:#fffdf7; }
+.l11-p121 { --l11-art:url("lesson11-art/p121.webp"); --l11-art-height:77%; --l11-paper:#fffaf0; }
+.l11-p122 { --l11-art:url("lesson11-art/p122.webp"); --l11-art-height:100%; --l11-paper:#f9fcff; }
+.l11-p123 { --l11-art:url("lesson11-art/p123.webp"); --l11-art-height:65%; --l11-paper:#fffaf5; }
+.l11-reader .lesson10-verse {
+ --available:98cqw;
+ --verse-font:min(74px,calc((100cqh - 3.2rem) / (var(--longest) + .85)),calc((var(--available) - 1.2rem) / (var(--column-count) * 1.69 + .9)));
+ padding:clamp(5px,1.65cqh,16px) clamp(8px,1.7cqw,25px);
+ gap:.23em;
+ font-family:var(--font-kai);
+}
+.l11-reader .l11-column { flex:none; align-items:center; }
+.l11-reader .l11-column small { min-height:1.45em; margin-bottom:.17em; }
+.l11-reader .l11-column:has(.study-term) { margin-right:.33em; }
+.l11-reader .verse-text { white-space:nowrap; }
+.l11-reader .verse-text [data-token] { position:relative; }
+.l11-reader .study-outline { border-width:clamp(2px,.065em,4.5px); inset:0 -.07em 0 -.025em; }
+.l11-reader .study-number { left:calc(100% + .1em); top:-.41em; font-size:.53em; }
+.l11-reader .l11-role { color:#284c42; }
+.l11-reader .l11-stage-direction { color:#47534b; }
+.l11-reader .l11-story-heading {
+ order:-1;
+ margin:.9em 0 0 .3em;
+ padding:.55em .16em;
+ background:#fff0ae;
+ border-radius:8px;
+ font-size:clamp(16px,2.5cqw,28px);
+ white-space:nowrap;
+}
+.l11-text-activity { display:inline-block; position:relative; }
+.reading-mode .l11-reader .l11-activity-hit {
+ position:absolute; inset:0; height:auto; width:auto; min-height:0; margin:0; padding:0;
+ border:0; border-right:2px dotted #6d917e; border-radius:2px; background:transparent;
+}
+.l11-reader .l11-activity-hit:is(:focus-visible,:hover,[aria-expanded=true]) { outline:2px solid #47755f; background:#e6efad40; }
+.reading-mode .l11-inline-button {
+ margin:.4em 0 0; min-height:1.55em; padding:.13em .4em;
+ border:1.5px solid #557964; border-radius:6px; white-space:nowrap;
+ background:#fff3bd; color:#175748; font:600 clamp(13px,.34em,25px)/1.15 var(--font-kai);
+}
+.reading-mode .l11-inline-button:is(:hover,:focus-visible,[aria-expanded=true]) { background:#ffe48f; }
+.l11-listen { text-decoration:none; }
+.l11-p118 .lesson10-verse { --verse-font:min(70px,calc((100cqh - 6.4rem) / (var(--longest) + 1)),calc((var(--available) - 2.5rem) / (var(--column-count) * 1.75 + 1.55))); }
+.l11-cue-panel {
+ position:absolute; z-index:2; top:3%; left:1%; width:30%; height:94%;
+ padding:clamp(8px,1.4cqw,20px); box-sizing:border-box; overflow:auto;
+ writing-mode:vertical-rl; font:400 clamp(18px,2.15cqw,33px)/1.55 var(--font-kai);
+ border:1.5px solid #66907c; border-radius:12px; background:#fffdf3f7; color:#233f36;
+}
+.l11-reader:has(.l11-cue-panel:not([hidden])) .lesson10-verse { --available:67cqw; }
+.l11-cue-panel .l11-cue-top { display:flex; align-items:center; justify-content:space-between; gap:.4em; }
+.l11-cue-top strong { color:#1f5e4a; font-size:1.1em; }
+.reading-mode .l11-cue-top button {
+ writing-mode:horizontal-tb; min-height:32px; width:32px; height:32px; padding:0;
+ border:1px solid #87a896; background:#fff; color:#285747; font:25px/1 system-ui,sans-serif;
+}
+.l11-cue-panel p { margin:0 .55em; }
+.l11-cue-panel summary { cursor:pointer; color:#1d654c; text-decoration:underline; text-underline-offset:3px; }
+.l11-cue-panel details p { margin-inline-start:.75em; }
+@media(max-width:700px) and (orientation:portrait) {
+ .l11-reader .lesson10-verse { --verse-font:min(59px,calc((100cqh - 3rem) / (var(--longest) + .85)),calc((var(--available) - 2.6rem) / (var(--column-count) * 1.82 + .95))); }
+ .l11-reader:has(.l11-cue-panel:not([hidden])) .lesson10-verse { --available:98cqw; }
+ .l11-cue-panel { top:auto; bottom:1%; width:98%; height:35%; }
+ .l11-reader:has(.l11-cue-panel:not([hidden])) .lesson10-verse { --verse-font:min(55px,calc((62cqh - 2.2rem) / (var(--longest) + .85)),calc((var(--available) - 2.6rem) / (var(--column-count) * 1.82 + .95))); }
+}

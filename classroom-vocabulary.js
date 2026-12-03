@@ -20,12 +20,13 @@ function annotatedTitle(term, pronunciation) {
 function card(title, body) {
  return `<section class="vertical-vocab-card"><h3>${escape(title)}</h3><p>${escape(body)}</p></section>`;
 }
-function note(term, pronunciation, meaning, example, supplement) {
+function note(term, pronunciation, meaning, example, supplement,
+ source=['萌典','https://www.moedict.tw/'+encodeURIComponent(term)]) {
  const science = supplement ? card(supplement.heading || '科普小知識', supplement.fact) : '';
  const picture = supplement?.image ? `<figure class="vertical-vocab-art"><img src="${escape(supplement.image)}"
   alt="${escape(supplement.alt)}"><figcaption>${escape(supplement.caption)}</figcaption></figure>` : '';
- const sources = `<footer class="vertical-vocab-sources"><a href="https://www.moedict.tw/${encodeURIComponent(term)}"
-  target="_blank" rel="noopener noreferrer">萌典</a>${supplement?.source ? `<a href="${escape(supplement.source[1])}"
+ const sources = `<footer class="vertical-vocab-sources"><a href="${escape(source[1])}"
+  target="_blank" rel="noopener noreferrer">${escape(source[0])}</a>${supplement?.source ? `<a href="${escape(supplement.source[1])}"
   target="_blank" rel="noopener noreferrer">${escape(supplement.source[0])}</a>` : ''}</footer>`;
  return {category:'認識詞語',title:annotatedTitle(term, pronunciation),html:`<div class="vertical-vocab">
   <div class="vertical-vocab-body">${card('課文中的意思',meaning)}${card('例句',example)}${science}${picture}</div>${sources}</div>`};

@@ -641,7 +641,7 @@ body.sentence-practice-page { background: #fff; }
 .blink-situation { color:#b52227; }
 
 /* 第十課圈詞：詞名、詞義與例句集中在閱讀區中央。 */
-#lesson-note[data-note^="l10-word-"]:has(.vertical-vocab) {
+#lesson-note:is([data-note^="l10-word-"],[data-note^="l11-"]):has(.vertical-vocab) {
   .note-content { container-type: size; }
   .note-paper { width: 100%; justify-content: center; gap: 20px; }
   .note-paper > .board { flex: none; width: max-content; }

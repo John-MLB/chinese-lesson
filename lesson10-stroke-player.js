@@ -49,28 +49,46 @@ window.lesson10StrokePlayer = (() => {
  function silence(){
   if(voice){voice.stop();voice=null}
  }
+ // The original classroom voice counts to 23. Complete the two additional
+ // counts for 鑰 using the same voice's 二十 followed by 四 or 五.
+ function longerCount(track,number){
+  track.extended??={};
+  if(track.extended[number])return track.extended[number];
+  const rate=track.buffer.sampleRate,pcm=track.buffer.getChannelData(0);
+  function syllables(n){
+   let left=Math.round((n-1)*track.slot*rate),right=Math.round(n*track.slot*rate);
+   while(left<right&&Math.abs(pcm[left])<.003)left++;
+   while(right>left&&Math.abs(pcm[right-1])<.003)right--;
+   return pcm.subarray(Math.max(0,left-Math.round(.012*rate)),Math.min(pcm.length,right+Math.round(.018*rate)));
+  }
+  const tens=syllables(20),units=syllables(number-20);
+  const joined=context.createBuffer(1,tens.length+units.length,rate);
+  joined.copyToChannel(tens,0);joined.copyToChannel(units,0,tens.length);
+  return track.extended[number]=joined;
+ }
  function count(number){
   const track=recording();
   if(!track.buffer||context.state!=='running')return;
   silence();
   const source=context.createBufferSource();
-  source.buffer=track.buffer;
+  const recorded=number<=Math.round(track.buffer.duration/track.slot);
+  source.buffer=recorded?track.buffer:longerCount(track,number);
   // The triple-speed clips use the original voice, shortened without shifting pitch.
   source.playbackRate.value=playbackRate===2?1.35:1;
   source.connect(context.destination);
   source.onended=()=>{source.disconnect();if(voice===source)voice=null};
   voice=source;
-  source.start(0,(number-1)*track.slot,track.slot);
+  if(recorded)source.start(0,(number-1)*track.slot,track.slot);
+  else source.start();
  }
- function board(char){
-  const strokes=lesson10StrokePaths[char];
+ function board(char,strokes=lesson10StrokePaths[char],highlight=radicalStrokes[char]){
   const paths=strokes.map(([outline,track],i)=>
    `<clipPath id="pen-clip-${i}"><path d="${outline}"/></clipPath>
     <path class="pen-outline" d="${outline}"/>
     <g clip-path="url(#pen-clip-${i})">
      <path class="pen-track" d="${track}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" visibility="hidden"/>
     </g>
-    <path class="pen-filled${radicalStrokes[char].includes(i+1)?' pen-radical':''}" d="${outline}" visibility="hidden"/>`).join('');
+    <path class="pen-filled${highlight.includes(i+1)?' pen-radical':''}" d="${outline}" visibility="hidden"/>`).join('');
   return `<svg class="stroke-board" viewBox="0 0 2048 2048" role="img" aria-label="${char}的筆順動畫，共${strokes.length}畫">
     <path class="pen-grid" d="M1024 0V2048M0 1024H2048"/>
     ${paths}</svg>`;

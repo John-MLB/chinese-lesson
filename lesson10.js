@@ -48,12 +48,13 @@ function art(file, description, cls='') {
 function unit() {
  return `<div class="hero unit4-hero"><div><p class="kicker">康軒國語・四年級上學期・第四單元</p><h1>魔法變變變</h1><p class="sub">${unitIntro}</p></div></div>
  <div class="cards unit4-cards">${lessons.map(([number,title,image,description],i)=>{
-  const contents=`${art('unit4-'+image,'','unit4-icon')}<span class="number">${number}</span><h2><mark>${title}</mark></h2><p>${description}</p>${i===0?'<span class="button primary">進入第十課 →</span>':''}`;
-  return i===0?`<a class="card current" href="#lesson10">${contents}</a>`:`<article class="card">${contents}</article>`;
+  const label=i<2?`<span class="button primary">進入${number} →</span>`:'';
+  const contents=`${art('unit4-'+image,'','unit4-icon')}<span class="number">${number}</span><h2><mark>${title}</mark></h2><p>${description}</p>${label}`;
+  return i<2?`<a class="card current" href="#lesson${10+i}">${contents}</a>`:`<article class="card">${contents}</article>`;
  }).join('')}</div><footer><a href="index.html#home" target="_parent">第三單元・放眼看世界</a></footer>`;
 }
-function catalogue() {
- return `<section class="lesson9-catalogue"><p class="kicker">第四單元・第十課</p><h1>奇幻旋律</h1><p class="sub">侯詩瑜</p><div class="lesson9-menu">${sections.map(([id,title,icon,description])=>`<a class="card" href="#lesson10-${id}"><span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${title}</h2><p>${description}</p></a>`).join('')}</div></section>`;
+function catalogue(number='第十課',title='奇幻旋律',author='侯詩瑜',prefix='lesson10',cards=sections) {
+ return `<section class="lesson9-catalogue"><p class="kicker">第四單元・${number}</p><h1>${title}</h1><p class="sub">${author}</p><div class="lesson9-menu">${cards.map(([id,heading,icon,description])=>`<a class="card" href="#${prefix}-${id}"><span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${heading}</h2><p>${description}</p></a>`).join('')}</div></section>`;
 }
 
 function markedText(text,page,line,token){
@@ -517,6 +518,10 @@ function render() {
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
  if(mountainDialog.open)mountainDialog.close();
+ if(/^lesson11(?:-|$)/.test(route)){
+  stopStrokePlayer=window.lesson11.render(app,route,catalogue);
+  return;
+ }
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
@@ -529,11 +534,15 @@ function render() {
  ];
  const pageIndex=teachingPages.indexOf(writing?'lesson10-write':route);
  const isUnit=route==='unit4';
+ document.body.dataset.lesson='lesson10';
  document.title=(writing?writing.char+'・'+(writingLabels[writing.topic]||'生字卡')+'｜':'')+(isUnit?'魔法變變變':'奇幻旋律')+'｜國語科備課';
  document.body.classList.toggle('reading-mode',index!==null);
  document.body.classList.toggle('teaching-page',index!==null||!!writing);
  document.body.classList.toggle('sentence-practice-page',practiceIndex>=0);
- document.querySelectorAll('[data-menu]').forEach(a=>a.hidden=isUnit||route==='lesson10');
+ document.querySelectorAll('[data-menu]').forEach(a=>{
+  a.hidden=isUnit||route==='lesson10';
+  a.href='#lesson10';
+ });
  document.querySelectorAll('[data-step]').forEach(a=>{
   const target=writing&&a.dataset.step==='-1'?'lesson10-write':teachingPages[pageIndex+Number(a.dataset.step)];
   a.hidden=pageIndex<0;
@@ -566,6 +575,7 @@ function render() {
 }
 
 app.addEventListener('click',event=>{
+ if(document.body.dataset.lesson==='lesson11')return;
  const term=event.target.closest('a.writing-term');
  if(term){
   event.preventDefault();

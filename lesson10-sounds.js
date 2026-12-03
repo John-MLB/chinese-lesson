@@ -77,8 +77,8 @@ Object.assign(lesson10Phrases, {
 });
 
 /* Annotate text in reading order without replacing buttons, links, or ink anchors. */
-window.annotateLesson10 = function(root) {
- const overrides=Object.keys(lesson10Phrases).sort((a,b)=>b.length-a.length);
+function annotateReading(root,sounds,phrases) {
+ const overrides=Object.keys(phrases).sort((a,b)=>b.length-a.length);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
   acceptNode(node){
    return node.parentElement.closest('.vocab-glyph,.lesson-reading,.visually-hidden,.study-extra,.rhetoric-buttons,.rhetoric-repeat,.rhetoric-personify,.practice-folio,[data-other],script,style,svg')
@@ -97,7 +97,7 @@ window.annotateLesson10 = function(root) {
   const contextual={};
   for(const phrase of overrides){
    for(let i=content.indexOf(phrase);i!==-1;i=content.indexOf(phrase,i+1)){
-    for(const [offset,sound] of Object.entries(lesson10Phrases[phrase]))contextual[i+Number(offset)]??=sound;
+    for(const [offset,sound] of Object.entries(phrases[phrase]))contextual[i+Number(offset)]??=sound;
    }
   }
   let cursor=0;
@@ -106,7 +106,7 @@ window.annotateLesson10 = function(root) {
    const vertical=getComputedStyle(node.parentElement).writingMode==='vertical-rl';
    const fragment=document.createDocumentFragment();
    for(const char of node.data){
-    const sound=contextual[cursor]||lesson10Sounds[char];
+    const sound=contextual[cursor]||sounds[char];
     cursor+=char.length;
     if(!sound){fragment.append(char);continue}
     const ruby=document.createElement('ruby');
@@ -124,4 +124,5 @@ window.annotateLesson10 = function(root) {
    node.replaceWith(fragment);
   }
  }
-};
+}
+window.annotateLesson10 = root => annotateReading(root,lesson10Sounds,lesson10Phrases);

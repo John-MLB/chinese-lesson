@@ -1,0 +1,19 @@
+/* The printed lesson 11 chart has a different cell aspect ratio than lesson ten. */
+.language-stroke {background-image:url(lesson11-language-cards.webp);aspect-ratio:420/316}
+.language-overview .writing-grid {width:min(100%,calc((100dvh - 126px)*420/316*3/5 + 16px))}
+.language-writing .stroke-stage:not(.animated-stage) .writing-paper {width:min(100cqw,calc(100cqh*420/316))}
+.language-action {
+ writing-mode:vertical-rl; text-orientation:upright;
+ padding:.2em .15em; border:1px solid #92b9c8; border-radius:8px;
+ background:#ebf6fd; color:#005e93; font:inherit; vertical-align:top;
+}
+.language-action:hover,.language-action:focus-visible {background:#d6eafa}
+.language-practice .language-action {font-size:.76em}
+.language-art {display:block;max-width:33vw;height:80%;width:auto;object-fit:contain;margin:0 14px}
+.language-practice .language-audio {writing-mode:vertical-rl;line-height:1.25}
+.language-practice small {color:#526a5c;font-size:.62em}
+.language-practice .lesson10-glyphs {display:inline-flex}
+.language-practice:is(.practice-listen,.practice-words) {position:relative}
+.language-words-art,.language-listen-art {position:absolute;left:3%;bottom:5%;object-fit:contain;pointer-events:none}
+.language-words-art {width:13%;max-width:180px}
+.language-listen-art {width:24%;max-width:330px}

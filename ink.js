@@ -12,7 +12,7 @@ const NOTE9_IDS=[
  ...['monkhood','monarchy','market','music-festival'].map(id=>'l9-knowledge-'+id),
  ...['dike','nomination','heading','appearance','atmosphere','cause','purpose'].map(id=>'l9-practice-'+id)
 ];
-const lessonNumbers={lesson8:'八',lesson9:'九',lesson10:'十'};
+const lessonNumbers={lesson8:'八',lesson9:'九',lesson10:'十',lesson11:'十一'};
 const MAX_POINTS=150000, MAX_BYTES=12*1024*1024;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const emptyBook=lesson=>({format:'chinese-lesson-notes',version:1,lesson,surfaces:{}});
@@ -25,15 +25,17 @@ function validate(raw){
  if(!raw||raw.format!=='chinese-lesson-notes'||raw.version!==1||!Object.hasOwn(lessonNumbers,raw.lesson)||!raw.surfaces||typeof raw.surfaces!=='object'||Array.isArray(raw.surfaces))throw Error('這不是本站的課堂筆記檔。');
  const clean={format:raw.format,version:1,lesson:raw.lesson,surfaces:{}};let count=0,total=0;
  for(const [key,strokes] of Object.entries(raw.surfaces)){
-  const practice=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
-  if(!practice&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
+  const lesson10Page=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
+  const practice=lesson10Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize|words|listen|sentences(?:-[1-6])?|understand|structure|summary|quiz-[1-4])$/.test(key));
+  const scriptNote=raw.lesson==='lesson11'&&/^note:l11-[a-z0-9\p{Script=Han}-]{1,64}$/u.test(key);
+  if(!practice&&!scriptNote&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
   if(!practice&&key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');
   if(!Array.isArray(strokes)||(total+=strokes.length)>5000)throw Error('筆記筆數太多。');
   clean.surfaces[key]=strokes.map(s=>{
    if(!s||!(s.tool==='highlight'?HIGHLIGHT_COLORS:COLORS).includes(s.color)||![3,6,10].includes(s.width)||!['pen','line','highlight'].includes(s.tool)||!Array.isArray(s.points)||s.points.length<1||s.points.length>12000)throw Error('筆跡資料不完整。');
    count+=s.points.length;if(count>MAX_POINTS)throw Error('筆記太大，請分成不同檔案保存。');
    const points=s.points.map(p=>{
-    const pattern=key==='lesson8'?/^p[0-4]-l\d{1,2}-c\d{1,3}$/:key==='lesson9'?/^(?:p[0-3]-(?:l\d{1,2}-(?:c\d{1,3}|indent|number)|image[0-3])|s[2-4]-i[0-2]-l[01]-c\d{1,3})$/:key==='lesson10'?/^(?:story-c\d{1,3}|l[1-5]-r[0-8]-c\d{1,2})$/:/^b\d{1,3}$/;
+    const pattern=key==='lesson8'?/^p[0-4]-l\d{1,2}-c\d{1,3}$/:key==='lesson9'?/^(?:p[0-3]-(?:l\d{1,2}-(?:c\d{1,3}|indent|number)|image[0-3])|s[2-4]-i[0-2]-l[01]-c\d{1,3})$/:key==='lesson10'?/^(?:story-c\d{1,3}|l[1-5]-r[0-8]-c\d{1,2})$/:key==='lesson11'?/^p(?:11[89]|12[0-3])-l(?:[0-9]|1[01])-c\d{1,3}$/:/^b\d{1,3}$/;
     if(!p||typeof p.a!=='string'||!pattern.test(p.a)||![p.x,p.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=30))throw Error('筆跡座標不正確。');
     return {a:p.a,x:p.x,y:p.y};
    });
