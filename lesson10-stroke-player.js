@@ -10,7 +10,7 @@ window.lesson10StrokePlayer = (() => {
   context??=new Engine();
   if(unlock&&context.state!=='running')context.resume().catch(()=>{});
   if(!loadTask){
-   loadTask=fetch('lesson10-stroke-counts-male.mp3').then(response=>{
+   loadTask=fetch('lesson10-stroke-counts.mp3').then(response=>{
     if(!response.ok)throw new Error('audio unavailable');
     return response.arrayBuffer();
    }).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{buffer=decoded})
@@ -30,12 +30,12 @@ window.lesson10StrokePlayer = (() => {
   silence();
   const source=context.createBufferSource();
   source.buffer=buffer;
-  // Each speed has 23 one-second slots, compressed in advance without raising the voice pitch.
-  const offset=(playbackRate-1)*23+number-1;
+  // Each spoken number occupies a separate 1.5-second slot.
+  source.playbackRate.value=playbackRate===2?1.35:1;
   source.connect(context.destination);
   source.onended=()=>{source.disconnect();if(voice===source)voice=null};
   voice=source;
-  source.start(0,offset,1);
+  source.start(0,(number-1)*1.5,1.5);
  }
  function board(char){
   const strokes=lesson10StrokePaths[char];
@@ -54,10 +54,10 @@ window.lesson10StrokePlayer = (() => {
   return `<div class="stroke-controls" role="group" aria-label="筆順播放控制">
    <output></output>
    <button type="button" data-stroke-play>暫停</button>
+   <button type="button" data-stroke-step>下一筆</button>
    <button type="button" data-stroke-restart>重播</button>
-   <button type="button" data-stroke-speed="2" aria-pressed="${playbackRate===2}">二倍速</button>
-   <button type="button" data-stroke-speed="3" aria-pressed="${playbackRate===3}">三倍速</button>
-   <button type="button" data-stroke-count aria-pressed="${countEnabled}">男聲報數</button>
+   <button type="button" data-stroke-speed aria-pressed="${playbackRate===2}">二倍速</button>
+   <button type="button" data-stroke-count aria-pressed="${countEnabled}">女聲報數</button>
    <small data-count-status role="status"></small>
   </div>`;
  }
@@ -66,8 +66,9 @@ window.lesson10StrokePlayer = (() => {
   const fills=root.querySelectorAll('.pen-filled');
   const status=root.querySelector('.stroke-controls output');
   const play=root.querySelector('[data-stroke-play]');
+  const step=root.querySelector('[data-stroke-step]');
   const restart=root.querySelector('[data-stroke-restart]');
-  const speeds=root.querySelectorAll('[data-stroke-speed]');
+  const speed=root.querySelector('[data-stroke-speed]');
   const countButton=root.querySelector('[data-stroke-count]');
   const message=root.querySelector('[data-count-status]');
   let counted=0,loadFailed=false;
@@ -86,7 +87,7 @@ window.lesson10StrokePlayer = (() => {
    return {start,finish:start+duration};
   });
   const finish=timing.at(-1).finish;
-  let position=0,frame=0,last=null;
+  let position=0,limit=finish,frame=0,last=null;
   function paint(){
    let shown=0;
    timing.forEach(({start,finish},i)=>{
@@ -107,6 +108,7 @@ window.lesson10StrokePlayer = (() => {
    }
    const caption=shown?`第 ${shown} 筆／共 ${tracks.length} 畫`:`共 ${tracks.length} 畫`;
    if(status.textContent!==caption)status.textContent=caption;
+   step.disabled=position>=finish;
   }
   function pause(){
    cancelAnimationFrame(frame);
@@ -123,14 +125,15 @@ window.lesson10StrokePlayer = (() => {
     }else{last=null;frame=requestAnimationFrame(tick)}
     return;
    }
-   if(last!==null)position=Math.min(finish,position+Math.min(100,now-last)*playbackRate);
+   if(last!==null)position=Math.min(limit,position+Math.min(100,now-last)*playbackRate);
    last=now;
    paint();
-   if(position>=finish)pause();
+   if(position>=limit)pause();
    else frame=requestAnimationFrame(tick);
   }
-  function run(){
+  function run(to){
    pause();
+   limit=to;
    play.textContent='暫停';
    frame=requestAnimationFrame(tick);
   }
@@ -138,15 +141,12 @@ window.lesson10StrokePlayer = (() => {
    if(frame){pause();silence();return}
    if(countEnabled){message.textContent='';loadVoice()}
    if(position>=finish){position=0;paint()}
-   run();
+   run(finish);
   };
-  speeds.forEach(button=>{
-   button.onclick=()=>{
-    const selected=Number(button.dataset.strokeSpeed);
-    playbackRate=playbackRate===selected?1:selected;
-    speeds.forEach(option=>option.setAttribute('aria-pressed',String(Number(option.dataset.strokeSpeed)===playbackRate)));
-   };
-  });
+  speed.onclick=()=>{
+   playbackRate=playbackRate===1?2:1;
+   speed.setAttribute('aria-pressed',String(playbackRate===2));
+  };
   countButton.onclick=()=>{
    countEnabled=!countEnabled;
    countButton.setAttribute('aria-pressed',String(countEnabled));
@@ -154,10 +154,16 @@ window.lesson10StrokePlayer = (() => {
    if(countEnabled)loadVoice();
    else silence();
   };
-  restart.onclick=()=>{silence();if(countEnabled)loadVoice();position=0;paint();run()};
+  restart.onclick=()=>{silence();if(countEnabled)loadVoice();position=0;paint();run(finish)};
+  step.onclick=()=>{
+   const next=timing.find(s=>s.finish>position);
+   if(!next)return;
+   position=Math.max(position,next.start);
+   run(next.finish);
+  };
   paint();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)pause();
-  else run();
+  else run(finish);
   return ()=>{pause();silence()};
  }
  return {board,controls,start};
