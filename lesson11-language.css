@@ -103,3 +103,70 @@
 .language-writing .shape-grid h3 {width:100%;text-align:center;font-size:133px;margin:0 0 26px}
 .language-writing .shape-grid p {font-size:108px}
 .language-note-dense {--language-note-type:clamp(74px,6.6cqw,85px)}
+
+/* The local writing board scales these logical dimensions for classroom projection. */
+.language-writing .dict-stage {container-type:size}
+.language-writing .dict-stage .writing-paper {width:100%}
+.l11-dict {
+  box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:12px;
+  padding:12px 10px 6px;font:400 26px/1.35 var(--font-kai);color:#203e34;background:#fff;
+}
+.dict-bar,.dict-lower,.dict-credit,.dict-nav,.dict-course,.dict-facts {display:flex;align-items:center}
+.dict-bar {justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #a9bdaf;padding:2px 0 10px}
+.dict-bar h2 {margin:0;color:#2b5244;font:700 37px/1.16 var(--font-kai);white-space:nowrap}
+.dict-nav {gap:8px;flex-wrap:wrap;font:600 25px/1.18 var(--font-kai)}
+.dict-nav a,.dict-nav button {
+  border:1.5px solid #81a094;border-radius:7px;padding:7px 12px;color:#255640;
+  background:#f5f8f2;text-decoration:none;min-height:40px;font:inherit;
+}
+.dict-nav a:hover,.dict-nav a:focus-visible {background:#e3eee2}
+.dict-nav a[aria-current],.dict-card-links a:first-child {background:#2a5947;color:white;border-color:#2a5947}
+.dict-nav button:disabled {opacity:.32}
+.dict-nav :focus-visible,.dict-credit :focus-visible,.writing-page a:focus-visible {outline:3px solid #126da7;outline-offset:2px}
+.dict-pick {font-size:23px;gap:6px}
+.dict-pick > span {margin-inline-start:8px;font-size:.9em}
+.dict-pick a {min-width:36px;text-align:center;padding:7px}
+.dict-body {flex:1;min-height:0;display:flex;flex-direction:row-reverse;align-items:stretch;gap:clamp(16px,2cqw,32px)}
+.dict-fields {
+  box-sizing:border-box;flex:0 0 clamp(195px,23cqw,290px);border-left:1px solid #cbd7cc;
+  padding:6px 12px 8px 22px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+}
+.dict-fields h1 {margin:0;text-align:center;font:400 clamp(106px,min(12cqw,19cqh),180px)/1.04 var(--font-kai)}
+.dict-pinyin {margin:4px 0 12px;text-align:center;font:500 24px/1.05 system-ui,sans-serif;color:#516c61}
+.dict-facts {flex-direction:column;gap:1px;align-items:stretch;margin:0}
+.dict-facts > div {display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #d7e0d6;padding:3px 4px}
+.dict-facts dt,.dict-course small {font-size:clamp(19px,2cqw,27px);color:#50685b}
+.dict-facts dd {margin:0;font:600 clamp(30px,3.3cqw,45px)/1.24 var(--font-kai)}
+.dict-course {flex-direction:column;gap:5px;margin-top:10px}
+.dict-course strong {writing-mode:vertical-rl;text-orientation:upright;font:600 clamp(38px,min(4.4cqw,6cqh),66px)/1.48 var(--font-kai)}
+.dict-course small:last-child {font-size:20px}
+.dict-definition {min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;gap:8px}
+.dict-definition h3 {margin:0;text-align:right;font:600 clamp(27px,3cqw,39px)/1.25 var(--font-kai);color:#476b55}
+.dict-prose-frame {flex:1;min-height:0;min-width:0;overflow:clip;direction:rtl;display:flex;align-items:stretch}
+.dict-prose {
+  margin:0;box-sizing:border-box;width:100%;height:100%;writing-mode:vertical-rl;
+  direction:ltr;line-break:strict;overflow-wrap:anywhere;text-orientation:upright;
+  font:400 var(--dict-type,clamp(54px,min(7.1cqw,11cqh),96px))/1.62 var(--font-kai);
+  color:#162e28;letter-spacing:.025em;
+}
+.dict-lower {justify-content:space-between;flex-wrap:wrap;gap:8px}
+.dict-credit {gap:5px 14px;flex-wrap:wrap;padding:6px 0 0;border-top:1px solid #c2d0c4;color:#4b5f56;font:400 clamp(14px,1.5cqw,19px)/1.2 system-ui,sans-serif}
+.dict-credit a {color:#345c4c;text-underline-offset:3px}
+.language-writing .writing-topics a {min-height:80px;padding-block:8px}
+.dict-meanings .dict-fields {flex-basis:clamp(146px,16cqw,216px)}
+.dict-meanings .dict-fields h1 {font-size:clamp(90px,min(10cqw,19cqh),150px)}
+@container (max-aspect-ratio:1.1) {
+  .l11-dict {gap:8px}
+  .dict-fields,.dict-meanings .dict-fields {flex-basis:25%;padding:5px}
+  .dict-fields h1,.dict-meanings .dict-fields h1 {font-size:15cqw}
+  .dict-bar h2 {font-size:28px}
+  .dict-nav {font-size:20px}
+}
+.dict-thumbnail {align-self:center;flex:0 0 19%;min-width:0;padding:6px;text-align:center;color:#345c4c;border:1px solid #c4d1c5;border-radius:8px;text-decoration:none}
+.dict-thumbnail img {display:block;width:100%;max-height:32cqh;object-fit:contain}
+.dict-thumbnail span {display:block;font-size:24px;margin-block-start:6px}
+.dict-art figure {margin:0;flex:1;min-height:0;display:flex;gap:32px;align-items:stretch;justify-content:center}
+.dict-art figure img {min-width:0;max-width:80%;max-height:100%;object-fit:contain}
+.dict-art figcaption {writing-mode:vertical-rl;display:flex;align-items:start;gap:15px;justify-content:center}
+.dict-art figcaption strong {font:600 52px/1.35 var(--font-kai)}
+.dict-art figcaption span {font:400 32px/1.35 var(--font-kai)}

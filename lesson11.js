@@ -78,8 +78,11 @@ function render(app,route,catalogue){
  }else if(language){
   app.innerHTML=lesson11Language.render(canonical);
   const paper=app.querySelector('[data-ink-page]')||app.firstElementChild;
-  paper.dataset.inkPage=suffix;
-  if(!writingDetail)annotateLesson11(app);
+  paper.dataset.inkPage=(paper.dataset.inkPage||suffix).replace(/^lesson11-/,'');
+  const dictionary=app.querySelector('.l11-dict');
+  if(dictionary){
+   for(const courseText of dictionary.querySelectorAll('[data-lesson-sounds]'))annotateLesson11(courseText);
+  }else if(!writingDetail)annotateLesson11(app);
   else if(!suffix.endsWith('-strokes'))annotateLesson11(app.querySelector('.writing-main'));
   cleanup=lesson11Language.bind(app,canonical,{open,go});
  }else if(studyPage){

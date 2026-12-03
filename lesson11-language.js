@@ -2,31 +2,33 @@
 window.lesson11Language = (() => {
  'use strict';
  const order = [...'背錶掉深鎖鑰匙汁示迫袋哭盒扇遲'];
- const labels = {strokes:'筆順',meanings:'字義',idioms:'成語',shape:'字音字形'};
- // Each entry gives the reading, word in the play, printed radical strokes,
- // a child-friendly meaning, original examples, and a character to compare.
+ const labels = {card:'字卡',meanings:'字義',strokes:'筆順',idioms:'成語',shape:'字音字形'};
+ const book=window.lesson11DictionaryView;
+ // Textbook words and stroke positions. The comparison and sentence activities are teacher-authored.
  const writing = {
-  背:{sound:'ㄅㄟˋ',word:'背心',at:'119 頁第 4 行',radical:[6,7,8,9],meaning:'身體後面，從肩膀到腰的部分。背心是一種沒有袖子的上衣。',terms:[['背心','天一涼，阿公就把毛背心套在襯衫外面。'],['背影','校門口的人群散了，我才看見爸爸揮手的背影。']],shapes:[['背','ㄅㄟˋ','背心','背影'],['背','ㄅㄟ','背包','背負']],idiom:['背道而馳','原指朝相反的方向走，也比喻做法和目標相反。','我們想讓教室更安靜，卻大聲喊大家安靜，這樣的做法和目標背道而馳。']},
-  錶:{sound:'ㄅㄧㄠˇ',word:'懷錶',at:'119 頁第 4 行',radical:[1,2,3,4,5,6,7,8],meaning:'可以隨身攜帶、用來看時間的小鐘。',terms:[['懷錶','爺爺從背心口袋掏出懷錶，掀開圓圓的錶蓋。'],['手錶','我的手錶滴了一聲，提醒我該去集合了。']],shapes:[['錶','ㄅㄧㄠˇ','懷錶','手錶'],['表','ㄅㄧㄠˇ','表情','表格']]},
-  掉:{sound:'ㄉㄧㄠˋ',word:'掉進',at:'119 頁第 4–5 行',radical:[1,2,3],meaning:'從高處落下來。',terms:[['掉落','風一吹，幾片黃葉就從樹枝上掉落。'],['掉進','橡皮擦滾過桌邊，正好掉進我的鞋子裡。']],shapes:[['掉','ㄉㄧㄠˋ','掉落','掉下'],['悼','ㄉㄠˋ','哀悼','悼念']]},
-  深:{sound:'ㄕㄣ',word:'深不見底',at:'119 頁第 5 行',radical:[1,2,3],meaning:'從表面到下面或裡面的距離很長。',terms:[['深坑','大雨過後，深坑裡積了一池黃泥水。'],['深處','走進竹林深處，連說話的聲音都聽起來不一樣。']],shapes:[['深','ㄕㄣ','深處','深入'],['探','ㄊㄢˋ','探險','探頭']],idiom:['深入淺出','把很深的道理說得容易明白。','老師用一盆水和一片葉子，深入淺出地說明小船為什麼能浮起來。']},
-  鎖:{sound:'ㄙㄨㄛˇ',word:'上鎖',at:'119 頁第 9 行',radical:[1,2,3,4,5,6,7,8],meaning:'用鎖把門或東西扣住。也指扣住東西的器具。',terms:[['上鎖','離開車棚前，爸爸蹲下來替腳踏車上鎖。'],['門鎖','門鎖喀噠一聲，小狗立刻跑到門口迎接我們。']],shapes:[['鎖','ㄙㄨㄛˇ','上鎖','門鎖'],['瑣','ㄙㄨㄛˇ','瑣事','瑣碎']]},
-  鑰:{sound:'ㄧㄠˋ',word:'鑰匙',at:'120 頁第 3 行',radical:[1,2,3,4,5,6,7,8],meaning:'鑰匙是能打開鎖或把鎖鎖上的工具。',terms:[['鑰匙','我把鑰匙伸進鎖孔，輕輕一轉，門就開了。'],['備用鑰匙','媽媽把備用鑰匙收在小抽屜裡。']],shapes:[['鑰','ㄧㄠˋ','鑰匙','金鑰'],['鎖','ㄙㄨㄛˇ','上鎖','鎖頭']]},
-  匙:{sound:'˙ㄕ',word:'鑰匙',at:'120 頁第 3 行',radical:[10,11],meaning:'在「鑰匙」裡念輕聲。單獨念「ㄔˊ」時，可以指舀東西的小勺子。',terms:[['鑰匙','一串鑰匙在口袋裡叮叮噹噹地響。'],['湯匙','妹妹用湯匙輕輕撈起碗底最後一顆紅豆。']],shapes:[['匙','˙ㄕ','鑰匙'],['匙','ㄔˊ','湯匙','茶匙']]},
-  汁:{sound:'ㄓ',word:'果汁',at:'120 頁第 9 行',radical:[1,2,3],meaning:'從動植物裡擠出來或煮出來的液體。',terms:[['果汁','我把柳丁切成兩半，擠了半杯金黃色的果汁。'],['肉汁','咬開熱騰騰的包子，肉汁從餡裡流了出來。']],shapes:[['汁','ㄓ','果汁','湯汁'],['汗','ㄏㄢˋ','流汗','汗水']],idiom:['絞盡腦汁','用盡心思思考。','為了讓紙橋撐住一盒粉筆，我們絞盡腦汁，試了三種摺法。']},
-  示:{sound:'ㄕˋ',word:'標示',at:'120 頁第 10 行',radical:[1,2,3,4,5],meaning:'把意思顯出來，讓人知道。',terms:[['標示','叔叔在地圖上用紅筆標示出集合地點。'],['出示','我出示借書證，請阿姨幫我借這本恐龍圖鑑。']],shapes:[['示','ㄕˋ','標示','表示'],['宗','ㄗㄨㄥ','祖宗','宗旨']]},
-  迫:{sound:'ㄆㄛˋ',word:'迫不及待',at:'121 頁第 3 行',radical:[6,7,8,9],meaning:'急切。在「迫不及待」裡，形容心裡很急，一刻也等不了。',terms:[['急迫','雨水已經漫進雞舍，把小雞抱出來是最急迫的事。'],['迫近','烏雲從海面迫近，沙灘上的人趕快收起陽傘。']],shapes:[['迫','ㄆㄛˋ','急迫','迫近'],['泊','ㄅㄛˊ','停泊','漂泊']],idiom:['迫不及待','心裡很急，一刻也等不了。','門外響起熟悉的車鈴，我迫不及待地跑出去迎接哥哥。']},
-  袋:{sound:'ㄉㄞˋ',word:'口袋',at:'121 頁第 5 行',radical:[6,7,8,9,10,11],meaning:'可以裝東西的用具，通常由布、紙或塑膠等材料做成。',terms:[['口袋','我把漂亮的小石子放進口袋，走路時聽見它們喀啦喀啦的響。'],['紙袋','麵包剛出爐，裝進紙袋還透著暖意。']],shapes:[['袋','ㄉㄞˋ','口袋','布袋'],['貸','ㄉㄞˋ','貸款','借貸']]},
-  哭:{sound:'ㄎㄨ',word:'哭了起來',at:'121 頁第 9 行',radical:[1,2,3],meaning:'因為難過、疼痛或感動而流淚，有時還會發出聲音。',terms:[['哭泣','小女孩在月臺上哭泣，站務員蹲下來問她怎麼了。'],['哭聲','紙箱裡傳來細細的哭聲，我探頭一看，原來是兩隻小貓。']],shapes:[['哭','ㄎㄨ','哭泣','哭聲'],['器','ㄑㄧˋ','器具','樂器']],idiom:['哭笑不得','遇到令人又好氣又好笑的事，一時不知道怎麼反應。','弟弟認真地替玩具車塗防曬乳，讓媽媽哭笑不得。']},
-  盒:{sound:'ㄏㄜˊ',word:'盒子',at:'122 頁第 1 行',radical:[7,8,9,10,11],meaning:'有底、有邊，可以收放東西的容器，通常有蓋子。',terms:[['盒子','我把貝殼一顆顆排進盒子，像替它們布置小房間。'],['飯盒','打開飯盒，海苔剪成的小熊正對我眨眼睛。']],shapes:[['盒','ㄏㄜˊ','盒子','飯盒'],['合','ㄏㄜˊ','合起','集合']]},
-  扇:{sound:'ㄕㄢˋ',word:'扇子',at:'123 頁第 4 行',radical:[1,2,3,4],meaning:'拿在手裡搖一搖，就能搧出風的用具。也可以當作計算門窗的單位。',terms:[['扇子','阿嬤打開扇子，扇面上的白鶴也展開了翅膀。'],['一扇窗','推開一扇窗，樓下玉蘭花的香味立刻飄了進來。']],shapes:[['扇','ㄕㄢˋ','扇子','電扇'],['搧','ㄕㄢ','搧風','搧火']]},
-  遲:{sound:'ㄔˊ',word:'遲到',at:'123 頁第 5 行',radical:[13,14,15,16],meaning:'比約好的時間晚了。',terms:[['遲到','我跑到操場時，大家已經排好隊，只有我遲到了。'],['遲來','下了整週的雨，這道遲來的陽光照得教室亮了起來。']],shapes:[['遲','ㄔˊ','遲到','遲疑'],['犀','ㄒㄧ','犀牛','靈犀']],idiom:['事不宜遲','事情要趕快做，不能再拖延。','雨正往這裡來，事不宜遲，我們趕快把曬在院裡的棉被收進屋。']}
+  背:{sound:'ㄅㄟˋ',word:'背心',at:'119 頁第 4 行',radical:[6,7,8,9],terms:[['背心','天一涼，阿公就把毛背心套在襯衫外面。'],['背影','校門口的人群散了，我才看見爸爸揮手的背影。']],shapes:[['背','ㄅㄟˋ','背心','背影'],['背','ㄅㄟ','背包','背負']],idiom:['背道而馳','原指朝相反的方向走，也比喻做法和目標相反。','我們想讓教室更安靜，卻大聲喊大家安靜，這樣的做法和目標背道而馳。']},
+  錶:{sound:'ㄅㄧㄠˇ',word:'懷錶',at:'119 頁第 4 行',radical:[1,2,3,4,5,6,7,8],terms:[['懷錶','爺爺從背心口袋掏出懷錶，掀開圓圓的錶蓋。'],['手錶','我的手錶滴了一聲，提醒我該去集合了。']],shapes:[['錶','ㄅㄧㄠˇ','懷錶','手錶'],['表','ㄅㄧㄠˇ','表情','表格']]},
+  掉:{sound:'ㄉㄧㄠˋ',word:'掉進',at:'119 頁第 4–5 行',radical:[1,2,3],terms:[['掉落','風一吹，幾片黃葉就從樹枝上掉落。'],['掉進','橡皮擦滾過桌邊，正好掉進我的鞋子裡。']],shapes:[['掉','ㄉㄧㄠˋ','掉落','掉下'],['悼','ㄉㄠˋ','哀悼','悼念']]},
+  深:{sound:'ㄕㄣ',word:'深不見底',at:'119 頁第 5 行',radical:[1,2,3],terms:[['深坑','大雨過後，深坑裡積了一池黃泥水。'],['深處','走進竹林深處，連說話的聲音都聽起來不一樣。']],shapes:[['深','ㄕㄣ','深處','深入'],['探','ㄊㄢˋ','探險','探頭']],idiom:['深入淺出','把很深的道理說得容易明白。','老師用一盆水和一片葉子，深入淺出地說明小船為什麼能浮起來。']},
+  鎖:{sound:'ㄙㄨㄛˇ',word:'上鎖',at:'119 頁第 9 行',radical:[1,2,3,4,5,6,7,8],terms:[['上鎖','離開車棚前，爸爸蹲下來替腳踏車上鎖。'],['門鎖','門鎖喀噠一聲，小狗立刻跑到門口迎接我們。']],shapes:[['鎖','ㄙㄨㄛˇ','上鎖','門鎖'],['瑣','ㄙㄨㄛˇ','瑣事','瑣碎']]},
+  鑰:{sound:'ㄧㄠˋ',word:'鑰匙',at:'120 頁第 3 行',radical:[1,2,3,4,5,6,7,8],terms:[['鑰匙','我把鑰匙伸進鎖孔，輕輕一轉，門就開了。'],['備用鑰匙','媽媽把備用鑰匙收在小抽屜裡。']],shapes:[['鑰','ㄧㄠˋ','鑰匙','金鑰'],['鎖','ㄙㄨㄛˇ','上鎖','鎖頭']]},
+  匙:{sound:'˙ㄕ',word:'鑰匙',at:'120 頁第 3 行',radical:[10,11],terms:[['鑰匙','一串鑰匙在口袋裡叮叮噹噹地響。'],['湯匙','妹妹用湯匙輕輕撈起碗底最後一顆紅豆。']],shapes:[['匙','˙ㄕ','鑰匙'],['匙','ㄔˊ','湯匙','茶匙']]},
+  汁:{sound:'ㄓ',word:'果汁',at:'120 頁第 9 行',radical:[1,2,3],terms:[['果汁','我把柳丁切成兩半，擠了半杯金黃色的果汁。'],['肉汁','咬開熱騰騰的包子，肉汁從餡裡流了出來。']],shapes:[['汁','ㄓ','果汁','湯汁'],['汗','ㄏㄢˋ','流汗','汗水']],idiom:['絞盡腦汁','用盡心思思考。','為了讓紙橋撐住一盒粉筆，我們絞盡腦汁，試了三種摺法。']},
+  示:{sound:'ㄕˋ',word:'標示',at:'120 頁第 10 行',radical:[1,2,3,4,5],terms:[['標示','叔叔在地圖上用紅筆標示出集合地點。'],['出示','我出示借書證，請阿姨幫我借這本恐龍圖鑑。']],shapes:[['示','ㄕˋ','標示','表示'],['宗','ㄗㄨㄥ','祖宗','宗旨']]},
+  迫:{sound:'ㄆㄛˋ',word:'迫不及待',at:'121 頁第 3 行',radical:[6,7,8,9],terms:[['急迫','雨水已經漫進雞舍，把小雞抱出來是最急迫的事。'],['迫近','烏雲從海面迫近，沙灘上的人趕快收起陽傘。']],shapes:[['迫','ㄆㄛˋ','急迫','迫近'],['泊','ㄅㄛˊ','停泊','漂泊']],idiom:['迫不及待','心裡很急，一刻也等不了。','門外響起熟悉的車鈴，我迫不及待地跑出去迎接哥哥。']},
+  袋:{sound:'ㄉㄞˋ',word:'口袋',at:'121 頁第 5 行',radical:[6,7,8,9,10,11],terms:[['口袋','我把漂亮的小石子放進口袋，走路時聽見它們喀啦喀啦的響。'],['紙袋','麵包剛出爐，裝進紙袋還透著暖意。']],shapes:[['袋','ㄉㄞˋ','口袋','布袋'],['貸','ㄉㄞˋ','貸款','借貸']]},
+  哭:{sound:'ㄎㄨ',word:'哭了起來',at:'121 頁第 9 行',radical:[1,2,3],terms:[['哭泣','小女孩在月臺上哭泣，站務員蹲下來問她怎麼了。'],['哭聲','紙箱裡傳來細細的哭聲，我探頭一看，原來是兩隻小貓。']],shapes:[['哭','ㄎㄨ','哭泣','哭聲'],['器','ㄑㄧˋ','器具','樂器']],idiom:['哭笑不得','遇到令人又好氣又好笑的事，一時不知道怎麼反應。','弟弟認真地替玩具車塗防曬乳，讓媽媽哭笑不得。']},
+  盒:{sound:'ㄏㄜˊ',word:'盒子',at:'122 頁第 1 行',radical:[7,8,9,10,11],terms:[['盒子','我把貝殼一顆顆排進盒子，像替它們布置小房間。'],['飯盒','打開飯盒，海苔剪成的小熊正對我眨眼睛。']],shapes:[['盒','ㄏㄜˊ','盒子','飯盒'],['合','ㄏㄜˊ','合起','集合']]},
+  扇:{sound:'ㄕㄢˋ',word:'扇子',at:'123 頁第 4 行',radical:[1,2,3,4],terms:[['扇子','阿嬤打開扇子，扇面上的白鶴也展開了翅膀。'],['一扇窗','推開一扇窗，樓下玉蘭花的香味立刻飄了進來。']],shapes:[['扇','ㄕㄢˋ','扇子','電扇'],['搧','ㄕㄢ','搧風','搧火']]},
+  遲:{sound:'ㄔˊ',word:'遲到',at:'123 頁第 5 行',radical:[13,14,15,16],terms:[['遲到','我跑到操場時，大家已經排好隊，只有我遲到了。'],['遲來','下了整週的雨，這道遲來的陽光照得教室亮了起來。']],shapes:[['遲','ㄔˊ','遲到','遲疑'],['犀','ㄒㄧ','犀牛','靈犀']],idiom:['事不宜遲','事情要趕快做，不能再拖延。','雨正往這裡來，事不宜遲，我們趕快把曬在院裡的棉被收進屋。']}
  };
  const glyph=(char,sound)=>classroomVocabulary.annotatedTitle(char,sound);
  const routeFor=(char,topic='card')=>'lesson11-write-'+(order.indexOf(char)+1)+(topic==='card'?'':'-'+topic);
  const lookup=new Map();
  for(const char of order){
-  for(const topic of ['card',...Object.keys(labels)])lookup.set(routeFor(char,topic),{char,topic});
+  for(const topic of [...Object.keys(labels),'model','words'])lookup.set(routeFor(char,topic),{char,topic});
+  for(const {r,s} of book.positions(char))lookup.set(routeFor(char,book.senseKey(r,s)),{char,topic:'meanings',r,s});
+  book.art(char).forEach((item,i)=>{if(item.src)lookup.set(routeFor(char,'art-'+(i+1)),{char,topic:'art',i});});
  }
  // The textbook's three columns run top-to-bottom in right-to-left order.
  function strokeCard(char){
@@ -37,28 +39,45 @@ window.lesson11Language = (() => {
  function action(id,text){
   return `<button type="button" class="language-action" data-language-action="${id}" aria-haspopup="dialog">${text}</button>`;
  }
- function writingBody(char,topic){
-  const entry=writing[char];
-  if(topic==='card')return strokeCard(char);
+ function termPractice(entry){
+  return `<div class="writing-columns"><section><h3>自編造詞練習</h3><div class="writing-terms">${entry.terms.map(([term],i)=>action('term-'+i,term)).join('')}</div></section></div>`;
+ }
+ function writingBody(view){
+  const {char,topic}=view,entry=writing[char],route=key=>routeFor(char,key);
+  if(topic==='card'||topic==='meanings')return book.render(char,entry,view,route);
+  if(topic==='art')return book.renderArt(char,view.i,route);
+  if(topic==='model')return strokeCard(char);
   if(topic==='strokes')return lesson10StrokePlayer.board(char,lesson11StrokePaths[char],entry.radical);
   if(topic==='shape')return `<div class="shape-comparison"><div class="shape-grid">${entry.shapes.map(([c,s,...words])=>`<section><h3>${glyph(c,s)}</h3>${words.map(w=>`<p>${w}</p>`).join('')}</section>`).join('')}</div></div>`;
-  if(topic==='meanings')return `<div class="writing-columns"><section><h3>課文用義「${entry.word}」</h3><p>${entry.meaning}</p><div class="writing-terms">${entry.terms.map(([term],i)=>action('term-'+i,term)).join('')}</div></section></div>`;
+  if(topic==='words'||!entry.idiom)return termPractice(entry);
   const item=entry.idiom;
-  return `<div class="writing-columns"><section>${item?`<h3>${action('idiom',item[0])}</h3><p>${item[1]}</p>`:`<p>想練習「${char}」的用法嗎？</p><p><a class="writing-term" href="#${routeFor(char,'meanings')}">讀造詞和例句</a></p>`}</section></div>`;
+  return `<div class="writing-columns"><section><h3>${action('idiom',item[0])}</h3><p>${item[1]}</p></section></div>`;
  }
- function writingPage(char,topic){
-  const animated=topic==='strokes',card=topic==='card',index=order.indexOf(char);
-  const links=Object.entries(labels).map(([key,label])=>`<a href="#${routeFor(char,key)}" ${topic===key?'aria-current="page"':''}>${label}</a>`).join('');
+ function writingPage(view,route){
+  const {char,topic}=view,animated=topic==='strokes',model=topic==='model',index=order.indexOf(char);
+  const dictionary=['card','meanings','art'].includes(topic);
+  const label=({model:'課本筆順卡',art:'字典插圖',words:'造詞練習',shape:'字音字形比較',idioms:'成語與造詞練習'})[topic]||labels[topic];
+  const links=Object.entries(labels).map(([key,text])=>`<a href="#${routeFor(char,key)}" ${topic===key?'aria-current="page"':''}>${text}</a>`).join('');
   function turn(step){
    const target=order[index+step],label=step>0?'下一字':'上一字';
    const icon=`<span class="turn-arrow" aria-hidden="true">${step>0?'◀':'▶'}</span>`;
-   return target?`<a href="#${routeFor(target,animated?'strokes':'card')}" aria-label="${label}，${target}">${step>0?target+icon:icon+target}</a>`:`<button disabled aria-label="沒有${label}">${icon}</button>`;
+   return target?`<a href="#${routeFor(target,animated||model?topic:'card')}" aria-label="${label}，${target}">${step>0?target+icon:icon+target}</a>`:`<button disabled aria-label="沒有${label}">${icon}</button>`;
   }
-  return `<section class="writing-page language-writing" aria-label="${char}，${labels[topic]||'生字卡'}">
+  let surface=route;
+  if(topic==='card')surface=route+'-dictionary';
+  if(model)surface=routeFor(char);
+  if(topic==='words')surface=routeFor(char,'meanings');
+  if(topic==='meanings'&&view.r===undefined){
+   const {r,s}=book.courseSense(char,writing[char]);
+   surface=routeFor(char,book.senseKey(r,s));
+  }
+  const teaching=['idioms','shape'].includes(topic)?'<small>教學補充</small>':'';
+  const subtitle=model||animated?`<a class="writing-return" href="#${routeFor(char,model?'strokes':'model')}">${model?'播放筆順':'課本筆順卡'}</a>`:'';
+  return `<section class="writing-page language-writing" aria-label="${char}，${label}">
   <a class="writing-home" href="#lesson11-write" aria-label="回到生字總覽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>生字總覽</span></a>
   <nav class="writing-topics" aria-label="左側生字教學">${links}</nav><div class="writing-main">
-  ${card||animated?'':`<div class="writing-heading"><h1>${char}｜${labels[topic]}</h1></div>`}
-  <div class="writing-content ${animated?'stroke-stage animated-stage':card?'stroke-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${routeFor(char,topic)}" data-ink-base="b0">${writingBody(char,topic)}</div></div>
+  ${dictionary?'':`<div class="writing-heading"><h1>${char}｜${label}</h1>${teaching}${subtitle}</div>`}
+  <div class="writing-content ${animated?'stroke-stage animated-stage':model?'stroke-stage':dictionary?'dict-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${surface.replace(/^lesson11-/,'')}" data-ink-base="b0">${writingBody(view)}</div></div>
   ${animated?lesson10StrokePlayer.controls():''}</div><nav class="writing-topics" aria-label="右側生字教學">${links}</nav>
   <nav class="writing-turns" aria-label="生字換頁">${turn(1)}${turn(-1)}</nav></section>`;
  }
@@ -143,9 +162,9 @@ window.lesson11Language = (() => {
  }
  function render(route){
   const view=lookup.get(route);
-  if(view)return writingPage(view.char,view.topic);
+  if(view)return writingPage(view,route);
   if(route==='lesson11-write'){
-   const grid=order.map(char=>`<a href="#${routeFor(char)}" data-writing-card="${char}" aria-label="${char}，筆順字卡">${strokeCard(char)}</a>`);
+   const grid=order.map(char=>`<a href="#${routeFor(char)}" data-writing-card="${char}" aria-label="${char}，開啟生字與字典">${strokeCard(char)}</a>`);
    return `<section class="lesson10-practice writing-overview language-overview" data-ink-page="${route}"><h1 class="visually-hidden">我會寫字</h1><div class="writing-grid">${grid.join('')}</div></section>`;
   }
   const sheet=sheets.get(route);
@@ -177,7 +196,7 @@ window.lesson11Language = (() => {
    let title,chapters;
    if(view){
     const entry=writing[view.char];
-    if(id==='idiom'){title=entry.idiom[0];chapters=[['意思',entry.idiom[1]],['自編例句',entry.idiom[2]]];}
+    if(id==='idiom'){title=entry.idiom[0];chapters=[['自編釋義',entry.idiom[1]],['自編例句',entry.idiom[2]]];}
     else {
      const term=entry.terms[Number(id.slice(5))];
      if(!term)return;
@@ -187,8 +206,9 @@ window.lesson11Language = (() => {
     if(!notes[id])return;
     [title,chapters]=notes[id];
    }
-   const category=view?labels[view.topic]:sections[sheets.get(route).id];
-   openPagedNote(open,route+'-'+id,{category,title:noteTitle(title),chapters},button);
+   const category=view?(id==='idiom'?'成語練習':'造詞練習'):sections[sheets.get(route).id];
+   const noteRoute=view&&id.startsWith('term-')?routeFor(view.char,'meanings'):route;
+   openPagedNote(open,noteRoute+'-'+id,{category,title:noteTitle(title),chapters},button);
   };
   root.addEventListener('click',onClick);
   const area=root.querySelector('.language-writing .writing-content:has(.writing-columns)');
@@ -208,8 +228,9 @@ window.lesson11Language = (() => {
    fit();resize=new ResizeObserver(fit);resize.observe(area);
    document.fonts.ready.then(()=>{if(area.isConnected)fit()});
   }
+  const stopDictionary=book.fit(root);
   const stop=view?.topic==='strokes'?lesson10StrokePlayer.start(root.querySelector('.writing-main')):null;
-  return ()=>{root.removeEventListener('click',onClick);resize?.disconnect();stop?.();};
+  return ()=>{root.removeEventListener('click',onClick);resize?.disconnect();stopDictionary?.();stop?.();};
  }
  return {sequence,routes:[...sequence,...lookup.keys()],render,bind,sounds,phrases,openPagedNote};
 })();
