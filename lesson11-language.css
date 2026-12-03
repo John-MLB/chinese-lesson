@@ -1,19 +1,105 @@
-/* The printed lesson 11 chart has a different cell aspect ratio than lesson ten. */
-.language-stroke {background-image:url(lesson11-language-cards.webp);aspect-ratio:420/316}
-.language-overview .writing-grid {width:min(100%,calc((100dvh - 126px)*420/316*3/5 + 16px))}
+/* Use the textbook cell intact, including the printed pronunciation on the right. */
+.language-stroke {aspect-ratio:420/316;background-image:url(lesson11-language-cards.webp)}
+.language-overview .writing-grid {
+  grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,auto);
+  grid-auto-flow:column;gap:12px;
+  width:min(100%,calc((100dvh - 120px)*420/316*5/3 + 48px));
+}
 .language-writing .stroke-stage:not(.animated-stage) .writing-paper {width:min(100cqw,calc(100cqh*420/316))}
-.language-action {
- writing-mode:vertical-rl; text-orientation:upright;
- padding:.2em .15em; border:1px solid #92b9c8; border-radius:8px;
- background:#ebf6fd; color:#005e93; font:inherit; vertical-align:top;
+.language-writing .writing-heading h1 {font-size:50px}
+.language-writing .writing-columns section {font-size:var(--writing-font,89px);line-height:1.43;padding:.23em .28em}
+.language-writing .writing-columns h3,.language-writing .writing-columns p {margin-left:.32em}
+.language-writing .writing-terms .language-action {font-size:.93em}
+.language-writing .shape-grid h3 {font-size:112px}
+.language-writing .shape-grid p {font-size:91px;line-height:1.42}
+.language-action,.language-audio {
+  writing-mode:vertical-rl;text-orientation:upright;padding:.22em .16em;
+  border:1px solid #92b9c8;border-radius:8px;background:#ebf6fd;color:#005e93;
+  font:inherit;vertical-align:top;
 }
 .language-action:hover,.language-action:focus-visible {background:#d6eafa}
-.language-practice .language-action {font-size:.76em}
-.language-art {display:block;max-width:33vw;height:80%;width:auto;object-fit:contain;margin:0 14px}
-.language-practice .language-audio {writing-mode:vertical-rl;line-height:1.25}
-.language-practice small {color:#526a5c;font-size:.62em}
-.language-practice .lesson10-glyphs {display:inline-flex}
-.language-practice:is(.practice-listen,.practice-words) {position:relative}
-.language-words-art,.language-listen-art {position:absolute;left:3%;bottom:5%;object-fit:contain;pointer-events:none}
-.language-words-art {width:13%;max-width:180px}
-.language-listen-art {width:24%;max-width:330px}
+.lesson10-practice.language-practice {
+  display:grid;grid-template-rows:minmax(0,1fr) auto;box-sizing:border-box;
+  width:100%;height:calc(100dvh - 91px);padding:8px 10px 4px;
+}
+.language-columns {display:flex;flex-direction:row-reverse;align-items:stretch;gap:16px;min-height:0}
+.language-columns > h1 {
+  writing-mode:vertical-rl;flex:none;margin:0;padding:4px 0;
+  color:var(--green);font:700 72px/1.12 var(--font-kai);
+}
+.language-copy {
+  display:flex;flex:1;min-width:0;flex-direction:row-reverse;align-items:stretch;
+  justify-content:space-evenly;gap:8px;
+}
+.language-copy > p {
+  flex:0 0 auto;writing-mode:vertical-rl;margin:0;
+  font:400 var(--language-type,80px)/1.43 var(--font-kai);line-break:strict;
+}
+.language-copy > p.practice-lead {
+  color:#344f44;padding-left:9px;border-left:2px solid #cbd9ca;
+  font:600 var(--language-lead,52px)/1.49 var(--font-kai);
+}
+.language-copy .language-action,.language-copy .language-audio {
+  font:700 var(--language-control,42px)/1.36 var(--font-kai);letter-spacing:0;
+}
+.language-copy .language-audio.primary {color:#fff;background:var(--green);border-color:var(--green)}
+.language-copy .lesson10-glyphs {
+  justify-content:space-evenly;align-self:stretch;font-size:82px;gap:0;margin:0;padding:6px 10px;
+}
+.language-copy img {align-self:center;flex:0 1 auto;min-width:0;object-fit:contain}
+.language-art {width:20%;max-height:90%}
+.language-words-art {width:17%;max-height:34%;align-self:end!important}
+.language-listen-art {width:26%;max-height:45%;align-self:end!important}
+.language-practice footer,.language-pager {
+  display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr;writing-mode:horizontal-tb;
+}
+.language-practice footer {min-height:52px;justify-content:space-between;padding-top:4px;border-top:1px solid #b6c7bd}
+.language-practice footer small {color:#425b50;font:400 25px/1.1 var(--font-kai)}
+.language-pager {font:700 24px/1.12 var(--font-kai);color:#315c4f}
+.language-pager a,.language-pager button {
+  padding:4px 12px;border:1px solid #83a69a;border-radius:7px;color:#285343;
+  background:#f5f7ef;text-decoration:none;font:inherit;
+}
+.language-pager button:disabled {opacity:.35}
+#lesson-note[data-note^="l11-"]:has(.language-note) .note-content {container-type:size}
+#lesson-note[data-note^="l11-"]:has(.language-note) .note-paper {
+  min-height:100%;width:100%;align-items:stretch;justify-content:center;gap:1cqw;
+  padding:1cqh 1cqw;box-sizing:border-box;
+}
+#lesson-note[data-note^="l11-"]:has(.language-note) .note-paper > h1 {
+  justify-content:flex-start;align-self:start;font-size:clamp(70px,7.4cqw,104px);
+}
+#lesson-note[data-note^="l11-"]:has(.language-note) .note-paper > .board {
+  max-width:calc(100cqw - 155px);display:flex;align-items:stretch;
+}
+#lesson-note[data-note^="l11-"] .language-note {
+  display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;height:96cqh;
+}
+#lesson-note[data-note^="l11-"] .language-note .vertical-vocab-body {
+  min-height:0;justify-content:center;overflow:visible;
+}
+#lesson-note[data-note^="l11-"] .language-note .vertical-vocab-card {
+  height:100%;padding:.22em .26em;box-sizing:border-box;
+}
+#lesson-note[data-note^="l11-"] .language-note .vertical-vocab-card h3 {
+  font-size:clamp(39px,4.1cqw,60px);line-height:1.45;
+}
+#lesson-note[data-note^="l11-"] .language-note .vertical-vocab-card p {
+  font:400 var(--language-note-type,clamp(75px,7.4cqw,96px))/1.44 var(--font-kai);
+}
+#lesson-note .language-note .language-pager {min-height:49px}
+.language-note footer {display:flex;align-items:center;justify-content:center;gap:18px}
+.language-note-source {color:#36644f;font:600 24px var(--font-kai)}
+.language-writing .writing-terms {flex-direction:row;align-items:flex-start;gap:.2em}
+.language-writing .writing-content:has(.shape-comparison) .writing-paper {
+  width:100%;min-width:100%;height:100%;padding:2px 0;
+}
+.language-writing .shape-comparison,.language-writing .shape-grid {width:100%;height:100%}
+.language-writing .shape-grid {display:flex;align-items:stretch;gap:18px}
+.language-writing .shape-grid section {
+  flex:1;min-width:0;padding:24px 10px;
+  display:flex;flex-flow:row-reverse wrap;align-content:center;justify-content:center;align-items:start;
+}
+.language-writing .shape-grid h3 {width:100%;text-align:center;font-size:133px;margin:0 0 26px}
+.language-writing .shape-grid p {font-size:108px}
+.language-note-dense {--language-note-type:clamp(74px,6.6cqw,85px)}

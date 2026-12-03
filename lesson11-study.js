@@ -50,34 +50,55 @@ function practicePage(n) {
  const {title,reference,original,prompt,example}=n===0?phrase:practice[n-1];
  const links=practice.map((p,i)=>routeLink('sentences-'+(i+1),p.title,n===i+1));
  links.unshift(routeLink('sentences','短語',n===0));
- const sourceLabel=n===0?'課本短語':'課本原句';
+ const sourceLabel=n===0?'課本短語':n===5?'課本原句節錄':'課本原句';
  const exampleLabel=n===0?'自編短語':'自編例句';
+ const quote=n===5?original.slice(0,original.indexOf('，')+1):original;
+ const full=n===5?routeLink('sentences-5-source','讀完整原句'):null;
  return `<section class="l11-study-page l11-practice" data-ink-page="sentences${n?'-'+n:''}">
  <div class="l11-columns"><h1>${title}</h1>
- <div class="l11-study-column"><h2>${sourceLabel}</h2><p class="${n===5?'l11-long-quote':''}">${original}</p><small>${bookRef(reference)}</small></div>
- <div class="l11-study-column"><h2>先試說</h2><p>${prompt}</p></div>
- <div class="l11-study-column" id="practice-steps" aria-live="polite"><div data-reveal-step hidden><h2>${exampleLabel}</h2><p>${example}</p></div></div></div>
- ${controls('practice-steps',null,'揭示'+exampleLabel,'收起' + (n===0?'短語':'例句'))}</section>${folio(links,'選擇短語、句型或詞語')}`;
+ <div class="l11-study-column l11-ref-column" id="practice-steps" aria-live="polite">
+ <div class="l11-before"><h2>${sourceLabel}</h2><p>${quote}</p><small>${bookRef(n===5?'課本第121頁第3行':reference)}</small></div>
+ <div data-reveal-step hidden><h2>${exampleLabel}</h2><p>${example}</p></div></div>
+ <div class="l11-study-column"><h2>先試說</h2><p>${prompt}</p></div></div>
+ ${controls('practice-steps',full,'揭示'+exampleLabel,'回看課本')}</section>${folio(links,'選擇短語、句型或詞語')}`;
 }
-const understandLinks=active=>folio([routeLink('structure','課文結構',active==='structure'),routeLink('summary','大意與主旨',active==='summary'),routeLink('quiz-1','閱讀測驗',active==='quiz')],'讀懂課文選單');
+function practiceSourcePage(){
+ const {title,reference,original}=practice[4];
+ return `<section class="l11-study-page" data-ink-page="sentences-5-source"><div class="l11-columns l11-single"><h1>${title}</h1>
+ <div class="l11-study-column"><h2>課本原句</h2><p>${original}</p><small>${bookRef(reference)}</small></div></div>
+ <div class="l11-actions">${routeLink('sentences-5','試說自己的句子')}</div></section>`;
+}
 const textLink=(route,heading,copy)=>`<a class="l11-section-link" href="#lesson11-${route}"><h2>${heading}</h2><p>${copy}</p></a>`;
 function understandPage(){
  return `<section class="l11-study-page" data-ink-page="understand"><div class="l11-columns l11-understand"><h1>讀懂課文</h1>
  ${textLink('structure','課文結構、大意與主旨','看圖說說愛麗絲的奇遇。')}${textLink('quiz-1','閱讀測驗','讀一題，回課文找一個線索。')}</div></section>`;
 }
-function structurePage() {
- return `<section class="l11-study-page" data-ink-page="structure"><div class="l11-columns l11-plot">
- <h1>課文結構</h1><section><h2>起因</h2><p>愛麗絲追著兔子先生，掉進兔子洞。</p></section>
- <section class="l11-plot-middle"><h2>經過</h2><div id="plot-steps" aria-live="polite">
- ${plot.map(([problem,solution],i)=>`<section class="l11-event"><h3>${['開門','拿鑰匙','變回原形'][i]}</h3><div data-reveal-step hidden><h4>難題</h4><p>${problem}</p></div><div data-reveal-step hidden><h4>辦法</h4><p>${solution}</p></div></section>`).join('')}</div></section>
- <section><h2>結果</h2><p>愛麗絲變回原形，又踏上奇幻之旅。</p></section></div>
- ${controls('plot-steps',routeLink('summary','看圖說大意 →'),'展開下一步','退回一步')}</section>${understandLinks('structure')}`;
+const episodes=['開門','拿鑰匙','變回原形'];
+const prompts=[
+ ['門開了，愛麗絲能走過去嗎？','三腳桌建議她試試什麼？'],
+ ['她變小以後，為什麼又出不去？','小盒子裡的東西能幫她嗎？'],
+ ['吃完蛋糕，她最希望什麼事停下來？','兔子先生掉下了什麼？她怎麼用？']
+];
+const plotTabs=active=>folio([routeLink('structure','結構總圖',active===0),...episodes.map((s,i)=>routeLink('structure-'+(i+1),s,active===i+1)),routeLink('summary','看圖說大意')],'課文結構分頁');
+function structurePage(n=0) {
+ if(n===0)return `<section class="l11-study-page" data-ink-page="structure"><div class="l11-columns l11-map"><h1>課文結構</h1>
+ <section class="l11-study-column"><h2>起因</h2><p>愛麗絲追著兔子先生，掉進兔子洞。</p></section>
+ <section class="l11-study-column"><h2>經過</h2><div class="l11-trail">${episodes.map((e,i)=>routeLink('structure-'+(i+1),e)).join('')}</div></section>
+ <section class="l11-study-column"><h2>結果</h2><p>愛麗絲變回原形，又踏上奇幻之旅。</p></section></div>
+ <div class="l11-actions">${routeLink('structure-1','展開經過')}${routeLink('summary','看圖說大意')}</div></section>${plotTabs(0)}`;
+ const event=plot[n-1];
+ return `<section class="l11-study-page" data-ink-page="structure-${n}"><div class="l11-columns l11-event-page" id="plot-steps" aria-live="polite">
+ <h1>經過・${episodes[n-1]}</h1>
+ ${['難題','辦法'].map((name,i)=>`<section class="l11-study-column"><h2>${name}</h2><p class="l11-before">${prompts[n-1][i]}</p><p data-reveal-step hidden>${event[i]}</p></section>`).join('')}</div>
+ ${controls('plot-steps',null,'揭示下一步','退回一步')}</section>${plotTabs(n)}`;
 }
-function summaryPage(){
- return `<section class="l11-study-page" data-ink-page="summary"><div class="l11-columns"><h1>大意與主旨</h1>
- <div class="l11-study-column"><h2>看圖試說</h2><p>追兔入洞 → 開門遇阻 → 喝果汁變小 → 吃蛋糕長高 → 搖扇復原。</p></div>
- <div class="l11-study-column l11-summary" id="summary-steps" aria-live="polite"><div data-reveal-step hidden><h2>大意參考</h2><p>${summary}</p></div><div data-reveal-step hidden><h2>主旨</h2><p>${idea}</p></div></div></div>
- ${controls('summary-steps',routeLink('structure','回看結構圖'),'揭示下一項','收回一項')}</section>${understandLinks('summary')}`;
+function summaryPage(n=1){
+ const main=n===2;
+ return `<section class="l11-study-page" data-ink-page="summary${main?'-2':''}"><div class="l11-columns l11-single"><h1>${main?'課文主旨':'課文大意'}</h1>
+ <section class="l11-study-column" id="summary-steps" aria-live="polite">
+ <div class="l11-before">${main?'<h2>想一想</h2><p>愛麗絲一次又一次遇到困難，她的做法給了你什麼提醒？</p>':'<h2>看圖試說</h2><div class="l11-story-trail"><p>追兔入洞</p><i aria-hidden="true">←</i><p>開門遇阻</p><i aria-hidden="true">←</i><p>喝果汁變小</p><i aria-hidden="true">←</i><p>吃蛋糕長高</p><i aria-hidden="true">←</i><p>搖扇復原</p></div>'}</div>
+ <div data-reveal-step hidden><h2>${main?'主旨':'大意參考'}</h2><p>${main?idea:summary}</p></div></section></div>
+ ${controls('summary-steps',routeLink('structure','回看結構圖'),main?'揭示主旨':'揭示大意參考',main?'回到提問':'回到圖示')}</section>${folio([routeLink('structure','課文結構'),routeLink('summary','課文大意',!main),routeLink('summary-2','課文主旨',main),routeLink('quiz-1','閱讀測驗')],'大意與主旨分頁')}`;
 }
 function clueRoute(n){
  const [, , ,page,start,end]=questions[n-1];
@@ -89,9 +110,9 @@ function quizPage(n) {
  const links=questions.map((_,i)=>routeLink('quiz-'+(i+1),'第'+(i+1)+'題',i+1===n));
  return `<section class="l11-study-page l11-quiz" data-ink-page="quiz-${n}"><div class="l11-columns"><h1>閱讀測驗</h1>
  <div class="l11-study-column l11-question"><h2>第${'一二三四'[n-1]}題</h2><p>〈兔子先生等等我〉一文中，${stem}</p></div>
- <div class="l11-choices" role="group" aria-label="選擇答案">${options.map((o,i)=>`<button type="button" data-choice="${i}" aria-pressed="false"><span>${marks[i]}</span>${o}</button>`).join('')}</div>
- <div id="quiz-answer" aria-live="polite" class="l11-answer" data-reveal-step hidden><h2>參考答案</h2><p>${marks[answer]} ${options[answer]}</p></div></div>
- <div class="l11-actions"><a href="#${clueRoute(n)}" aria-label="回課文找線索，第${page}頁第${start}至${end}行">回課文找線索</a><button type="button" data-example="1" aria-controls="quiz-answer" aria-pressed="false">顯示／收起答案</button></div></section>${folio([routeLink('structure','課文結構'),...links],'閱讀測驗題號')}`;
+ <div class="l11-choices" role="group" aria-label="選擇答案">${options.map((o,i)=>`<button type="button" data-choice="${i}" ${i===answer?'data-correct':''} aria-pressed="false"><span>${marks[i]}</span>${o}</button>`).join('')}</div>
+ </div>
+ <div class="l11-actions"><a href="#${clueRoute(n)}" aria-label="回課文找線索，第${page}頁第${start}至${end}行">回課文找線索</a><button type="button" data-example="1" aria-controls="quiz-answer" aria-pressed="false">顯示／收起答案</button><output id="quiz-answer" class="l11-answer" aria-live="polite" data-reveal-step hidden>參考答案　${marks[answer]}</output></div></section>${folio([routeLink('structure','課文結構'),...links],'閱讀測驗題號')}`;
 }
 function bind(root) {
  const group=root.querySelector('.l11-choices');
@@ -101,5 +122,5 @@ function bind(root) {
   if(button)for(const choice of group.children)choice.setAttribute('aria-pressed',String(button===choice));
  };
 }
-window.lesson11Study={practicePage,understandPage,structurePage,summaryPage,quizPage,bind};
+window.lesson11Study={practicePage,practiceSourcePage,understandPage,structurePage,summaryPage,quizPage,bind};
 })();

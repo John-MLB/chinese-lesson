@@ -1,0 +1,51 @@
+/* Reserve a column on the right of each character in horizontal and vertical text alike. */
+body[data-lesson="lesson11"] .lesson-reading {
+  display: inline-block;
+  width: 1.48em;
+  height: 1em;
+  vertical-align: baseline;
+  text-indent: 0;
+}
+body[data-lesson="lesson11"] .zhuyin-inline { vertical-align: -.09em; }
+body[data-lesson="lesson11"] :is(#app, #lesson-note) .vocab-glyph {
+  display: inline-block;
+  position: relative;
+  writing-mode: horizontal-tb;
+  direction: ltr;
+  width: 1.48em;
+  height: 1em;
+  min-height: 0;
+  line-height: 1;
+  text-indent: 0;
+}
+body[data-lesson="lesson11"] .vocab-glyph > span:first-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+  width: 1em;
+  height: 1em;
+  text-align: center;
+}
+body[data-lesson="lesson11"] :is(#app, #lesson-note) .vocab-glyph .vocab-zhuyin {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: auto;
+  width: 1.55em;
+  margin: 0;
+  align-items: flex-start;
+  font: 400 .29em/1 var(--font-kai);
+  transform: translateY(-50%);
+}
+body[data-lesson="lesson11"] :is(#app, #lesson-note) .vocab-glyph :is(.vocab-tone, .vocab-neutral) {
+  font-size: .82em;
+}
+body[data-lesson="lesson11"] .vocab-glyph .vocab-neutral {
+  position: static;
+  height: .47em;
+  width: 1.22em;
+  line-height: .65;
+  transform: none;
+  text-align: center;
+}

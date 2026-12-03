@@ -77,7 +77,7 @@ Object.assign(lesson10Phrases, {
 });
 
 /* Annotate text in reading order without replacing buttons, links, or ink anchors. */
-function annotateReading(root,sounds,phrases) {
+function annotateReading(root,sounds,phrases,sideReadings=false) {
  const overrides=Object.keys(phrases).sort((a,b)=>b.length-a.length);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
   acceptNode(node){
@@ -110,11 +110,11 @@ function annotateReading(root,sounds,phrases) {
     cursor+=char.length;
     if(!sound){fragment.append(char);continue}
     const ruby=document.createElement('ruby');
-    ruby.className=vertical?'lesson-reading zhuyin-vertical':'lesson-reading';
-    const result=classroomVocabulary.annotatedTitle(char,sound);
-    if(vertical){
-     ruby.innerHTML=result;
+    if(vertical||sideReadings){
+     ruby.className=vertical?'lesson-reading zhuyin-vertical':'lesson-reading zhuyin-inline';
+     ruby.innerHTML=classroomVocabulary.annotatedTitle(char,sound);
     }else{
+     ruby.className='lesson-reading';
      const rt=document.createElement('rt');
      rt.textContent=sound;
      ruby.append(char,rt);

@@ -499,6 +499,8 @@ movieDialog.addEventListener('close',()=>{
  if(movieOpener?.isConnected)movieOpener.focus({preventScroll:true});
  movieOpener=null;
 });
+const brandTitle=document.querySelector('[data-brand-title]');
+const brandText=brandTitle.textContent;
 function render() {
  const hash=location.hash.slice(1);
  let route=hash==='lesson10-text'?'lesson10-text-1':hash==='lesson10-idiom-2'?'lesson10-idiom-1':hash;
@@ -519,9 +521,11 @@ function render() {
  if(movieDialog.open)movieDialog.close();
  if(mountainDialog.open)mountainDialog.close();
  if(/^lesson11(?:-|$)/.test(route)){
+  if(brandTitle.childElementCount)brandTitle.textContent=brandText;
   stopStrokePlayer=window.lesson11.render(app,route,catalogue);
   return;
  }
+ if(!brandTitle.childElementCount)annotateLesson10(brandTitle);
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
  const section=route.replace('lesson10-','');
@@ -627,7 +631,7 @@ document.addEventListener('keydown',event=>{
  const button=document.querySelector(`[data-step="${step}"]:not([hidden]):not(:disabled)`);
  if(button){event.preventDefault();button.click()}
 });
-document.querySelectorAll('body > header,#middle-east-video [data-video-error]').forEach(annotateLesson10);
+document.querySelectorAll('#middle-east-video [data-video-error]').forEach(annotateLesson10);
 window.addEventListener('hashchange',render);
 window.addEventListener('popstate',render);
 render();

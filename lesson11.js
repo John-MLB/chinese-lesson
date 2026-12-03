@@ -2,7 +2,7 @@
 'use strict';
 const prefix='lesson11-';
 const cards=[
- ['text-1','課文','▤','故事便利貼與分角色朗讀'],
+ ['text-p118-l1','課文','▤','故事便利貼與分角色朗讀'],
  ['write','我會寫字','✎','本課生字與筆順'],
  ['recognize','我會認字','字','認識皿部的字'],
  ['words','認識詞語','詞','怎麼說，畫面更清楚？'],
@@ -19,28 +19,35 @@ function open(id,content,button){
  lessonInk.refresh();
 }
 function render(app,route,catalogue){
- const evidence=/^lesson11-text-(\d+)(-at-(\d+)-(\d+)-(\d+)-from-quiz-([1-4]))$/.exec(route);
- const canonical=evidence?'lesson11-text-'+evidence[1]:route;
+ const reader=lesson11Reader;
+ const readers=reader.pages.map(page=>page.route);
+ const evidence=/^(lesson11-text-(?:p\d+-l\d+|\d+))(-at-(\d+)-(\d+)-(\d+)-from-quiz-([1-4]))$/.exec(route);
+ const requested=evidence?evidence[1]:route;
+ const oldNumber=/^lesson11-text-(\d+)$/.exec(requested);
+ let canonical=requested;
+ if(oldNumber)canonical=reader.legacyRoute(Number(oldNumber[1]))||requested;
+ if(requested==='lesson11-script')canonical=reader.routeForLine(123,1);
  const suffix=canonical.slice(prefix.length);
- const readers=pageRoutes('text',lesson11Reader.pages.length);
- let readerIndex=readers.indexOf(canonical);
- // Keep bookmarks made during the local review usable.
- if(canonical==='lesson11-script')readerIndex=readers.indexOf(lesson11Reader.routeForLine(123,1));
+ const readerIndex=readers.indexOf(canonical);
  const language=lesson11Language.routes.includes(canonical);
  const study=window.lesson11Study;
  const sentenceRoutes=[prefix+'sentences',...pageRoutes('sentences',6)];
  const practiceNumber=sentenceRoutes.indexOf(canonical);
+ const practiceSource=suffix==='sentences-5-source';
+ const structure=/^structure(?:-([1-3]))?$/.exec(suffix);
+ const summary=/^summary(?:-(2))?$/.exec(suffix);
  const quiz=Number(/^quiz-([1-4])$/.exec(suffix)?.[1]||0);
- const menu=canonical==='lesson11';
- const order=[...readers,...['write','recognize','words','listen'].map(id=>prefix+id),
-  ...sentenceRoutes,prefix+'understand',prefix+'structure',prefix+'summary',...pageRoutes('quiz',4)];
- const sequenceRoute=readerIndex>=0?readers[readerIndex]:practiceNumber>=0?sentenceRoutes[practiceNumber]:canonical;
+ const studyPage=practiceNumber>=0||practiceSource||structure||summary||quiz||suffix==='understand';
+ const menu=readerIndex<0&&!language&&!studyPage;
+ const order=[...readers,...lesson11Language.sequence,...sentenceRoutes.slice(0,5),
+  prefix+'sentences-5-source',...sentenceRoutes.slice(5),prefix+'understand',prefix+'structure',
+  ...pageRoutes('structure',3),prefix+'summary',prefix+'summary-2',...pageRoutes('quiz',4)];
  const writingDetail=language&&suffix.startsWith('write-');
- const position=order.indexOf(writingDetail?prefix+'write':sequenceRoute);
+ const position=order.indexOf(writingDetail?prefix+'write':canonical);
  document.body.dataset.lesson='lesson11';
  document.body.classList.toggle('reading-mode',readerIndex>=0);
  document.body.classList.toggle('teaching-page',readerIndex>=0||writingDetail);
- document.body.classList.toggle('sentence-practice-page',Boolean(practiceNumber>=0||quiz||['understand','structure','summary'].includes(suffix)));
+ document.body.classList.toggle('sentence-practice-page',Boolean(studyPage));
  document.title='兔子先生等等我｜國語科備課';
  for(const link of document.querySelectorAll('[data-menu]')){link.hidden=menu;link.href='#lesson11'}
  for(const button of document.querySelectorAll('[data-step]')){
@@ -75,9 +82,13 @@ function render(app,route,catalogue){
   if(!writingDetail)annotateLesson11(app);
   else if(!suffix.endsWith('-strokes'))annotateLesson11(app.querySelector('.writing-main'));
   cleanup=lesson11Language.bind(app,canonical,{open,go});
- }else if(practiceNumber>=0||quiz||['structure','summary','understand'].includes(suffix)){
-  app.innerHTML=practiceNumber>=0?study.practicePage(practiceNumber):quiz?study.quizPage(quiz):
-   suffix==='structure'?study.structurePage():suffix==='summary'?study.summaryPage():study.understandPage();
+ }else if(studyPage){
+  if(practiceNumber>=0)app.innerHTML=study.practicePage(practiceNumber);
+  else if(practiceSource)app.innerHTML=study.practiceSourcePage();
+  else if(structure)app.innerHTML=study.structurePage(Number(structure[1]||0));
+  else if(summary)app.innerHTML=study.summaryPage(Number(summary[1]||1));
+  else if(quiz)app.innerHTML=study.quizPage(quiz);
+  else app.innerHTML=study.understandPage();
   study.bind(app);
   annotateLesson11(app);
   if(quiz){
@@ -91,7 +102,6 @@ function render(app,route,catalogue){
   }
  }else{
   app.innerHTML=catalogue('第十一課','兔子先生等等我','改寫自路易斯．卡洛爾《愛麗絲夢遊仙境》','lesson11',cards);
-  annotateLesson11(app);
  }
  app.scrollTop=0;
  window.scrollTo(0,0);

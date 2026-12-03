@@ -77,6 +77,6 @@ window.annotateLesson11=function(root){
    phrases[phrase]=typeof value==='string'?value.split(/\s+/):value;
   }
  }
- annotateReading(root,sounds,phrases);
+ annotateReading(root,sounds,phrases,true);
 };
 })();

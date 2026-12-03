@@ -31,7 +31,8 @@ window.lesson11Language = (() => {
  // The textbook's three columns run top-to-bottom in right-to-left order.
  function strokeCard(char){
   const index=order.indexOf(char);
-  return `<span class="writing-stroke language-stroke" role="img" aria-label="${char}，課本第124頁筆順字卡" style="background-position:${100-50*Math.floor(index/5)}% ${25*(index%5)}%"></span>`;
+  const position=`${100-50*Math.floor(index/5)}% ${25*(index%5)}%`;
+  return `<span class="writing-stroke language-stroke" role="img" aria-label="${char}，${writing[char].sound}，課本第124頁筆順字卡" style="background-position:${position}"></span>`;
  }
  function action(id,text){
   return `<button type="button" class="language-action" data-language-action="${id}" aria-haspopup="dialog">${text}</button>`;
@@ -81,25 +82,44 @@ window.lesson11Language = (() => {
   背心:{0:'ㄅㄟˋ'},背包:{0:'ㄅㄟ'},背負:{0:'ㄅㄟ'},背影:{0:'ㄅㄟˋ'},鑰匙:{0:'ㄧㄠˋ',1:'˙ㄕ'},湯匙:{1:'ㄔˊ'},茶匙:{1:'ㄔˊ'},扇子:{0:'ㄕㄢˋ',1:'˙ㄗ'},搧風:{0:'ㄕㄢ'},盛放:{0:'ㄔㄥˊ'},盛湯:{0:'ㄔㄥˊ'},盛水:{0:'ㄔㄥˊ'},盛開:{0:'ㄕㄥˋ'},蓋子:{1:'˙ㄗ'},盒子:{1:'˙ㄗ'},盒裡:{1:'ㄌㄧˇ'},玻璃:{1:'˙ㄌㄧ'},一扇窗:{0:'ㄧˊ'},一串:{0:'ㄧˊ'},得乾乾淨淨:{0:'˙ㄉㄜ'},忙得:{1:'˙ㄉㄜ'},一刻:{0:'ㄧˊ'},沒空:{1:'ㄎㄨㄥˋ'},樂器:{0:'ㄩㄝˋ'},漂泊:{0:'ㄆㄧㄠ'},調整:{0:'ㄊㄧㄠˊ'},一圈:{0:'ㄧˋ'},轉身:{0:'ㄓㄨㄢˇ'},團團轉:{2:'ㄓㄨㄢˋ'},守著:{1:'˙ㄓㄜ'},反應:{1:'ㄧㄥˋ'},漂亮:{0:'ㄆㄧㄠˋ'},準備:{1:'ㄅㄟˋ'},紙袋:{1:'ㄉㄞˋ'},深入淺出:{2:'ㄑㄧㄢˇ'}
  };
  const sections={write:'我會寫字',recognize:'我會認字',words:'認識詞語',listen:'我會聆聽'};
- const pageRoutes=Object.keys(sections).map(id=>'lesson11-'+id);
  const pageCopy={
-  recognize:()=>`<p class="practice-lead">念一念，認識<mark>皿</mark>部的字。</p>
-   <div class="lesson10-glyphs">${[['皿','ㄇㄧㄣˇ'],['盒','ㄏㄜˊ'],['盛','ㄔㄥˊ'],['盆','ㄆㄣˊ']].map(([c,s])=>glyph(c,s)).join('')}</div>
-   <p>合＋皿＝<mark>盒</mark>　盒子、玻璃盒</p><p>成＋皿＝<mark>盛</mark>　盛放、盛湯</p><p>分＋皿＝<mark>盆</mark>　花盆、澡盆</p>
-   <p>找一找，這三個字的「皿」都在哪裡？${action('vessel','看課本的提示')}</p>
-   <p>還有一個皿部的字，上面是「般」。你猜是什麼？${action('plate','看習作第八十八頁')}</p>
-   <img class="language-art" src="lesson11-art/p125.webp" alt="課本插畫，蘭花種在花盆裡，水果裝在玻璃盒裡。">`,
-  words:()=>`<p class="practice-lead">讀一讀，換成哪個詞，能讓人更清楚想像眼前的樣子？</p>
-   <p><small>課本第一二六頁</small></p>
-   <p>愛麗絲掉進<mark>深</mark>洞。<br>愛麗絲掉進<mark>深不見底</mark>的洞。</p><p>${action('deep','說說這個洞有多深')}</p>
-   <p>樹上的果子<mark>熟</mark>了。<br>樹上的果子<mark>熟透</mark>了。</p><p>${action('ripe','說說果子熟到什麼程度')}</p>
-   <p>${action('busy','試試習作第八十九頁')}</p><img class="language-words-art" src="lesson11-art/p126.webp" alt="課本裡正在讀書的小角色。">`,
-  listen:()=>`<p class="practice-lead">先聽兩個角色說話。愛麗絲聽到三腳桌的建議時，心裡在想什麼？</p>
-   <p><a class="button primary language-audio" href="https://qr.knsh.com.tw/LCPA9" target="_blank" rel="noopener noreferrer">開啟課本朗讀 ↗</a></p>
-   <p>聽到三腳桌推薦果汁時，留心愛麗絲問了什麼，又做了什麼。<br>${action('listenplay','回課文找線索')}</p>
-   <p><a class="button language-audio" href="https://qr.knsh.com.tw/ZYXWD" target="_blank" rel="noopener noreferrer">聽習作〈巧遇愛麗絲〉 ↗</a></p>
-   <p>這回是誰在說故事？愛麗絲最後決定往哪裡走？<br>${action('listencat','聽完說一說')}</p><img class="language-listen-art" src="lesson11-art/p120.webp" alt="課本插畫，愛麗絲托著臉思考怎麼進門。">`
+  recognize:[
+   () => `<p class="practice-lead">念一念，認識<mark>皿</mark>部的字。</p>
+    <div class="lesson10-glyphs">${[['皿','ㄇㄧㄣˇ'],['盒','ㄏㄜˊ'],['盛','ㄔㄥˊ'],['盆','ㄆㄣˊ']].map(([c,s])=>glyph(c,s)).join('')}</div>
+    <p>合＋皿＝<mark>盒</mark><br>盒子、玻璃盒</p><p>成＋皿＝<mark>盛</mark><br>盛放、盛湯</p><p>分＋皿＝<mark>盆</mark><br>花盆、澡盆</p>`,
+   () => `<p>找一找，這三個字的「皿」都在哪裡？</p><p>${action('vessel','看課本的提示')}</p>
+    <p>還有一個皿部的字，上面是「般」。你猜是什麼？</p><p>${action('plate','看習作第八十八頁')}</p>
+    <img class="language-art" src="lesson11-art/p125.webp" alt="課本插畫，蘭花種在花盆裡，水果裝在玻璃盒裡。">`
+  ],
+  words:[
+   () => `<p class="practice-lead">讀一讀，換成哪個詞，能讓人更清楚想像眼前的樣子？</p>
+    <p>愛麗絲掉進<mark>深</mark>洞。</p><p>愛麗絲掉進<mark>深不見底</mark>的洞。</p><p>${action('deep','說說這個洞有多深')}</p>`,
+   () => `<p>樹上的果子<mark>熟</mark>了。</p><p>樹上的果子<mark>熟透</mark>了。</p><p>${action('ripe','說說果子熟到什麼程度')}</p>
+    <img class="language-words-art" src="lesson11-art/p126.webp" alt="課本裡正在讀書的小角色。">`,
+   () => `<p class="practice-lead">先說說你會選哪個詞，再把句子說完整。</p><p>阿姨最近工作忙。</p>
+    <p><mark>團團轉</mark>　<mark>飄飄然</mark></p><p>${action('busy','看習作的參考說法')}</p>`
+  ],
+  listen:[
+   () => `<p class="practice-lead">先聽兩個角色說話。愛麗絲聽到三腳桌的建議時，心裡在想什麼？</p>
+    <p><a class="button primary language-audio" href="https://qr.knsh.com.tw/LCPA9" target="_blank" rel="noopener noreferrer">開啟課本朗讀 ↗</a></p>
+    <p>聽到三腳桌推薦果汁時，留心愛麗絲問了什麼，又做了什麼。</p><p>${action('listenplay','回課文找線索')}</p>`,
+   () => `<p><a class="button language-audio" href="https://qr.knsh.com.tw/ZYXWD" target="_blank" rel="noopener noreferrer">聽習作〈巧遇愛麗絲〉 ↗</a></p>
+    <p>這回是誰在說故事？</p><p>愛麗絲最後決定往哪裡走？</p><p>${action('listencat','聽完說一說')}</p>
+    <img class="language-listen-art" src="lesson11-art/p120.webp" alt="課本插畫，愛麗絲托著臉思考怎麼進門。">`
+  ]
  };
+ const sourcePages={recognize:['課本第125頁','課本第125頁・習作第88頁'],words:['課本第126頁','課本第126頁','習作第89頁'],listen:['課本第120頁','習作第92頁']};
+ const sequence=['lesson11-write'];
+ const sheets=new Map();
+ for(const [id,pages] of Object.entries(pageCopy)){
+  pages.forEach((draw,i)=>{
+   const route='lesson11-'+id+(i?'-'+(i+1):'');
+   sheets.set(route,{id,i,draw});sequence.push(route);
+  });
+ }
+ function pageNav(page,count,previous,next){
+  return `<nav class="language-pager" aria-label="本區翻頁">${previous||''}<span aria-live="polite">${page+1} / ${count}</span>${next||''}</nav>`;
+ }
  const notes={
   vessel:['皿部的字',[['課本第125頁','皿是一種容器。「盒、盛、盆」的下方都有「皿」。'],['課本用詞','花盆可以裝土，玻璃盒可以裝水果。「盛湯」的「盛」念作ㄔㄥˊ，指把湯裝進容器。']]],
   plate:['般和皿',[['習作第88頁','般＋皿＝盤。你在哪些物品的名字裡看過「盤」？'],['自編例句','爸爸把切好的西瓜放上托盤，我幫忙把水果端到客廳。']]],
@@ -109,8 +129,13 @@ window.lesson11Language = (() => {
   listenplay:['半信半疑',[['課本第120頁第9至11行','三腳桌建議她喝果汁。她先問「真的嗎？」，還要看看有沒有毒物標示。'],['自編聆聽活動','同一句「真的嗎？」先念出相信時的驚喜，再念出懷疑時的遲疑。請同學說說，哪個字的聲音變了。']]],
   listencat:['巧遇愛麗絲',[['習作第92頁第一、九段','說故事的是柴郡貓。愛麗絲道別後，踏上求見紅心皇后之路。'],['自編聆聽活動','再聽一次「你想去哪兒？」。兩人一組，一人讀柴郡貓的問話，一人讀愛麗絲的回答。']]]
  };
- function noteMarkup(chapters){
-  return `<div class="vertical-vocab"><div class="vertical-vocab-body">${chapters.map(([heading,body])=>`<section class="vertical-vocab-card"><h3>${heading}</h3><p>${body}</p></section>`).join('')}</div></div>`;
+ function noteMarkup(chapters,index,source){
+  const [heading,body]=chapters[index];
+  const nav=pageNav(index,chapters.length,
+   `<button type="button" data-language-note-step="-1" aria-label="上一頁解說" ${index===0?'disabled':''}>上一頁</button>`,
+   `<button type="button" data-language-note-step="1" aria-label="下一頁解說" ${index===chapters.length-1?'disabled':''}>下一頁</button>`);
+  const link=source?`<a class="language-note-source" href="${source[1]}" target="_blank" rel="noopener noreferrer">${source[0]}</a>`:'';
+  return `<div class="vertical-vocab language-note${body.length>39?' language-note-dense':''}"><div class="vertical-vocab-body"><section class="vertical-vocab-card"><h3>${heading}</h3><p>${body}</p></section></div><footer>${nav}${link}</footer></div>`;
  }
  function noteTitle(title){
   // Keep the title in the same one-character-per-row structure as lesson ten.
@@ -119,17 +144,29 @@ window.lesson11Language = (() => {
  function render(route){
   const view=lookup.get(route);
   if(view)return writingPage(view.char,view.topic);
-  const id=route.slice('lesson11-'.length);
-  if(id==='write'){
-   const grid=[];
-   for(let row=0;row<5;row++)for(let column=0;column<3;column++){
-    const char=order[column*5+row];
-    grid.push(`<a href="#${routeFor(char)}" data-writing-card="${char}" aria-label="${char}，筆順字卡">${strokeCard(char)}</a>`);
-   }
+  if(route==='lesson11-write'){
+   const grid=order.map(char=>`<a href="#${routeFor(char)}" data-writing-card="${char}" aria-label="${char}，筆順字卡">${strokeCard(char)}</a>`);
    return `<section class="lesson10-practice writing-overview language-overview" data-ink-page="${route}"><h1 class="visually-hidden">我會寫字</h1><div class="writing-grid">${grid.join('')}</div></section>`;
   }
-  if(!pageCopy[id])return '';
-  return `<section class="lesson10-practice vertical-practice practice-${id} language-practice" data-ink-page="${route}"><h1>${sections[id]}</h1>${pageCopy[id]()}</section>`;
+  const sheet=sheets.get(route);
+  if(!sheet)return '';
+  const {id,i,draw}=sheet,total=pageCopy[id].length;
+  const pageLink=(n,label)=>`<a href="#lesson11-${id}${n?'-'+(n+1):''}">${label}</a>`;
+  const nav=pageNav(i,total,i?pageLink(i-1,'上一頁'):'',i<total-1?pageLink(i+1,'下一頁'):'');
+  return `<section class="lesson10-practice practice-${id} language-practice" data-ink-page="${route}"><div class="language-columns"><h1>${sections[id]}</h1><div class="language-copy">${draw()}</div></div><footer><small>${sourcePages[id][i]}</small>${nav}</footer></section>`;
+ }
+ function openPagedNote(open,id,{category,title,chapters,source},opener){
+  function show(index){
+   open(id+(index?'-'+(index+1):''),{category,title,html:noteMarkup(chapters,index,source)},opener);
+   const dialog=document.getElementById('lesson-note');
+   for(const button of dialog.querySelectorAll('[data-language-note-step]')){
+    button.addEventListener('click',()=>{
+     show(index+Number(button.dataset.languageNoteStep));
+     dialog.querySelector('.language-pager button:enabled')?.focus({preventScroll:true});
+    });
+   }
+  }
+  show(0);
  }
  function bind(root,route,{open}){
   const view=lookup.get(route);
@@ -150,11 +187,29 @@ window.lesson11Language = (() => {
     if(!notes[id])return;
     [title,chapters]=notes[id];
    }
-   open(route+'-'+id,{category:view?labels[view.topic]:sections[route.slice(9)],title:noteTitle(title),html:noteMarkup(chapters)},button);
+   const category=view?labels[view.topic]:sections[sheets.get(route).id];
+   openPagedNote(open,route+'-'+id,{category,title:noteTitle(title),chapters},button);
   };
   root.addEventListener('click',onClick);
+  const area=root.querySelector('.language-writing .writing-content:has(.writing-columns)');
+  let resize;
+  if(area){
+   const columns=area.querySelector('.writing-columns');
+   function fit(){
+    let lo=76,hi=102;
+    while(lo<hi){
+     const size=Math.ceil((lo+hi)/2);
+     columns.style.setProperty('--writing-font',size+'px');
+     if(columns.offsetWidth<=area.clientWidth-3 && area.scrollHeight<=area.clientHeight)lo=size;
+     else hi=size-1;
+    }
+    columns.style.setProperty('--writing-font',lo+'px');
+   }
+   fit();resize=new ResizeObserver(fit);resize.observe(area);
+   document.fonts.ready.then(()=>{if(area.isConnected)fit()});
+  }
   const stop=view?.topic==='strokes'?lesson10StrokePlayer.start(root.querySelector('.writing-main')):null;
-  return ()=>{root.removeEventListener('click',onClick);stop?.();};
+  return ()=>{root.removeEventListener('click',onClick);resize?.disconnect();stop?.();};
  }
- return {routes:[...pageRoutes,...lookup.keys()],render,bind,sounds,phrases};
+ return {sequence,routes:[...sequence,...lookup.keys()],render,bind,sounds,phrases,openPagedNote};
 })();
