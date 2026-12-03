@@ -1,6 +1,24 @@
 /* Draw the pen track from its starting point inside the exact outline of each stroke. */
 window.lesson10StrokePlayer = (() => {
  'use strict';
+ // One-based stroke numbers from the lesson's printed character cards.
+ const radicalStrokes={
+  幻:[1,2,3],                  // 幺
+  旋:[1,2,3,4],                // 方
+  扁:[1,2,3,4],                // 戶
+  瞬:[1,2,3,4,5],              // 目
+  驗:[1,2,3,4,5,6,7,8,9,10],   // 馬
+  牙:[1,2,3,4],                // 牙
+  芝:[1,2,3,4],                // 艸
+  盜:[8,9,10,11,12],           // 皿
+  邁:[14,15,16,17],            // 辵
+  困:[1,2,7],                  // 囗
+  龐:[1,2,3],                  // 广
+  搓:[1,2,3],                  // 手
+  榮:[11,12,13,14],            // 木
+  富:[1,2,3],                  // 宀
+  遍:[10,11,12,13]             // 辵
+ };
  let playbackRate=1;
  let countEnabled=true;
  let context,voice;
@@ -52,7 +70,7 @@ window.lesson10StrokePlayer = (() => {
     <g clip-path="url(#pen-clip-${i})">
      <path class="pen-track" d="${track}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" visibility="hidden"/>
     </g>
-    <path class="pen-filled" d="${outline}" visibility="hidden"/>`).join('');
+    <path class="pen-filled${radicalStrokes[char].includes(i+1)?' pen-radical':''}" d="${outline}" visibility="hidden"/>`).join('');
   return `<svg class="stroke-board" viewBox="0 0 2048 2048" role="img" aria-label="${char}的筆順動畫，共${strokes.length}畫">
     <path class="pen-grid" d="M1024 0V2048M0 1024H2048"/>
     ${paths}</svg>`;
@@ -69,6 +87,7 @@ window.lesson10StrokePlayer = (() => {
   </div>`;
  }
  function start(root){
+  const strokeBoard=root.querySelector('.stroke-board');
   const tracks=[...root.querySelectorAll('.pen-track')];
   const fills=root.querySelectorAll('.pen-filled');
   const status=root.querySelector('.stroke-controls output');
@@ -96,6 +115,7 @@ window.lesson10StrokePlayer = (() => {
   const finish=timing.at(-1).finish;
   let position=0,frame=0,last=null;
   function paint(){
+   strokeBoard.classList.toggle('stroke-complete',position>=finish);
    let shown=0;
    timing.forEach(({start,finish},i)=>{
     const fraction=Math.max(0,Math.min(1,(position-start)/(finish-start)));
