@@ -408,6 +408,10 @@ function writingPage(view){
   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
  const title=writingLabels[topic]||'生字卡';
  return `<section class="writing-page" aria-label="${char}，${title}">
+  <a class="writing-home" href="#lesson10-write" aria-label="回到生字總覽">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
+   <span>生字總覽</span>
+  </a>
   <nav class="writing-topics" aria-label="左側生字教學">${topicLinks}</nav>
   <div class="writing-main">
    ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${view.term?view.term+'｜例句':char+'｜'+writingLabels[topic]}</h1>${back}</div>`}
