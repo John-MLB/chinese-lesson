@@ -114,132 +114,104 @@ const mountainWords=[
  ['青山綠水','青綠的山巒和河水，通常指風景秀麗的地方。']
 ];
 function sentencePractice() {
- return `<section class="sentence-practice" aria-label="造句練習">
-  <div class="sentence-practice-board">
-   <section class="sentence-practice-panel sentence-source">
-    <h2>短語練習</h2>
-    <div class="sentence-source-line"><p class="sentence-quote">奇幻旋律在耳邊</p>
-    <p class="sentence-citation">課本<span>109</span>頁，第<span>4</span>行</p></div>
-   </section>
-   <section class="sentence-practice-panel sentence-reveal-panel">
-    <div class="sentence-heading">
-     <h2>詞性組成</h2>
-     <button type="button" class="sentence-reveal" data-pattern-move="1" aria-controls="sentence-pattern" aria-label="顯示下一組詞性" title="顯示下一組詞性">＋</button>
-     <button type="button" class="sentence-reveal" data-pattern-move="-1" aria-controls="sentence-pattern" aria-label="收回一組詞性" title="收回一組詞性" disabled>−</button>
-    </div>
-    <div class="sentence-pattern" id="sentence-pattern" aria-live="polite">
-     ${[['形容詞','奇幻'],['名詞','旋律'],['在','在'],['名詞','耳邊']].map(([role,word],index)=>
-      `<div class="sentence-pattern-step" data-reveal-step hidden>
-       <p class="sentence-role">${role}</p><p>${word}</p>
-       ${index<3?'<span>＋</span><span>＋</span>':''}
-      </div>`).join('')}
-    </div>
-   </section>
-   <section class="sentence-practice-panel sentence-reveal-panel">
-    <div class="sentence-heading">
-     <h2>例句</h2>
-     ${[1,2,3].map(n=>`<button type="button" class="sentence-reveal" data-example="${n}" aria-controls="sentence-examples" aria-pressed="false" aria-label="例句${n}">${n}</button>`).join('')}
-     <button type="button" class="sentence-reveal sentence-other" data-other aria-controls="sentence-other">其它</button>
-    </div>
-    <div class="sentence-examples" id="sentence-examples" aria-live="polite">
-     <p data-reveal-step hidden>清脆鈴聲在門外</p>
-     <p data-reveal-step hidden>鮮紅番茄在桌上</p>
-     <p data-reveal-step hidden>翠綠青蛙在池邊</p>
-     <div id="sentence-other">
-      ${[['美麗','雲彩','天上'],['金黃','稻穗','田裡'],['柔軟','抱枕','床頭'],['可愛','松鼠','枝頭']].map(([adjective,noun,place])=>
-       `<p hidden><span data-stage="2">${adjective}</span><span data-stage="1">${noun}</span><span data-stage="3">在</span><span data-stage="4">${place}</span></p>`).join('')}
-     </div>
-    </div>
-   </section>
-  </div>
- </section>`;
+ return classroomSentences.phrase({
+  quote:'奇幻旋律在耳邊',citation:'課本109頁，第4行',
+  pattern:[['形容詞','奇幻'],['名詞','旋律'],['在','在'],['名詞','耳邊']],
+  examples:['清脆鈴聲在門外','鮮紅番茄在桌上','翠綠青蛙在池邊'],
+  more:[['美麗','雲彩','在','天上'],['金黃','稻穗','在','田裡'],['柔軟','抱枕','在','床頭'],['可愛','松鼠','在','枝頭']],
+  stages:[2,1,3,4]
+ });
 }
-const idiomExamples = [
- ['妹妹的畫真是天馬行空，','她把家畫在鯨魚背上。'],
- ['阿哲寫了一個天馬行空的故事，','裡面的鉛筆會寫日記。']
+const sentenceTopics = [
+ {
+  title:'天馬行空',original:[['一千零一夜','idiom-book'],'是',['阿拉伯','idiom-name'],'世界的民間故事，內容充滿天馬行空的奇幻色彩。'],citation:'課本第108頁「故事便利貼」第1行起',
+  notes:[
+   ['字面','想像一匹神馬，在天空中自在地奔跑。'],
+   ['比喻','把人的想像力比作這匹馬，想法可以自由奔馳。'],
+   ['用法','可以說故事天馬行空，再說出故事裡哪件事特別新奇。']
+  ],
+  examples:[
+   '妹妹的畫真是天馬行空，她把家畫在鯨魚背上。',
+   '阿哲寫了一個天馬行空的故事，裡面的鉛筆會寫日記。'
+  ],
+  more:[
+   ['弟弟天馬行空地想像，','要是書包能自己飛去上學該多好！'],
+   ['「月亮找螢火蟲借手電筒？」','小安的點子也太天馬行空了！'],
+   ['我提議用雲來當雨傘，','同學問：「這會不會太天馬行空了？」']
+  ]
+ },
+ {
+  title:'一轉眼',original:'輕輕薄薄身子扁，上天下地一轉眼。',citation:'課本第110頁，第1至2行',
+  notes:[
+   ['用法','先說原來的樣子，再用「一轉眼」說出變化有多快。'],
+   ['生活情境','球剛飛過來，一轉眼就滾進草叢了。','blink-situation'],
+   ['時間感受','暑假好像才開始，一轉眼就要開學了。','blink-situation']
+  ],
+  examples:[
+   '小貓剛才還在門口，一轉眼就跳上了窗臺。',
+   '我還記得剛上小學的那天，一轉眼我已經四年級了。'
+  ],
+  more:[
+   ['我才低頭綁好鞋帶，','一轉眼弟弟已經跑到前面了。'],
+   ['我們正忙著堆沙堡，','一轉眼太陽就下山了。'],
+   ['開學時種下的小苗，','一轉眼就長得比尺還高了。']
+  ]
+ },
+ {
+  title:'一瞬間',original:'我載你離開危險，一瞬間來到天邊。',citation:'課本第110頁，第4至5行',
+  notes:[
+   ['用法','「一瞬間」是很短的時間。可以說事情變得多快，也可以指出事情發生的那一刻。'],
+   ['生活情境','雷聲一響，弟弟一瞬間就躲進被窩。','blink-situation'],
+   ['那一刻','吹熄蠟燭的那一瞬間，我許了個願。','blink-situation']
+  ],
+  examples:[
+   '教室一停電，眼前一瞬間就變黑了。',
+   '球進籃框的那一瞬間，全班都跳了起來。'
+  ],
+  more:[
+   ['肥皂泡碰到我的鼻尖，','一瞬間就破了。'],
+   ['接力棒掉下去的那一瞬間，','我聽見隊友喊了一聲。'],
+   ['妹妹一看見生日蛋糕，','一瞬間就笑開了。']
+  ]
+ },
+ {
+  title:'千山萬水',original:'一起遨遊！千山萬水來體驗。',citation:'課本第110頁，第6至7行',
+  notes:[
+   ['字面','許多座山，許多條河。'],
+   ['意思','形容兩地相隔很遠，或一路上走得很辛苦。'],
+   ['用法','說路程可以用「走過千山萬水」，說距離可以用「隔著千山萬水」。']
+  ],
+  examples:[
+   '候鳥飛過千山萬水，來到臺灣過冬。',
+   '我和外婆隔著千山萬水，卻能天天用手機聊天。'
+  ],
+  more:[
+   ['明信片越過千山萬水，','終於送到我的手中。'],
+   ['就算要走過千山萬水，','故事裡的女孩也要找到爸爸。'],
+   ['我在地球儀上找到阿姨的家，','才知道我們相隔千山萬水。']
+  ]
+ },
+ {
+  title:'山珍海味',original:'神燈巨人就出現，報答恩情送心願。山珍海味、榮華富貴……說吧！說吧！為你實現！',citation:'課本第112頁，第5至9行',
+  notes:[
+   ['字面','山裡的珍貴食材，海裡的美味食物。'],
+   ['意思','指難得吃到的珍貴菜餚。'],
+   ['用法','可以寫桌上的好菜，也可以用來比較哪道菜更合自己的口味。']
+  ],
+  examples:[
+   '桌上擺滿山珍海味，弟弟卻先夾了煎蛋。',
+   '爬完山吃到熱飯糰，我覺得比山珍海味還好吃。'
+  ],
+  more:[
+   ['叔叔請客端出山珍海味，','我頭一次吃到鮑魚。'],
+   ['要是神燈能變出山珍海味，','你最想嘗哪一道菜？'],
+   ['這鍋湯裡只有蘿蔔和豆腐，','爺爺卻說勝過山珍海味。']
+  ]
+ }
 ];
-const idiomPrompts = [
- ['弟弟天馬行空地想像，','要是書包能自己飛去上學該多好！'],
- ['「月亮找螢火蟲借手電筒？」','小安的點子也太天馬行空了！'],
- ['我提議用雲來當雨傘，','同學問：「這會不會太天馬行空了？」']
-];
-const blinkExamples = [
- ['小貓剛才還在門口，','一轉眼就跳上了窗臺。'],
- ['我還記得剛上小學的那天，','一轉眼我已經四年級了。']
-];
-const blinkPrompts = [
- ['我才低頭綁好鞋帶，','一轉眼弟弟已經跑到前面了。'],
- ['我們正忙著堆沙堡，','一轉眼太陽就下山了。'],
- ['開學時種下的小苗，','一轉眼就長得比尺還高了。']
-];
-const instantExamples = [
- ['教室一停電，','眼前一瞬間就變黑了。'],
- ['球進籃框的那一瞬間，','全班都跳了起來。']
-];
-const instantPrompts = [
- ['肥皂泡碰到我的鼻尖，','一瞬間就破了。'],
- ['接力棒掉下去的那一瞬間，','我聽見隊友喊了一聲。'],
- ['妹妹一看見生日蛋糕，','一瞬間就笑開了。']
-];
-const mountainExamples = [
- ['候鳥飛過千山萬水，','來到臺灣過冬。'],
- ['我和外婆隔著千山萬水，','卻能天天用手機聊天。']
-];
-const mountainPrompts = [
- ['明信片越過千山萬水，','終於送到我的手中。'],
- ['就算要走過千山萬水，','故事裡的女孩也要找到爸爸。'],
- ['我在地球儀上找到阿姨的家，','才知道我們相隔千山萬水。']
-];
-const feastExamples = [
- ['桌上擺滿山珍海味，','弟弟卻先夾了煎蛋。'],
- ['爬完山吃到熱飯糰，','我覺得比山珍海味還好吃。']
-];
-const feastPrompts = [
- ['叔叔請客端出山珍海味，','我頭一次吃到鮑魚。'],
- ['要是神燈能變出山珍海味，','你最想嘗哪一道菜？'],
- ['這鍋湯裡只有蘿蔔和豆腐，','爺爺卻說勝過山珍海味。']
-];
-function practiceTitle(title) {
- return `<h3>${title}<span class="practice-dash">——</span></h3>`;
-}
 function idiomPractice(page) {
- const heading = `<h2>造句練習</h2>${practiceTitle('天馬行空')}`;
- if(page===1)return `<section class="idiom-page idiom-source">${heading}
- <div class="idiom-flow"><p><b>原句</b><span class="idiom-book">一千零一夜</span>是<span class="idiom-name">阿拉伯</span>世界的民間故事，內容充滿天馬行空的奇幻色彩。<small>課本第<span>108</span>頁「故事便利貼」第<span>1</span>行起</small></p><p><b>字面</b>想像一匹神馬，在天空中自在地奔跑。</p><p><b>比喻</b>把人的想像力比作這匹馬，想法可以自由奔馳。</p><p><b>用法</b>可以說故事天馬行空，再說出故事裡哪件事特別新奇。</p></div></section>`;
- if(page===3)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('一轉眼')}
- <div class="idiom-flow"><p><b>原句</b>輕輕薄薄身子扁，上天下地一轉眼。<small>課本第<span>110</span>頁，第<span>1</span>至<span>2</span>行</small></p>
- <p><b>用法</b>先說原來的樣子，再用「一轉眼」說出變化有多快。</p>
- <p class="blink-situation"><b>生活情境</b>球剛飛過來，一轉眼就滾進草叢了。</p>
- <p class="blink-situation"><b>時間感受</b>暑假好像才開始，一轉眼就要開學了。</p></div></section>`;
- if(page===5)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('一瞬間')}
- <div class="idiom-flow"><p><b>原句</b>我載你離開危險，一瞬間來到天邊。<small>課本第<span>110</span>頁，第<span>4</span>至<span>5</span>行</small></p>
- <p><b>用法</b>「一瞬間」是很短的時間。可以說事情變得多快，也可以指出事情發生的那一刻。</p>
- <p class="blink-situation"><b>生活情境</b>雷聲一響，弟弟一瞬間就躲進被窩。</p>
- <p class="blink-situation"><b>那一刻</b>吹熄蠟燭的那一瞬間，我許了個願。</p></div></section>`;
- if(page===7)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('千山萬水')}
- <div class="idiom-flow"><p><b>原句</b>一起遨遊！千山萬水來體驗。<small>課本第<span>110</span>頁，第<span>6</span>至<span>7</span>行</small></p>
- <p><b>字面</b>許多座山，許多條河。</p>
- <p><b>意思</b>形容兩地相隔很遠，或一路上走得很辛苦。</p>
- <p><b>用法</b>說路程可以用「走過千山萬水」，說距離可以用「隔著千山萬水」。</p></div></section>`;
- if(page===9)return `<section class="idiom-page idiom-source"><h2>造句練習</h2>${practiceTitle('山珍海味')}
- <div class="idiom-flow"><p><b>原句</b>神燈巨人就出現，報答恩情送心願。山珍海味、榮華富貴……說吧！說吧！為你實現！<small>課本第<span>112</span>頁，第<span>5</span>至<span>9</span>行</small></p>
- <p><b>字面</b>山裡的珍貴食材，海裡的美味食物。</p>
- <p><b>意思</b>指難得吃到的珍貴菜餚。</p>
- <p><b>用法</b>可以寫桌上的好菜，也可以用來比較哪道菜更合自己的口味。</p></div></section>`;
- const [title,examples,prompts]={
-  2:['天馬行空',idiomExamples,idiomPrompts],
-  4:['一轉眼',blinkExamples,blinkPrompts],
-  6:['一瞬間',instantExamples,instantPrompts],
-  8:['千山萬水',mountainExamples,mountainPrompts],
-  10:['山珍海味',feastExamples,feastPrompts]
- }[page];
- return `<section class="idiom-page idiom-writing">${practiceTitle(title)}<h2>例句</h2>
- <div class="idiom-blocks" id="idiom-examples">
- ${examples.map((parts,i)=>`<section class="idiom-block">
-  <button class="sentence-reveal" data-example="${i+1}" aria-controls="idiom-example-${i+1}" aria-pressed="false" aria-label="例句${i+1}">${i+1}</button>
-  <p class="idiom-lines" id="idiom-example-${i+1}" data-reveal-step hidden>${parts.join('')}</p></section>`).join('')}
- <section class="idiom-block"><button class="sentence-reveal sentence-other" data-idiom-next data-other aria-controls="idiom-more">其它</button>
- <div id="idiom-more" aria-live="polite">${prompts.map(parts=>`<p class="idiom-lines" hidden>${parts.map(t=>`<span>${t}</span>`).join('')}</p>`).join('')}</div></section></div></section>`;
+ const topic=sentenceTopics[Math.floor((page-1)/2)];
+ return page%2?classroomSentences.source(topic):classroomSentences.examples(topic);
 }
 
 function practice(id) {
@@ -560,7 +532,8 @@ function render() {
  else if(sections.some(s=>s[0]===section&&s[0]!=='text-1'))app.innerHTML=practice(section);
  else app.innerHTML=catalogue();
  if(practiceIndex>=0){
-  app.insertAdjacentHTML('beforeend',`<nav class="practice-folio" aria-label="造句練習頁次">${practicePages.map((hash,i)=>`<a href="#${hash}" ${i===practiceIndex?'aria-current="page"':''}>${i+1} · ${['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句','千山萬水','例句','山珍海味','例句'][i]}</a>`).join('')}</nav>`);
+  const labels=['短語','原句與解說','例句','一轉眼','例句','一瞬間','例句','千山萬水','例句','山珍海味','例句'];
+  app.insertAdjacentHTML('beforeend',classroomSentences.folio(practicePages,labels,practicePages[practiceIndex]));
  }
  if(pageIndex>=0&&index===null&&!writing)app.firstElementChild.dataset.inkPage=section;
  if(writing){

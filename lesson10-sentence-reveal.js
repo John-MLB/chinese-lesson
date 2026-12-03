@@ -19,14 +19,15 @@ document.addEventListener('click', event => {
  if (button.hasAttribute('data-other')) {
   const phrases = [...group.children];
   const turn = Number(group.dataset.turn || 0);
-  const active = Math.floor(turn / 4);
+  const stages = phrases[0].querySelectorAll('[data-stage]').length;
+  const active = Math.floor(turn / stages);
   phrases.forEach((phrase, index) => {
    phrase.hidden = index !== active;
    for (const word of phrase.querySelectorAll('[data-stage]')) {
-    word.style.visibility = Number(word.dataset.stage) > turn % 4 + 1 ? "hidden" : "visible";
+    word.style.visibility = Number(word.dataset.stage) > turn % stages + 1 ? "hidden" : "visible";
    }
   });
-  group.dataset.turn = (turn + 1) % (phrases.length * 4);
+  group.dataset.turn = (turn + 1) % (phrases.length * stages);
   return;
  }
  const steps = [...group.querySelectorAll('[data-reveal-step]')];

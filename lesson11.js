@@ -26,21 +26,21 @@ function render(app,route,catalogue){
  const oldNumber=/^lesson11-text-(\d+)$/.exec(requested);
  let canonical=requested;
  if(oldNumber)canonical=reader.legacyRoute(Number(oldNumber[1]))||requested;
+ if(requested==='lesson11-sentences-5-source')canonical=prefix+'sentences-5';
  if(requested==='lesson11-script')canonical=reader.routeForLine(123,1);
  const suffix=canonical.slice(prefix.length);
  const readerIndex=readers.indexOf(canonical);
  const language=lesson11Language.routes.includes(canonical);
  const study=window.lesson11Study;
- const sentenceRoutes=[prefix+'sentences',...pageRoutes('sentences',6)];
+ const sentenceRoutes=study.practiceRoutes;
  const practiceNumber=sentenceRoutes.indexOf(canonical);
- const practiceSource=suffix==='sentences-5-source';
  const structure=/^structure(?:-([1-3]))?$/.exec(suffix);
  const summary=/^summary(?:-(2))?$/.exec(suffix);
  const quiz=Number(/^quiz-([1-4])$/.exec(suffix)?.[1]||0);
- const studyPage=practiceNumber>=0||practiceSource||structure||summary||quiz||suffix==='understand';
+ const studyPage=practiceNumber>=0||structure||summary||quiz||suffix==='understand';
  const menu=readerIndex<0&&!language&&!studyPage;
- const order=[...readers,...lesson11Language.sequence,...sentenceRoutes.slice(0,5),
-  prefix+'sentences-5-source',...sentenceRoutes.slice(5),prefix+'understand',prefix+'structure',
+ const order=[...readers,...lesson11Language.sequence,...sentenceRoutes,
+  prefix+'understand',prefix+'structure',
   ...pageRoutes('structure',3),prefix+'summary',prefix+'summary-2',...pageRoutes('quiz',4)];
  const writingDetail=language&&suffix.startsWith('write-');
  const position=order.indexOf(writingDetail?prefix+'write':canonical);
@@ -83,8 +83,10 @@ function render(app,route,catalogue){
   else if(!suffix.endsWith('-strokes'))annotateLesson11(app.querySelector('.writing-main'));
   cleanup=lesson11Language.bind(app,canonical,{open,go});
  }else if(studyPage){
-  if(practiceNumber>=0)app.innerHTML=study.practicePage(practiceNumber);
-  else if(practiceSource)app.innerHTML=study.practiceSourcePage();
+  if(practiceNumber>=0){
+   app.innerHTML=study.practicePage(practiceNumber);
+   app.firstElementChild.dataset.inkPage=requested.slice(prefix.length);
+  }
   else if(structure)app.innerHTML=study.structurePage(Number(structure[1]||0));
   else if(summary)app.innerHTML=study.summaryPage(Number(summary[1]||1));
   else if(quiz)app.innerHTML=study.quizPage(quiz);

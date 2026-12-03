@@ -4,6 +4,12 @@ body[data-lesson="lesson11"] .lesson9-menu { gap: 15px 22px; margin: 20px 0; }
 body[data-lesson="lesson11"] .lesson9-menu .card { min-height: 152px; padding: 13px 22px; }
 body[data-lesson="lesson11"] .lesson9-menu .card h2 { margin: 4px 0 8px; font-size: 46px; line-height: 1.12; }
 body[data-lesson="lesson11"] .lesson9-menu .card p { font-size: 26px; line-height: 1.3; }
+/* Six topics and their example pages share the bottom row with the warm-up. */
+body[data-lesson="lesson11"] :is(.sentence-practice,.idiom-page) + .practice-folio {
+ column-gap:2px;
+ font-size:clamp(14px,1.05vw,18px);
+}
+body[data-lesson="lesson11"] :is(.sentence-practice,.idiom-page) + .practice-folio a { padding-inline:2px; }
 /* The classroom keeps the textbook's right-to-left columns. Each teaching page
    reserves a row below the board for controls, separate from the page tabs. */
 .l11-study-page {

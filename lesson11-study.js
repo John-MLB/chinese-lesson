@@ -1,25 +1,26 @@
 /* 句型與詞語依課本原行。結構與四道測驗依教學走廊，口說引導及例句自編。 */
 (() => {
 'use strict';
-const practice = [
- {title:'如果……就……', reference:'課本第120頁第2至3行', original:'如果你想打開門，就得使用我頭上的這把金鑰匙。',
-  prompt:'下課時忽然下雨了。如果大家還想一起玩，可以怎麼做？', example:'如果操場積水了，我們就到走廊玩猜拳。'},
- {title:'……以免……', reference:'課本第123頁第6行', original:'我得走快點，以免夫人等太久。',
-  prompt:'要把水壺放進書包了。你會先做什麼？想避免什麼事？', example:'我把水壺蓋轉緊，以免水漏出來，把聯絡簿弄溼。'},
- {title:'東張西望', reference:'課本第119頁第10行', original:'（東張西望）是誰在說話？',
-  prompt:'放學了，校門口擠滿了人。你在找誰？你怎麼找？', example:'我站在校門口東張西望，總算在人群裡看見爸爸那頂紅帽子。'},
- {title:'半信半疑', reference:'課本第120頁第10行', original:'（半信半疑）真的嗎？我看看！',
-  prompt:'同學說一片葉子底下躲了三隻蝸牛。你聽了會怎麼做？', example:'弟弟說陽臺上有一隻會學狗叫的鳥，我半信半疑地推開窗戶。'},
- {title:'迫不及待', reference:'課本第121頁第3至4行', original:'變成二十五公分高的愛麗絲迫不及待的想跨出門，想不到門已經鎖上，而那把鑰匙居然沒放在她身邊。',
-  prompt:'等了好久，烤箱終於叮了一聲。你最想立刻做什麼？', example:'烤箱一響，我就迫不及待地跑去看那盤星星餅乾。'},
- {title:'不由自主', reference:'課本第121頁第8至9行', original:'難過的愛麗絲不由自主的哭了起來。',
-  prompt:'隔壁傳來鼓聲，你有沒有還沒想好，身體就跟著動了起來？', example:'遊行的鼓聲越來越近，我的腳也不由自主地跟著打拍子。'}
-];
-const phrase={
- title:'短語練習',reference:'課本第119頁第5行',original:'深不見底的兔子洞',
- prompt:'到了午餐時間，阿姨揭開鍋蓋。你看到什麼樣的湯？用「怎麼樣的＋事物」試說。',
- example:'熱氣騰騰的玉米湯'
+const phrase = {
+ quote:'深不見底的兔子洞', citation:'課本第119頁，第5行',
+ pattern:[['形容語','深不見底'],['助詞','的'],['名詞','兔子洞']],
+ examples:['清澈見底的小河','熱氣騰騰的玉米湯','香噴噴的蔥油餅'],
+ more:[['閃閃發亮','的','星星'],['五顏六色','的','雨傘'],['冰冰涼涼','的','西瓜'],['圓滾滾','的','飯糰']],
+ stages:[3,2,1]
 };
+// Keep existing topic links while the folio follows the six textbook exercises.
+const practicePages=[
+ {route:'lesson11-sentences',label:'短語',render:()=>classroomSentences.phrase(phrase)},
+ ...lesson11SentenceData.flatMap(topic=>[
+  {route:topic.route,label:topic.title,render:()=>classroomSentences.source(topic)},
+  {route:topic.route+'-examples',label:'例句',render:()=>classroomSentences.examples(topic)}
+ ])
+];
+const practiceRoutes=practicePages.map(page=>page.route);
+const practiceLabels=practicePages.map(page=>page.label);
+function practicePage(index){
+ return practicePages[index].render()+classroomSentences.folio(practiceRoutes,practiceLabels,practiceRoutes[index]);
+}
 const plot = [
  ['門鎖著。用鑰匙開了門，身體卻太大。','聽三腳桌的提醒，喝果汁變小。'],
  ['門又鎖上。她太矮了，拿不到桌上的鑰匙。','想靠蛋糕改變身高，便吃下蛋糕。'],
@@ -40,33 +41,8 @@ function routeLink(route,title,active) {
 function folio(links,label) {
  return `<nav class="practice-folio" aria-label="${label}">${links.join('')}</nav>`;
 }
-function bookRef(reference) {
- return reference.replace(/\d+/g,n=>`<span class="l11-numeral">${n}</span>`);
-}
 function controls(id,steps,forward,back){
  return `<div class="l11-actions"><button type="button" data-pattern-move="-1" aria-controls="${id}" disabled>${back}</button><button type="button" data-pattern-move="1" aria-controls="${id}">${forward}</button>${steps||''}</div>`;
-}
-function practicePage(n) {
- const {title,reference,original,prompt,example}=n===0?phrase:practice[n-1];
- const links=practice.map((p,i)=>routeLink('sentences-'+(i+1),p.title,n===i+1));
- links.unshift(routeLink('sentences','短語',n===0));
- const sourceLabel=n===0?'課本短語':n===5?'課本原句節錄':'課本原句';
- const exampleLabel=n===0?'自編短語':'自編例句';
- const quote=n===5?original.slice(0,original.indexOf('，')+1):original;
- const full=n===5?routeLink('sentences-5-source','讀完整原句'):null;
- return `<section class="l11-study-page l11-practice" data-ink-page="sentences${n?'-'+n:''}">
- <div class="l11-columns"><h1>${title}</h1>
- <div class="l11-study-column l11-ref-column" id="practice-steps" aria-live="polite">
- <div class="l11-before"><h2>${sourceLabel}</h2><p>${quote}</p><small>${bookRef(n===5?'課本第121頁第3行':reference)}</small></div>
- <div data-reveal-step hidden><h2>${exampleLabel}</h2><p>${example}</p></div></div>
- <div class="l11-study-column"><h2>先試說</h2><p>${prompt}</p></div></div>
- ${controls('practice-steps',full,'揭示'+exampleLabel,'回看課本')}</section>${folio(links,'選擇短語、句型或詞語')}`;
-}
-function practiceSourcePage(){
- const {title,reference,original}=practice[4];
- return `<section class="l11-study-page" data-ink-page="sentences-5-source"><div class="l11-columns l11-single"><h1>${title}</h1>
- <div class="l11-study-column"><h2>課本原句</h2><p>${original}</p><small>${bookRef(reference)}</small></div></div>
- <div class="l11-actions">${routeLink('sentences-5','試說自己的句子')}</div></section>`;
 }
 const textLink=(route,heading,copy)=>`<a class="l11-section-link" href="#lesson11-${route}"><h2>${heading}</h2><p>${copy}</p></a>`;
 function understandPage(){
@@ -122,5 +98,5 @@ function bind(root) {
   if(button)for(const choice of group.children)choice.setAttribute('aria-pressed',String(button===choice));
  };
 }
-window.lesson11Study={practicePage,practiceSourcePage,understandPage,structurePage,summaryPage,quizPage,bind};
+window.lesson11Study={practiceRoutes,practicePage,understandPage,structurePage,summaryPage,quizPage,bind};
 })();
