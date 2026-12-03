@@ -431,6 +431,7 @@ body:has(.writing-overview) > main { padding-block: 12px; }
 .stroke-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding-top: 6px; }
 .stroke-controls output { min-width: 6.8em; font-size: 27px; text-align: center; }
 .stroke-controls button { min-height: 46px; padding: 4px 16px; font-size: 26px; }
+.stroke-controls button[aria-pressed="true"] { background: var(--green); color: white; }
 .stroke-controls a { color: var(--green); font-size: 18px; text-decoration: underline; }
 .writing-topics {
   display: flex; flex-direction: column; align-self: center; gap: 10px;

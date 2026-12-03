@@ -1,6 +1,7 @@
 /* Draw the pen track from its starting point inside the exact outline of each stroke. */
 window.lesson10StrokePlayer = (() => {
  'use strict';
+ let playbackRate=1;
  function board(char){
   const strokes=lesson10StrokePaths[char];
   const paths=strokes.map(([outline,track],i)=>
@@ -20,6 +21,7 @@ window.lesson10StrokePlayer = (() => {
    <button type="button" data-stroke-play>暫停</button>
    <button type="button" data-stroke-step>下一筆</button>
    <button type="button" data-stroke-restart>重播</button>
+   <button type="button" data-stroke-speed aria-pressed="${playbackRate===2}">二倍速</button>
    <a href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener">教育部筆順學習網</a>
   </div>`;
  }
@@ -30,6 +32,7 @@ window.lesson10StrokePlayer = (() => {
   const play=root.querySelector('[data-stroke-play]');
   const step=root.querySelector('[data-stroke-step]');
   const restart=root.querySelector('[data-stroke-restart]');
+  const speed=root.querySelector('[data-stroke-speed]');
   let end=800;
   const timing=tracks.map(track=>{
    const start=end;
@@ -65,7 +68,7 @@ window.lesson10StrokePlayer = (() => {
   }
   function tick(now){
    if(!root.isConnected)return;
-   if(last!==null)position=Math.min(limit,position+Math.min(100,now-last));
+   if(last!==null)position=Math.min(limit,position+Math.min(100,now-last)*playbackRate);
    last=now;
    paint();
    if(position>=limit)pause();
@@ -81,6 +84,10 @@ window.lesson10StrokePlayer = (() => {
    if(frame){pause();return}
    if(position>=finish){position=0;paint()}
    run(finish);
+  };
+  speed.onclick=()=>{
+   playbackRate=playbackRate===1?2:1;
+   speed.setAttribute('aria-pressed',String(playbackRate===2));
   };
   restart.onclick=()=>{position=0;paint();run(finish)};
   step.onclick=()=>{
