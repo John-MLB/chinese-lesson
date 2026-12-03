@@ -458,7 +458,6 @@ function openExample(view,route){
  lessonInk.refresh();
 }
 exampleDialog.querySelector('[data-close-example]').onclick=()=>exampleDialog.close();
-exampleDialog.onclick=e=>{if(e.target===exampleDialog)exampleDialog.close()};
 exampleDialog.addEventListener('close',()=>{
  if(!exampleDialog.open){lessonInk.beforeChange();lessonInk.refresh()}
 });

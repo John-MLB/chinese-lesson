@@ -758,4 +758,4 @@ body.sentence-practice-page { background: #fff; }
 .example-panel h2 { font: 700 38px/1.35 var(--font-kai); }
 .example-body { min-height: 0; display: flex; gap: 8px; }
 .example-sheet { direction: rtl; flex: 1; min-width: 0; overflow: auto; }
-.example-panel [data-close-example] { justify-self: center; width: 55%; min-height: 54px; font-size: 30px; }
+.example-panel [data-close-example] { justify-self: end; width: 60px; height: 60px; padding: 0; font: 44px/1 system-ui,sans-serif; }
