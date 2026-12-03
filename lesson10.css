@@ -736,3 +736,26 @@ body.sentence-practice-page { background: #fff; }
 #mountain-answers button:disabled { opacity: .35; }
 
 [data-ink-page] { position: relative; isolation: isolate; }
+
+/* One meaning stays on the board while its examples open above it. */
+.writing-content:has(.writing-terms) { overflow: hidden; }
+.writing-content:has(.writing-terms) .writing-paper { width: 100%; }
+.writing-topics:has(.sense-pager) { position: relative; }
+.sense-pager {
+ position: absolute; top: calc(100% + 8px); right: 0;
+ display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px;
+ color: var(--green); font-size: 21px; white-space: nowrap;
+}
+.sense-pager button { grid-column: 2; padding: 2px; width: 54px; min-height: 44px; font: 28px/1 sans-serif; }
+.sense-pager span { grid-column: 1; grid-row: 1 / span 2; }
+.sense-pager button:disabled { opacity: .35; }
+#writing-example-dialog {
+ width: 88vw; height: 86dvh; max-width: none; max-height: none; padding: 0;
+ border: 2px solid var(--green); border-radius: 14px; background: var(--paper); color: var(--ink);
+}
+#writing-example-dialog::backdrop { background: #102c2777; backdrop-filter: blur(2px); }
+.example-panel { height: 100%; padding: 14px; display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 8px; }
+.example-panel h2 { font: 700 38px/1.35 var(--font-kai); }
+.example-body { min-height: 0; display: flex; gap: 8px; }
+.example-sheet { direction: rtl; flex: 1; min-width: 0; overflow: auto; }
+.example-panel [data-close-example] { justify-self: center; width: 55%; min-height: 54px; font-size: 30px; }

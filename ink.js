@@ -93,7 +93,7 @@ function activateLesson(lesson){
 }
 function remember(before){past.push(before);if(past.length>25)past.shift();future=[];saveTimer=setTimeout(saveLocal,300);updatePanel();}
 function toast(message){clearTimeout(toastTimer);document.querySelectorAll('.ink-toast').forEach(e=>e.remove());const el=document.createElement('div');el.className='ink-toast';el.setAttribute('role','status');el.textContent=message;host().append(el);toastTimer=setTimeout(()=>el.remove(),6000)}
-function host(){const d=document.getElementById('lesson-note');return d?.open?d:document.body}
+function host(){const d=document.getElementById('lesson-note');return d?.open?d:document.querySelector('#writing-example-dialog[open]')||document.body}
 function closePanel(){panel?.remove();panel=null}
 function setMode(next){finishGesture();mode=next;closePanel();syncMode()}
 function syncMode(){
@@ -176,7 +176,7 @@ function geometry(){
   if(r.width&&r.height)surface.anchors.set(el.dataset.token||el.dataset.inkBlock,
    {x:(r.left-bounds.left)*sx,y:(r.top-bounds.top)*sy,w:r.width*sx,h:r.height*sy});
  }
- if(root.dataset.inkPage)surface.anchors.set('b0',{x:0,y:0,w,h});
+ if(root.dataset.inkPage)surface.anchors.set(root.dataset.inkBase||'b0',{x:0,y:0,w,h});
 }
 function nearestAnchor(p,anchors){
  let best=null,distance=Infinity;
@@ -265,7 +265,7 @@ function finishGesture(cancel=false){
 function beforeChange(){document.querySelectorAll('[data-ink-action="paint"]').forEach(b=>penPresses.get(b)?.cancel());finishGesture(true);closePanel();setMode('view');surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null}
 function refresh(){
  finishGesture(true);surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null;activateLesson(lessonNumbers[document.body.dataset.lesson]?document.body.dataset.lesson:'lesson8');
- const dialog=document.getElementById('lesson-note'),root=dialog.open?dialog.querySelector('.note-paper'):document.querySelector('.continuous-board,[data-ink-page]');
+ const dialog=document.getElementById('lesson-note'),root=dialog.open?dialog.querySelector('.note-paper'):document.querySelector('#writing-example-dialog[open] .writing-paper')||document.querySelector('main .continuous-board,main [data-ink-page]');
  setupTools(Boolean(root));
  if(!root){syncMode();return}
  const key=dialog.open?'note:'+dialog.dataset.note:root.dataset.inkPage?'page:'+root.dataset.inkPage:book.lesson;

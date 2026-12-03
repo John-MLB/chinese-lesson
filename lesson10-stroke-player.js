@@ -2,6 +2,41 @@
 window.lesson10StrokePlayer = (() => {
  'use strict';
  let playbackRate=1;
+ let countEnabled=true;
+ let context,buffer,loadTask,voice;
+ function prepareVoice(unlock=false){
+  const Engine=window.AudioContext||window.webkitAudioContext;
+  if(!Engine)return Promise.reject(new Error('audio unavailable'));
+  context??=new Engine();
+  if(unlock&&context.state!=='running')context.resume().catch(()=>{});
+  if(!loadTask){
+   loadTask=fetch('lesson10-stroke-counts.mp3').then(response=>{
+    if(!response.ok)throw new Error('audio unavailable');
+    return response.arrayBuffer();
+   }).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{buffer=decoded})
+     .catch(error=>{loadTask=null;throw error});
+  }
+  return loadTask;
+ }
+ // Unlock in the original tap, before hash navigation creates the player.
+ document.addEventListener('click',event=>{
+  if(event.target.closest('a[href$="-strokes"],.stroke-controls button'))prepareVoice(true).catch(()=>{});
+ },true);
+ function silence(){
+  if(voice){voice.stop();voice=null}
+ }
+ function count(number){
+  if(!buffer||context.state!=='running')return;
+  silence();
+  const source=context.createBufferSource();
+  source.buffer=buffer;
+  // Each spoken number occupies a separate 1.5-second slot.
+  source.playbackRate.value=playbackRate===2?1.35:1;
+  source.connect(context.destination);
+  source.onended=()=>{source.disconnect();if(voice===source)voice=null};
+  voice=source;
+  source.start(0,(number-1)*1.5,1.5);
+ }
  function board(char){
   const strokes=lesson10StrokePaths[char];
   const paths=strokes.map(([outline,track],i)=>
@@ -22,7 +57,8 @@ window.lesson10StrokePlayer = (() => {
    <button type="button" data-stroke-step>下一筆</button>
    <button type="button" data-stroke-restart>重播</button>
    <button type="button" data-stroke-speed aria-pressed="${playbackRate===2}">二倍速</button>
-   <a href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener">教育部筆順學習網</a>
+   <button type="button" data-stroke-count aria-pressed="${countEnabled}">女聲報數</button>
+   <small data-count-status role="status"></small>
   </div>`;
  }
  function start(root){
@@ -33,6 +69,16 @@ window.lesson10StrokePlayer = (() => {
   const step=root.querySelector('[data-stroke-step]');
   const restart=root.querySelector('[data-stroke-restart]');
   const speed=root.querySelector('[data-stroke-speed]');
+  const countButton=root.querySelector('[data-stroke-count]');
+  const message=root.querySelector('[data-count-status]');
+  let counted=0,loadFailed=false;
+  function loadVoice(){
+   loadFailed=false;
+   prepareVoice().then(()=>{
+    if(root.isConnected&&context.state==='running')message.textContent='';
+   }).catch(()=>{loadFailed=true;message.textContent='報數音檔未載入，可再點播放重試。'});
+  }
+  if(countEnabled)loadVoice();
   let end=800;
   const timing=tracks.map(track=>{
    const start=end;
@@ -56,6 +102,10 @@ window.lesson10StrokePlayer = (() => {
     if(state==='drawing')track.setAttribute('stroke-dashoffset',1-fraction);
     if(position>=start)shown=i+1;
    });
+   if(shown!==counted){
+    counted=shown;
+    if(shown&&countEnabled)count(shown);
+   }
    const caption=shown?`第 ${shown} 筆／共 ${tracks.length} 畫`:`共 ${tracks.length} 畫`;
    if(status.textContent!==caption)status.textContent=caption;
    step.disabled=position>=finish;
@@ -68,6 +118,13 @@ window.lesson10StrokePlayer = (() => {
   }
   function tick(now){
    if(!root.isConnected)return;
+   if(countEnabled&&!loadFailed&&(!buffer||context.state!=='running')){
+    if(context?.state!=='running'){
+     pause();
+     message.textContent='點「播放」開始有聲示範';
+    }else{last=null;frame=requestAnimationFrame(tick)}
+    return;
+   }
    if(last!==null)position=Math.min(limit,position+Math.min(100,now-last)*playbackRate);
    last=now;
    paint();
@@ -81,7 +138,8 @@ window.lesson10StrokePlayer = (() => {
    frame=requestAnimationFrame(tick);
   }
   play.onclick=()=>{
-   if(frame){pause();return}
+   if(frame){pause();silence();return}
+   if(countEnabled){message.textContent='';loadVoice()}
    if(position>=finish){position=0;paint()}
    run(finish);
   };
@@ -89,7 +147,14 @@ window.lesson10StrokePlayer = (() => {
    playbackRate=playbackRate===1?2:1;
    speed.setAttribute('aria-pressed',String(playbackRate===2));
   };
-  restart.onclick=()=>{position=0;paint();run(finish)};
+  countButton.onclick=()=>{
+   countEnabled=!countEnabled;
+   countButton.setAttribute('aria-pressed',String(countEnabled));
+   message.textContent='';
+   if(countEnabled)loadVoice();
+   else silence();
+  };
+  restart.onclick=()=>{silence();if(countEnabled)loadVoice();position=0;paint();run(finish)};
   step.onclick=()=>{
    const next=timing.find(s=>s.finish>position);
    if(!next)return;
@@ -99,7 +164,7 @@ window.lesson10StrokePlayer = (() => {
   paint();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)pause();
   else run(finish);
-  return pause;
+  return ()=>{pause();silence()};
  }
  return {board,controls,start};
 })();

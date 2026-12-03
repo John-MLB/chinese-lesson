@@ -335,6 +335,7 @@ mountainDialog.addEventListener('keydown', event => {
 
 // The printed chart is read down each column, starting at the top right.
 const writingOrder=Array.from('幻旋扁瞬驗牙芝盜邁困龐搓榮富遍');
+const lessonPrefix='lesson10-';
 const writingLabels={strokes:'筆順',meanings:'字義',idioms:'成語',shape:'字音字形'};
 function writingRoute(char,topic='card',detail=''){
  const base='lesson10-write-'+(writingOrder.indexOf(char)+1);
@@ -346,28 +347,26 @@ function readWritingRoute(route){
  const char=writingOrder[Number(match[1])-1];
  if(!char)return null;
  const topic=match[2]||'card';
- const view={char,topic,kind:topic};
+ const view={char,topic,kind:topic,sense:0};
  const [,,senses,idioms]=lesson10Writing[char];
+ if(topic==='meanings'&&senses[match[3]])view.sense=Number(match[3]);
  if(topic==='meanings'&&match[4]!==undefined){
   const pair=senses[match[3]]?.[2]?.[match[4]];
   if(pair)Object.assign(view,{kind:'example',term:pair[0],example:pair[1]});
  }else if(topic==='idioms'&&match[3]!==undefined){
   const idiom=idioms[match[3]];
   if(idiom){
-   const [source,term,definition,example]=idiom;
-   Object.assign(view,{kind:'example',source,term,definition,example});
+   const [,term,definition,example]=idiom;
+   Object.assign(view,{kind:'example',term,definition,example});
   }
  }
  return view;
 }
-const dictionaryLink=(id,label='教育部辭典')=>
- `<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=${id}&amp;la=0&amp;powerMode=0" target="_blank" rel="noopener noreferrer">${label}</a>`;
-
 function studyColumns(markup) {
  return `<div class="writing-columns">${markup}</div>`;
 }
-function writingView({char, kind, example, definition, source}) {
- const [sourceId,context,senses,idioms]=lesson10Writing[char];
+function writingView({char, kind, sense, example, definition}) {
+ const [,context,senses,idioms]=lesson10Writing[char];
  if(kind==='card')return strokeCard(char);
  if(kind==='strokes')return lesson10StrokePlayer.board(char);
  if(kind==='shape'){
@@ -376,21 +375,21 @@ function writingView({char, kind, example, definition, source}) {
   return `<div class="shape-comparison"><div class="shape-grid"><section><h3>${char}</h3>${examples}</section></div></div>`;
  }
  if(kind==='meanings'){
-  return studyColumns(senses.map(([id,meaning,terms],index)=>{
+  return studyColumns(senses.map(([,meaning,terms],index)=>{
    const heading=index===0?`課文用義「${context}」`:`字義 ${index+1}`;
-   return `<section><h3>${heading}</h3><p>${meaning}</p>
+   return `<section ${index===sense?'':'hidden'}><h3>${heading}</h3><p>${meaning}</p>
     <div class="writing-terms">${terms.map(([term],i)=>`<a class="writing-term" href="#${writingRoute(char,'meanings',index+'-'+i)}">${term}</a>`).join('')}</div>
-    ${dictionaryLink(id,id===sourceId?'教育部單字詞條':'教育部相關詞條')}</section>`;
+    </section>`;
   }).join(''));
  }
  if(kind==='idioms'){
   return studyColumns(idioms.length
-   ?idioms.map(([id,term,meaning],i)=>`<section><h3><a class="writing-term" href="#${writingRoute(char,'idioms',String(i))}">${term}</a></h3>
-    <p>${meaning}</p>${dictionaryLink(id,'教育部成語詞條')}</section>`).join('')
-   :`<section><p>這個字在常用成語中較少見，可以回到字義教學讀造詞和例句。</p>${dictionaryLink(sourceId)}</section>`);
+   ?idioms.map(([,term,meaning],i)=>`<section><h3><a class="writing-term" href="#${writingRoute(char,'idioms',String(i))}">${term}</a></h3>
+    <p>${meaning}</p></section>`).join('')
+   :`<section><p>這個字在常用成語中較少見，可以回到字義教學讀造詞和例句。</p></section>`);
  }
  return studyColumns(`<section>${definition?`<h3>意思</h3><p>${definition}</p>`:''}
-  <h3>例句</h3><p class="writing-example">${example}</p>${source?dictionaryLink(source,'教育部成語詞條'):''}</section>`);
+  <h3>例句</h3><p class="writing-example">${example}</p></section>`);
 }
 
 function writingPage(view){
@@ -402,11 +401,19 @@ function writingPage(view){
   if(!target)return `<button disabled aria-label="${forward?'沒有下一字':'沒有上一字'}">${arrow}</button>`;
   return `<a href="#${writingRoute(target,kind==='strokes'?'strokes':'card')}" aria-label="${forward?'下一字':'上一字'}，${target}">${forward?target+arrow:arrow+target}</a>`;
  }
- const back=kind==='example'?`<a class="writing-return" href="#${writingRoute(char,topic)}">回到${writingLabels[topic]}</a>`:'';
+ const senses=lesson10Writing[char][2];
+ const pager=topic==='meanings'&&senses.length>1?`<div class="sense-pager" aria-label="字義換頁">
+  <button type="button" data-sense-step="-1" aria-label="上一個字義" ${view.sense===0?'disabled':''}>▲</button>
+  <span>${view.sense+1}／${senses.length}</span>
+  <button type="button" data-sense-step="1" aria-label="下一個字義" ${view.sense===senses.length-1?'disabled':''}>▼</button>
+ </div>`:'';
  const animated=kind==='strokes';
  const topicLinks=Object.entries(writingLabels).map(([key,label])=>
   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
  const title=writingLabels[topic]||'生字卡';
+ // Keep the original meaning sheet's block anchors usable across its new pages.
+ const inkPage=(kind==='meanings'?writingRoute(char,topic):currentRoute).slice(lessonPrefix.length);
+ const inkBase=kind==='meanings'&&view.sense?'b'+(900+view.sense):'b0';
  return `<section class="writing-page" aria-label="${char}，${title}">
   <a class="writing-home" href="#lesson10-write" aria-label="回到生字總覽">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
@@ -414,11 +421,11 @@ function writingPage(view){
   </a>
   <nav class="writing-topics" aria-label="左側生字教學">${topicLinks}</nav>
   <div class="writing-main">
-   ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${view.term?view.term+'｜例句':char+'｜'+writingLabels[topic]}</h1>${back}</div>`}
-   <div class="writing-content ${kind==='card'?'stroke-stage':animated?'stroke-stage animated-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${location.hash.slice('#lesson10-'.length)}">${writingView(view)}</div></div>
+   ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${char}｜${title}</h1></div>`}
+   <div class="writing-content ${kind==='card'?'stroke-stage':animated?'stroke-stage animated-stage':''}" tabindex="-1"><div class="writing-paper" data-ink-page="${inkPage}" data-ink-base="${inkBase}">${writingView(view)}</div></div>
    ${animated?lesson10StrokePlayer.controls():''}
   </div>
-  <nav class="writing-topics" aria-label="右側生字教學">${topicLinks}</nav>
+  <nav class="writing-topics" aria-label="右側生字教學">${topicLinks}${pager}</nav>
   <nav class="writing-turns" aria-label="生字換頁">${turn(next,true)}${turn(previous,false)}</nav>
  </section>`;
 }
@@ -438,6 +445,23 @@ const movieError=movieDialog.querySelector('[data-video-error]');
 let movieOpener=null;
 let currentRoute='';
 let stopStrokePlayer;
+const exampleDialog=document.querySelector('#writing-example-dialog');
+function openExample(view,route){
+ lessonInk.beforeChange();
+ exampleDialog.querySelector('h2').textContent=view.term+'｜例句';
+ const paper=exampleDialog.querySelector('.writing-paper');
+ paper.dataset.inkPage=route.slice(lessonPrefix.length);
+ paper.innerHTML=writingView(view);
+ exampleDialog.showModal();
+ annotateLesson10(exampleDialog.querySelector('h2'));
+ annotateLesson10(paper);
+ lessonInk.refresh();
+}
+exampleDialog.querySelector('[data-close-example]').onclick=()=>exampleDialog.close();
+exampleDialog.onclick=e=>{if(e.target===exampleDialog)exampleDialog.close()};
+exampleDialog.addEventListener('close',()=>{
+ if(!exampleDialog.open){lessonInk.beforeChange();lessonInk.refresh()}
+});
 
 function playMovie(){
  movie.play().catch(()=>{if(movie.error)movieError.hidden=false});
@@ -455,8 +479,15 @@ movieDialog.addEventListener('close',()=>{
 });
 function render() {
  const hash=location.hash.slice(1);
- const route=hash==='lesson10-text'?'lesson10-text-1':hash==='lesson10-idiom-2'?'lesson10-idiom-1':hash;
- if(route===currentRoute)return;
+ let route=hash==='lesson10-text'?'lesson10-text-1':hash==='lesson10-idiom-2'?'lesson10-idiom-1':hash;
+ let writing=readWritingRoute(route);
+ const example=writing?.kind==='example'?writing:null;
+ if(example){
+  route=writingRoute(example.char,example.topic,example.topic==='meanings'&&example.sense?String(example.sense):'');
+  writing=readWritingRoute(route);
+ }
+ if(route===currentRoute&&!example)return;
+ if(exampleDialog.open)exampleDialog.close();
  currentRoute=route;
  if(route!==hash)history.replaceState(null,'','#'+route);
  stopStrokePlayer?.();
@@ -464,7 +495,6 @@ function render() {
  lessonInk.beforeChange();
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
- const writing=readWritingRoute(route);
  if(mountainDialog.open)mountainDialog.close();
  const match=/^lesson10-text-([1-6])$/.exec(route);
  const index=match?Number(match[1])-1:null;
@@ -507,9 +537,27 @@ function render() {
  app.scrollTop=0;
  window.scrollTo(0,0);
  lessonInk.refresh();
+ if(example){
+  app.querySelector(`a[href="#${hash}"]`)?.focus({preventScroll:true});
+  openExample(example,hash);
+ }
 }
 
 app.addEventListener('click',event=>{
+ const term=event.target.closest('a.writing-term');
+ if(term){
+  event.preventDefault();
+  const route=term.hash.slice(1);
+  openExample(readWritingRoute(route),route);
+  return;
+ }
+ const senseButton=event.target.closest('[data-sense-step]');
+ if(senseButton){
+  const view=readWritingRoute(currentRoute);
+  const n=view.sense+Number(senseButton.dataset.senseStep);
+  location.hash=writingRoute(view.char,'meanings',n?String(n):'');
+  return;
+ }
  if (event.target.closest('[data-mountain-open]')) {
   mountainDialog.showModal();
   showMountainPage(0);
@@ -535,7 +583,7 @@ app.addEventListener('click',event=>{
  }
 });
 document.addEventListener('keydown',event=>{
- if(mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
+ if(exampleDialog.open||mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
  const step={ArrowLeft:'1',ArrowRight:'-1'}[event.key];
  if(!step)return;
  const turns=app.querySelector('.writing-turns');
