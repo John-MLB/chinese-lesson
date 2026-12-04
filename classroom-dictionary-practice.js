@@ -19,7 +19,7 @@ window.classroomDictionaryPractice = (() => {
  function register(lesson,examples,oldInkPage){
   lessons.set('lesson'+lesson,{lesson,examples,oldInkPage});
   function button(char,term,html,css){
-   const attrs=`class="${css}" data-dict-char="${escape(char)}" data-dict-term="${escape(term)}" aria-label="${escape(term)}，查看例句" aria-haspopup="dialog"`;
+   const attrs=`class="${css}" data-dict-char="${escape(char)}" data-dict-term="${escape(term)}" aria-label="${escape(term)}，查看解釋和例句" aria-haspopup="dialog"`;
    // An inline span can split across vertical lines while a native button is an atomic box.
    if(css==='dict-quote')return `<span role="button" tabindex="0" ${attrs}>${html}</span>`;
    return `<button type="button" ${attrs}>${html}</button>`;
@@ -34,7 +34,7 @@ window.classroomDictionaryPractice = (() => {
    return annotate(text.slice(0,i))+button(char,term,annotate(term),'dict-quote')+annotate(text.slice(i+term.length));
   }
   function idioms(char,wordsRoute){
-   const items=Object.entries(examples[char]||{}).filter(([,row])=>row.meaning);
+   const items=Object.entries(examples[char]||{}).filter(([,row])=>row.idiom);
    const body=items.length?`<div class="dict-idiom-list" aria-label="選成語">${items.map(([term,row])=>button(char,term,reading(term,row.termSounds),'dict-idiom-choice')).join('')}</div>`
     :`<div class="dict-no-idioms"><p>這個字目前沒有收錄成語。</p><a class="writing-return" href="#${escape(wordsRoute)}">看造詞和例句</a></div>`;
    return `<article class="l11-dict dict-idioms"><header class="dict-bar"><h2>${escape(char)}的成語</h2></header>${body}</article>`;
@@ -45,13 +45,14 @@ window.classroomDictionaryPractice = (() => {
   const tools=dialog.querySelector('.dict-example-tools'),audio=window.classroomDictionaryAudio;
   const voice=tools.querySelector('[data-dict-voice]'),replay=tools.querySelector('[data-dict-replay]');
   const status=tools.querySelector('[data-dict-status]'),back=tools.querySelector('[data-dict-return]');
-  const originalClose=dialog.querySelector('[data-close-example]'),title=dialog.querySelector('h2');
+  const originalClose=dialog.querySelector('[data-close-example]');
+  const originalTitleId=dialog.getAttribute('aria-labelledby');
   let opener=null;
   function refreshVoice(){
    voice.setAttribute('aria-pressed',String(audio.enabled));
    voice.textContent=audio.enabled?'女聲朗讀：開':'女聲朗讀：關';
    const retry=audio.state==='blocked'||audio.state==='error';
-   replay.hidden=!audio.enabled;
+   replay.disabled=!audio.enabled;
    replay.textContent=retry?'點此播放':'再聽一次';
    status.textContent=audio.state==='blocked'?'請點一下播放。':audio.state==='error'?'朗讀載入失敗，請再試一次。':'';
   }
@@ -73,12 +74,18 @@ window.classroomDictionaryPractice = (() => {
    const source=trigger.closest('.dict-idioms')?'成語':trigger.closest('.dict-entry')?'字卡':'字義';
    back.textContent='返回'+source;
    lessonInk.beforeChange();
-   title.innerHTML=reading(term,row.termSounds);
-   title.setAttribute('aria-label',term);
    const paper=dialog.querySelector('.writing-paper');
    paper.dataset.inkPage=active.oldInkPage?.(char,term)||'write-quote-'+char+'-'+term;
-   const meaning=row.meaning?`<h3>意思</h3><p aria-label="${escape(row.meaning)}">${reading(row.meaning,row.meaningSounds)}</p>`:'';
-   paper.innerHTML=`<div class="writing-columns"><section>${meaning}<h3>例句</h3><p class="writing-example" aria-label="${escape(row.example)}">${reading(row.example,row.exampleSounds,term)}</p></section></div>`;
+   // The original idiom sheets had two sections. Keep their saved handwriting and
+   // the original single-section word sheets attached to the same text.
+   const meaningBlock=row.idiom?1:3;
+   const exampleBlock=row.idiom?3:1;
+   paper.innerHTML=`<div class="writing-columns"><section>
+    <h2 id="dict-example-term" class="dict-term-title" data-saved-ink-block="b5" aria-label="${escape(term)}">${reading(term,row.termSounds)}</h2>
+    <h3 data-saved-ink-block="b${meaningBlock}">解釋</h3><p class="dict-word-meaning" data-saved-ink-block="b${meaningBlock+1}" aria-label="${escape(row.meaning)}">${reading(row.meaning,row.meaningSounds)}</p>
+    <h3 data-saved-ink-block="b${exampleBlock}">例句</h3><p class="writing-example" data-saved-ink-block="b${exampleBlock+1}" aria-label="${escape(row.example)}">${reading(row.example,row.exampleSounds,term)}</p>
+   </section></div>`;
+   dialog.setAttribute('aria-labelledby','dict-example-term');
    tools.hidden=false;
    originalClose.hidden=true;
    dialog.classList.add('dict-example-open');
@@ -98,7 +105,7 @@ window.classroomDictionaryPractice = (() => {
    audio.close();
    tools.hidden=true;
    originalClose.hidden=false;
-   title.removeAttribute('aria-label');
+   dialog.setAttribute('aria-labelledby',originalTitleId);
    dialog.classList.remove('dict-example-open');
    if(opener.isConnected)opener.focus({preventScroll:true});
    opener=null;

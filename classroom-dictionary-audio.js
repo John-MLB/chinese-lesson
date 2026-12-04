@@ -27,14 +27,15 @@ window.classroomDictionaryAudio = (() => {
     }
     notify('idle');
   }
-  async function read(url, responseType) {
-    const response = await fetch(url);
+  async function read(url, responseType, options) {
+    const response = await fetch(url, options);
     if (!response.ok) throw Error('Missing dictionary audio: ' + response.status);
     return response[responseType]();
   }
   function manifest(lesson) {
     if (!manifests.has(lesson)) {
-      const request = read('dictionary-audio/' + encodeURIComponent(lesson) + '.json', 'json')
+      // Revalidate the lesson index once on a fresh page. Tracks have content-hashed filenames.
+      const request = read('dictionary-audio/' + encodeURIComponent(lesson) + '.json', 'json', {cache:'no-cache'})
         .catch(error => { manifests.delete(lesson); throw error; });
       manifests.set(lesson, request);
     }

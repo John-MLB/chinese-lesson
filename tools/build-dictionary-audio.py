@@ -90,10 +90,11 @@ class Narrator:
         return clip
 
     def recording(self, term, entry):
-        parts = [self.sentence(term, entry['termSounds'])]
-        if 'meaning' in entry:
-            parts.append(self.sentence(entry['meaning'], entry['meaningSounds']))
-        parts.append(self.sentence(entry['example'], entry['exampleSounds']))
+        parts = [
+            self.sentence(term, entry['termSounds']),
+            self.sentence(entry['meaning'], entry['meaningSounds']),
+            self.sentence(entry['example'], entry['exampleSounds']),
+        ]
         pieces = [np.zeros(int(0.12 * RATE), '<i2')]
         for part in parts:
             pieces.extend([part, np.zeros(int(0.35 * RATE), '<i2')])

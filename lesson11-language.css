@@ -195,16 +195,27 @@
 .dict-idiom-choice:hover,.dict-idiom-choice:focus-visible {background:#e0f1fa;outline:3px solid #358bb8}
 .dict-no-idioms {margin:auto;text-align:center;font:400 42px/1.6 var(--font-kai)}
 .dict-no-idioms a {font-size:32px}
-.dict-example-open .example-panel > h2 {color:#005fa3;text-align:center}
+.dict-example-open .example-panel {grid-template-rows:minmax(0,1fr) auto}
+.dict-example-open .example-panel > h2 {display:none}
+.dict-example-open .writing-columns .dict-term-title {
+  writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;
+  margin:0;margin-block-end:.24em;color:#005fa3;font:inherit;font-weight:600;
+}
+.dict-example-open .writing-columns :is(.dict-term-title,.writing-example) {font-size:1.15em}
 .dict-example-open .writing-columns section {padding:.28em .38em}
 .dict-example-open .writing-columns h3 {color:#275c4b;font-size:.68em}
 .dict-example-open .writing-columns p {margin-block-end:.36em}
 .dict-sentence-term {font-weight:inherit;color:#005fa3}
-.dict-example-tools {display:flex;align-items:center;gap:12px;padding:7px 12px 0;border-top:1px solid #afc6b9}
+.dict-example-tools {
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+  gap:12px;padding:7px 12px 0;border-top:1px solid #afc6b9;
+}
+.dict-voice-controls {display:flex;align-items:center;gap:12px}
+.dict-example-tools [data-dict-replay]:disabled {opacity:.45}
 .dict-example-tools[hidden],.dict-example-tools [hidden],.example-panel [data-close-example][hidden] {display:none}
 .dict-example-tools button {min-height:50px;padding:6px 16px;border:2px solid #749a8a;border-radius:8px;background:#f2f7f2;color:#245343;font:600 27px/1.2 var(--font-kai)}
 .dict-example-tools [data-dict-voice][aria-pressed=true] {background:#185c49;border-color:#185c49;color:white}
-.dict-example-tools [data-dict-return] {margin-left:auto}
+.dict-example-tools [data-dict-return] {justify-self:end}
 .dict-example-tools [data-dict-status] {font:500 22px var(--font-kai)}
 .dict-example-tools button:focus-visible {outline:3px solid #277bac;outline-offset:2px}
 .dict-prose .dict-short-quote {display:inline-block;white-space:nowrap}
