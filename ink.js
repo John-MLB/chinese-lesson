@@ -168,7 +168,7 @@ function importFile(){
 function geometry(){
  if(!surface)return;
  const {root,svg}=surface,w=root.clientWidth,h=root.clientHeight;
- svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const bounds=svg.getBoundingClientRect();
  surface.anchors=new Map();
  if(!bounds.width||!bounds.height)return;
@@ -276,7 +276,15 @@ function refresh(){
   root.querySelectorAll('h1,h2,h3,p,[data-writing-card],img,.sentence-practice-board').forEach((el,i)=>el.dataset.inkBlock=el.dataset.savedInkBlock||'b'+(i+1));
  }
  if(key.startsWith('note:'))root.querySelectorAll('h1,h3,p,.takeaway,img,figcaption').forEach((el,i)=>el.dataset.inkBlock='b'+i);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('ink-layer');svg.setAttribute('aria-hidden','true');root.append(svg);surface={root,key,svg,anchors:new Map()};surface.light=createLightPen(root);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.classList.add('ink-layer');
+ svg.setAttribute('aria-hidden','true');
+ // Match the paper's fractional size. Rounded pixel dimensions can toggle classic
+ // scrollbars on every resize, which also makes the dictionary refit its text.
+ svg.setAttribute('width','100%');
+ svg.setAttribute('height','100%');
+ svg.setAttribute('preserveAspectRatio','none');
+ root.append(svg);surface={root,key,svg,anchors:new Map()};surface.light=createLightPen(root);
  svg.addEventListener('pointerdown',begin);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId){move(e);finishGesture()}});svg.addEventListener('pointercancel',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId)finishGesture(true)});svg.addEventListener('lostpointercapture',e=>{if(gesture?.svg===svg&&gesture.id===e.pointerId)finishGesture(true)});
  const observer=new ResizeObserver(()=>{if(surface?.svg===svg)redraw()});
  observer.observe(root);
