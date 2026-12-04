@@ -101,7 +101,28 @@
   display:flex;flex-flow:row-reverse wrap;align-content:center;justify-content:center;align-items:start;
 }
 .language-writing .shape-grid h3 {width:100%;text-align:center;font-size:133px;margin:0 0 26px}
-.language-writing .shape-grid p {font-size:108px}
+/* Align with the Han characters. The writing pages reserve .48em for Zhuyin
+   on the right of a word cell; the smaller reading notes reserve .39em. */
+.writing-page .shape-grid {--shape-word-size:76px;--shape-word-inset:calc(.24 * var(--shape-word-size))}
+.language-writing .shape-grid {--shape-word-size:108px}
+#lesson-note[data-note^="l10-word-字"] .shape-grid {--shape-word-size:38px;--shape-word-inset:calc(.195 * var(--shape-word-size))}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section {text-align:center}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section > p {font-size:var(--shape-word-size);text-align:start}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section > h3 {
+  position:relative;display:flex;align-items:center;justify-content:flex-start;
+  margin-bottom:0;padding-bottom:.33em;
+}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section > h3 > :is(ruby,.vocab-glyph) {
+  flex:none;position:relative;left:calc(50% - var(--shape-word-inset));
+  text-align:start;transform:translateX(-.5em);
+}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section > h3::after {
+  content:"";position:absolute;bottom:.04em;
+  left:calc(50% - var(--shape-word-inset));transform:translateX(-50%);
+  width:calc(1.48 * var(--shape-word-size) + 4px);height:.24em;
+  background:url("shape-word-brace.svg") center / 100% 100% no-repeat;
+}
+:is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section:has(> p:only-of-type) > h3::after {width:calc(.72 * var(--shape-word-size))}
 .language-note-dense {--language-note-type:clamp(74px,6.6cqw,85px)}
 
 /* The local writing board scales these logical dimensions for classroom projection. */
