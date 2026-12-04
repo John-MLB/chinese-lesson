@@ -27,6 +27,7 @@ window.lesson11Language = (() => {
  const lookup=new Map();
  for(const char of order){
   for(const topic of [...Object.keys(labels),'model','words'])lookup.set(routeFor(char,topic),{char,topic});
+  if(lesson11PublisherShapes[char])lookup.set(routeFor(char,'shape-extra'),{char,topic:'shape',extra:true});
   for(const {r,s} of book.positions(char))lookup.set(routeFor(char,book.senseKey(r,s)),{char,topic:'meanings',r,s});
   book.art(char).forEach((item,i)=>{if(item.src)lookup.set(routeFor(char,'art-'+(i+1)),{char,topic:'art',i});});
  }
@@ -42,13 +43,37 @@ window.lesson11Language = (() => {
  function termPractice(entry){
   return `<div class="writing-columns"><section><h3>自編造詞練習</h3><div class="writing-terms">${entry.terms.map(([term],i)=>action('term-'+i,term)).join('')}</div></section></div>`;
  }
+ function shapeComparison({char,extra}){
+  const group=lesson11PublisherShapes[char];
+  let cards,wordHeight='';
+  if(group && !extra){
+   // Align comparison heads even when one example has four characters.
+   const longest=Math.max(...group.cards.map(card=>[...card.word].length));
+   wordHeight=` style="--shape-example-height:${longest}em"`;
+   cards=group.cards.map(({char:c,sound,word,wordSound})=>{
+    const component=group.type==='形近字'
+     ?`<svg class="shape-component" viewBox="0 0 1 1" aria-hidden="true"><use href="lesson11-shape-components.svg#u${c.codePointAt(0).toString(16)}" width="1" height="1"/></svg>`:'';
+    const reading=classroomDictionaryPractice.reading(word,wordSound);
+    return `<section><h3>${glyph(c,sound)}${component}</h3><p>${reading}</p></section>`;
+   });
+  }else{
+   cards=writing[char].shapes.map(([c,s,...words])=>`<section><h3>${glyph(c,s)}</h3>${words.map(w=>`<p>${w}</p>`).join('')}</section>`);
+  }
+  return `<div class="shape-comparison"><div class="shape-grid"${wordHeight}>${cards.join('')}</div></div>`;
+ }
+ function shapeNavigation({char,extra}){
+  const group=lesson11PublisherShapes[char];
+  if(!group)return '<small>教學補充</small>';
+  const link=(topic,text,active)=>`<a href="#${routeFor(char,topic)}"${active?' aria-current="page"':''}>${text}</a>`;
+  return `<nav class="dict-nav" aria-label="字音字形教材">${link('shape','社定'+group.type,!extra)}${link('shape-extra','教學補充',extra)}</nav>`;
+ }
  function writingBody(view){
   const {char,topic}=view,entry=writing[char],route=key=>routeFor(char,key);
   if(topic==='card'||topic==='meanings')return book.render(char,entry,view,route);
   if(topic==='art')return book.renderArt(char,view.i,route);
   if(topic==='model')return strokeCard(char);
   if(topic==='strokes')return lesson10StrokePlayer.board(char,lesson11StrokePaths[char],entry.radical);
-  if(topic==='shape')return `<div class="shape-comparison"><div class="shape-grid">${entry.shapes.map(([c,s,...words])=>`<section><h3>${glyph(c,s)}</h3>${words.map(w=>`<p>${w}</p>`).join('')}</section>`).join('')}</div></div>`;
+  if(topic==='shape')return shapeComparison(view);
   if(topic==='idioms')return lesson11DictionaryPractice.idioms(char,routeFor(char,'words'));
   return termPractice(entry);
  }
@@ -63,6 +88,8 @@ window.lesson11Language = (() => {
    return target?`<a href="#${routeFor(target,animated||model?topic:'card')}" aria-label="${label}，${target}">${step>0?target+icon:icon+target}</a>`:`<button disabled aria-label="沒有${label}">${icon}</button>`;
   }
   let surface=route;
+  // Existing handwriting belongs to the original supplemental comparison cards.
+  if(topic==='shape' && lesson11PublisherShapes[char])surface=routeFor(char,view.extra?'shape':'shape-publisher');
   if(topic==='card')surface=route+'-dictionary';
   if(model)surface=routeFor(char);
   if(topic==='words')surface=routeFor(char,'meanings');
@@ -70,7 +97,7 @@ window.lesson11Language = (() => {
    const {r,s}=book.courseSense(char,writing[char]);
    surface=routeFor(char,book.senseKey(r,s));
   }
-  const teaching=['idioms','shape'].includes(topic)?'<small>教學補充</small>':'';
+  const teaching=topic==='shape'?shapeNavigation(view):'';
   const subtitle=model||animated?`<a class="writing-return" href="#${routeFor(char,model?'strokes':'model')}">${model?'播放筆順':'課本筆順卡'}</a>`:'';
   return `<section class="writing-page language-writing" aria-label="${char}，${label}">
   <a class="writing-home" href="#lesson11-write" aria-label="回到生字總覽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>生字總覽</span></a>
@@ -97,6 +124,7 @@ window.lesson11Language = (() => {
  };
  for(const [char,entry] of Object.entries(writing))sounds[char]=entry.sound;
  const phrases={
+  社定:'ㄕㄜˋ ㄉㄧㄥˋ',
   背心:{0:'ㄅㄟˋ'},背包:{0:'ㄅㄟ'},背負:{0:'ㄅㄟ'},背影:{0:'ㄅㄟˋ'},鑰匙:{0:'ㄧㄠˋ',1:'˙ㄕ'},湯匙:{1:'ㄔˊ'},茶匙:{1:'ㄔˊ'},扇子:{0:'ㄕㄢˋ',1:'˙ㄗ'},搧風:{0:'ㄕㄢ'},盛放:{0:'ㄔㄥˊ'},盛湯:{0:'ㄔㄥˊ'},盛水:{0:'ㄔㄥˊ'},盛開:{0:'ㄕㄥˋ'},蓋子:{1:'˙ㄗ'},盒子:{1:'˙ㄗ'},盒裡:{1:'ㄌㄧˇ'},玻璃:{1:'˙ㄌㄧ'},一扇窗:{0:'ㄧˊ'},一串:{0:'ㄧˊ'},得乾乾淨淨:{0:'˙ㄉㄜ'},忙得:{1:'˙ㄉㄜ'},一刻:{0:'ㄧˊ'},沒空:{1:'ㄎㄨㄥˋ'},樂器:{0:'ㄩㄝˋ'},漂泊:{0:'ㄆㄧㄠ'},調整:{0:'ㄊㄧㄠˊ'},一圈:{0:'ㄧˋ'},轉身:{0:'ㄓㄨㄢˇ'},團團轉:{2:'ㄓㄨㄢˋ'},守著:{1:'˙ㄓㄜ'},反應:{1:'ㄧㄥˋ'},漂亮:{0:'ㄆㄧㄠˋ'},準備:{1:'ㄅㄟˋ'},紙袋:{1:'ㄉㄞˋ'},深入淺出:{2:'ㄑㄧㄢˇ'}
  };
  const sections={write:'我會寫字',recognize:'我會認字',words:'認識詞語',listen:'我會聆聽'};

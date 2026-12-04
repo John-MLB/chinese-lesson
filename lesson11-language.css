@@ -123,6 +123,13 @@
   background:url("shape-word-brace.svg") center / 100% 100% no-repeat;
 }
 :is(.writing-page,#lesson-note[data-note^="l10-word-字"]) .shape-grid section:has(> p:only-of-type) > h3::after {width:calc(.72 * var(--shape-word-size))}
+.language-writing .shape-grid h3:has(.shape-component) .vocab-glyph > span:first-child {color:transparent}
+.language-writing .shape-component {
+  position:absolute;top:0;left:calc(50% - var(--shape-word-inset));transform:translateX(-50%);
+  width:1em;height:1em;pointer-events:none;
+}
+.language-writing .shape-grid p {min-height:var(--shape-example-height,auto)}
+.language-writing .writing-heading .dict-nav [aria-current] .vocab-zhuyin {color:#e7f4ff}
 .language-note-dense {--language-note-type:clamp(74px,6.6cqw,85px)}
 
 /* The local writing board scales these logical dimensions for classroom projection. */
@@ -214,6 +221,11 @@
   font:500 clamp(53px,min(6.5cqw,11cqh),87px)/1.5 var(--font-kai);
 }
 .dict-idiom-choice:hover,.dict-idiom-choice:focus-visible {background:#e0f1fa;outline:3px solid #358bb8}
+.dict-idiom-choice:has(.dict-publisher) {position:relative;border-color:#477965}
+.dict-publisher {
+  position:absolute;top:3px;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;
+  color:#305d49;font:700 19px/1.15 var(--font-kai);white-space:nowrap;
+}
 .dict-no-idioms {margin:auto;text-align:center;font:400 42px/1.6 var(--font-kai)}
 .dict-no-idioms a {font-size:32px}
 .dict-example-open .example-panel {grid-template-rows:minmax(0,1fr) auto}

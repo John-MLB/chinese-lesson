@@ -19,10 +19,11 @@ window.classroomDictionaryPractice = (() => {
  function register(lesson,examples,oldInkPage){
   lessons.set('lesson'+lesson,{lesson,examples,oldInkPage});
   function button(char,term,html,css){
-   const attrs=`class="${css}" data-dict-char="${escape(char)}" data-dict-term="${escape(term)}" aria-label="${escape(term)}，查看解釋和例句" aria-haspopup="dialog"`;
+   const publisher=css==='dict-idiom-choice' && examples[char][term].publisher;
+   const attrs=`class="${css}" data-dict-char="${escape(char)}" data-dict-term="${escape(term)}" aria-label="${escape(term)}，${publisher?'社定成語，':''}查看解釋和例句" aria-haspopup="dialog"`;
    // An inline span can split across vertical lines while a native button is an atomic box.
    if(css==='dict-quote')return `<span role="button" tabindex="0" ${attrs}>${html}</span>`;
-   return `<button type="button" ${attrs}>${html}</button>`;
+   return `<button type="button" ${attrs}>${publisher?'<small class="dict-publisher">社定</small>':''}${html}</button>`;
   }
   function quote(char,text,annotate){
    const rows=examples[char]||{};
@@ -111,5 +112,5 @@ window.classroomDictionaryPractice = (() => {
    opener=null;
   });
  }
- return {register,bind};
+ return {register,bind,reading};
 })();
