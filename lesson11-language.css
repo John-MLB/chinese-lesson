@@ -177,3 +177,34 @@
 .dict-course-note strong {font-size:27px}
 .dict-course-note p {font-size:28px;line-height:1.35}
 .dict-course-note a {color:#345c4c;font-size:20px;text-decoration:underline}
+
+/* The type and its side readings keep their original place in the quoted definition. */
+.dict-prose .dict-quote {
+  display:inline;appearance:none;writing-mode:inherit;direction:inherit;text-orientation:inherit;
+  margin:0;padding:0;border:0;border-radius:0;min-width:0;min-height:0;
+  background:transparent;color:#005fa3;font:inherit;letter-spacing:inherit;vertical-align:baseline;
+  cursor:pointer;
+}
+.dict-prose .dict-quote:hover,.dict-prose .dict-quote:focus-visible {background:#e5f3fc;outline:2px solid #358bb8}
+.dict-idiom-list {display:flex;flex:1;min-height:0;flex-flow:row-reverse wrap;align-items:center;align-content:center;justify-content:center;gap:20px}
+.dict-idiom-choice {
+  writing-mode:vertical-rl;text-orientation:upright;cursor:pointer;padding:.44em .26em;
+  border:2px solid #91b9ce;border-radius:10px;color:#005fa3;background:#f2f9fd;
+  font:500 clamp(53px,min(6.5cqw,11cqh),87px)/1.5 var(--font-kai);
+}
+.dict-idiom-choice:hover,.dict-idiom-choice:focus-visible {background:#e0f1fa;outline:3px solid #358bb8}
+.dict-no-idioms {margin:auto;text-align:center;font:400 42px/1.6 var(--font-kai)}
+.dict-no-idioms a {font-size:32px}
+.dict-example-open .example-panel > h2 {color:#005fa3;text-align:center}
+.dict-example-open .writing-columns section {padding:.28em .38em}
+.dict-example-open .writing-columns h3 {color:#275c4b;font-size:.68em}
+.dict-example-open .writing-columns p {margin-block-end:.36em}
+.dict-sentence-term {font-weight:inherit;color:#005fa3}
+.dict-example-tools {display:flex;align-items:center;gap:12px;padding:7px 12px 0;border-top:1px solid #afc6b9}
+.dict-example-tools[hidden],.dict-example-tools [hidden],.example-panel [data-close-example][hidden] {display:none}
+.dict-example-tools button {min-height:50px;padding:6px 16px;border:2px solid #749a8a;border-radius:8px;background:#f2f7f2;color:#245343;font:600 27px/1.2 var(--font-kai)}
+.dict-example-tools [data-dict-voice][aria-pressed=true] {background:#185c49;border-color:#185c49;color:white}
+.dict-example-tools [data-dict-return] {margin-left:auto}
+.dict-example-tools [data-dict-status] {font:500 22px var(--font-kai)}
+.dict-example-tools button:focus-visible {outline:3px solid #277bac;outline-offset:2px}
+.dict-prose .dict-short-quote {display:inline-block;white-space:nowrap}

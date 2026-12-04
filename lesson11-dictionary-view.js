@@ -1,3 +1,4 @@
+window.lesson11DictionaryPractice = classroomDictionaryPractice.register(11,lesson11DictionaryExamples);
 /* Illustration credits and lesson-specific defaults for lesson eleven. */
 window.lesson11DictionaryView = createClassroomDictionary(window.lesson11Dictionary, {
   "背": [
@@ -112,4 +113,4 @@ window.lesson11DictionaryView = createClassroomDictionary(window.lesson11Diction
       "downloadUrl": "https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_concised_download.html"
     }
   ]
-}, {鎖:1,示:1,迫:1});
+}, {鎖:1,示:1,迫:1},lesson11DictionaryPractice);

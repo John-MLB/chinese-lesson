@@ -309,7 +309,11 @@ mountainDialog.addEventListener('keydown', event => {
 // The printed chart is read down each column, starting at the top right.
 const writingOrder=Array.from('幻旋扁瞬驗牙芝盜邁困龐搓榮富遍');
 const lessonPrefix='lesson10-';
-const book=createClassroomDictionary(lesson10Dictionary,lesson10DictionaryIllustrations);
+const dictionaryPractice=classroomDictionaryPractice.register(10,lesson10DictionaryExamples,(char,term)=>{
+ const index=lesson10Writing[char][3].findIndex(([,name])=>name===term);
+ return index<0 ? undefined : writingRoute(char,'idioms',String(index)).slice(lessonPrefix.length);
+});
+const book=createClassroomDictionary(lesson10Dictionary,lesson10DictionaryIllustrations,{},dictionaryPractice);
 const writingPhrases={...lesson10Phrases,...Object.fromEntries(
  Object.values(lesson10DictionaryCourse).map(({word,wordSounds})=>[word,wordSounds.split(' ')])
 )};
@@ -357,7 +361,7 @@ function studyColumns(markup) {
 }
 function writingView(view) {
  const {char,kind,sense,example,definition}=view;
- const [,context,senses,idioms]=lesson10Writing[char];
+ const [,context,senses]=lesson10Writing[char];
  const link=key=>writingRoute(char,key.replace(/^meanings-/,'dict-'));
  if(kind==='card'||kind==='meanings'||kind==='dict'){
   const course=lesson10DictionaryCourse[char];
@@ -379,12 +383,7 @@ function writingView(view) {
     </section>`;
   }).join(''));
  }
- if(kind==='idioms'){
-  return studyColumns(idioms.length
-   ?idioms.map(([,term,meaning],i)=>`<section><h3><a class="writing-term" href="#${writingRoute(char,'idioms',String(i))}">${term}</a></h3>
-    <p>${meaning}</p></section>`).join('')
-   :`<section><p><a class="writing-return" href="#${writingRoute(char,'words')}">讀這個字的造詞和例句</a></p></section>`);
- }
+ if(kind==='idioms')return dictionaryPractice.idioms(char,writingRoute(char,'words'));
  return studyColumns(`<section>${definition?`<h3>意思</h3><p>${definition}</p>`:''}
   <h3>例句</h3><p class="writing-example">${example}</p></section>`);
 }
@@ -405,8 +404,8 @@ function writingPage(view){
   <button type="button" data-sense-step="1" aria-label="下一組造詞" ${view.sense===senses.length-1?'disabled':''}>▼</button>
  </div>`:'';
  const animated=kind==='strokes';
- const dictionary=['card','meanings','dict','art'].includes(kind);
- const contentClass=dictionary?'dict-stage':({model:'stroke-stage',strokes:'stroke-stage animated-stage',idioms:'writing-fit',words:'writing-fit'}[kind]||'');
+ const dictionary=['card','meanings','dict','art','idioms'].includes(kind);
+ const contentClass=dictionary?'dict-stage':({model:'stroke-stage',strokes:'stroke-stage animated-stage',words:'writing-fit'}[kind]||'');
  const topicLinks=Object.entries(writingLabels).map(([key,label])=>
   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
  const title=({words:'造詞練習',model:'課本筆順卡',art:'字典插圖'})[kind]||writingLabels[topic];
@@ -477,7 +476,12 @@ document.fonts.addEventListener('loadingdone',fitWritingSheets);
 function annotateWriting(root){
  annotateReading(root,lesson10Sounds,writingPhrases,true);
 }
+// Existing bookmarks pointing straight to a numbered idiom open the same teaching dialog.
 function openExample(view,route){
+ if(view.topic==='idioms'){
+  const opener=Array.from(app.querySelectorAll('[data-dict-term]')).find(el=>el.dataset.dictTerm===view.term);
+  if(opener){opener.click();return}
+ }
  lessonInk.beforeChange();
  exampleDialog.querySelector('h2').textContent=view.term+'｜例句';
  const paper=exampleDialog.querySelector('.writing-paper');
@@ -489,6 +493,7 @@ function openExample(view,route){
  fitWritingSheets();
  lessonInk.refresh();
 }
+classroomDictionaryPractice.bind(exampleDialog,fitWritingSheets);
 exampleDialog.querySelector('[data-close-example]').onclick=()=>exampleDialog.close();
 exampleDialog.addEventListener('close',()=>{
  if(!exampleDialog.open){lessonInk.beforeChange();lessonInk.refresh()}
@@ -579,7 +584,7 @@ function render() {
    app.querySelectorAll('[data-lesson-sounds]').forEach(annotateWriting);
    stopStrokePlayer=book.fit(app);
   }else annotateWriting(app.querySelector('.writing-main'));
-  if(writing.kind==='idioms'||writing.kind==='words')fitWritingSheets();
+  if(writing.kind==='words')fitWritingSheets();
   app.querySelector('.writing-content').focus({preventScroll:true});
  }else if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;

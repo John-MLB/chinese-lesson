@@ -1,6 +1,6 @@
 /* Classroom projection of the ministry's original entries and annotated examples. */
 'use strict';
-window.createClassroomDictionary = function(entries, illustrations, defaultSenses = {}) {
+window.createClassroomDictionary = function(entries, illustrations, defaultSenses = {}, practice) {
   const entry = char => entries[char];
   const escape = text => String(text).replace(/[&<>"']/g, ch => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -27,10 +27,18 @@ window.createClassroomDictionary = function(entries, illustrations, defaultSense
   function ruby(ch, sound) {
     return `<ruby class="lesson-reading zhuyin-vertical">${classroomVocabulary.annotatedTitle(ch,sound)}</ruby>`;
   }
-  function original(sense) {
+  function original(char,sense) {
     let i=0;
     const sounds=sense.sounds.split(/\s+/);
-    return [...sense.text].map(ch => /\p{Script=Han}/u.test(ch) ? ruby(ch,sounds[i++]) : escape(ch)).join('');
+    const annotated=text=>[...text].map(ch=>/\p{Script=Han}/u.test(ch) ? ruby(ch,sounds[i++]) : escape(ch)).join('');
+    // Keep the ministry's characters, punctuation and individual readings in their original order.
+    return sense.text.split(/(「[^「」]+」[、。，；：！？]?)/u).map(part=>{
+      if(!practice || !part.startsWith('「'))return annotated(part);
+      const end=part.indexOf('」');
+      const content=part.slice(1,end);
+      const quote='「'+practice.quote(char,content,annotated)+escape(part.slice(end));
+      return /^[\p{Script=Han}]{1,5}$/u.test(content) ? '<span class="dict-short-quote">'+quote+'</span>' : quote;
+    }).join('');
   }
   function positions(char) {
     return entry(char).readings.flatMap((reading,r) => reading.senses.map((_,s) => ({r,s})));
@@ -95,7 +103,7 @@ window.createClassroomDictionary = function(entries, illustrations, defaultSense
     return `<article class="l11-dict ${isCard?'dict-entry':'dict-meanings'}">
       <header class="dict-bar"><h2>${isCard?'國語小字典':'逐義讀字典'}</h2>${isCard?cardLinks:choices(char,r,s,route)}</header>
       <div class="dict-body">${fields(char,course,reading,isCard)}
-        <section class="dict-definition" aria-label="${char}，${label}">${wordNote}<h3>${wordNote?'小字典「'+char+'」・':''}${label}</h3><div class="dict-prose-frame"><p class="dict-prose" aria-label="${escape(sense.text)}">${original(sense)}</p></div></section>${isCard?thumbnail(char,r,s,route):''}</div>
+        <section class="dict-definition" aria-label="${char}，${label}">${wordNote}<h3>${wordNote?'小字典「'+char+'」・':''}${label}</h3><div class="dict-prose-frame"><p class="dict-prose" aria-label="${escape(sense.text)}">${original(char,sense)}</p></div></section>${isCard?thumbnail(char,r,s,route):''}</div>
       ${isCard?'':`<div class="dict-lower"><nav class="dict-nav">${link(route('card'),'回本字字卡')}${artLink(char,r,s,route)}</nav>${senseNav(char,r,s,route)}</div>`}
       ${credit(char)}</article>`;
   }

@@ -49,14 +49,13 @@ window.lesson11Language = (() => {
   if(topic==='model')return strokeCard(char);
   if(topic==='strokes')return lesson10StrokePlayer.board(char,lesson11StrokePaths[char],entry.radical);
   if(topic==='shape')return `<div class="shape-comparison"><div class="shape-grid">${entry.shapes.map(([c,s,...words])=>`<section><h3>${glyph(c,s)}</h3>${words.map(w=>`<p>${w}</p>`).join('')}</section>`).join('')}</div></div>`;
-  if(topic==='words'||!entry.idiom)return termPractice(entry);
-  const item=entry.idiom;
-  return `<div class="writing-columns"><section><h3>${action('idiom',item[0])}</h3><p>${item[1]}</p></section></div>`;
+  if(topic==='idioms')return lesson11DictionaryPractice.idioms(char,routeFor(char,'words'));
+  return termPractice(entry);
  }
  function writingPage(view,route){
   const {char,topic}=view,animated=topic==='strokes',model=topic==='model',index=order.indexOf(char);
-  const dictionary=['card','meanings','art'].includes(topic);
-  const label=({model:'課本筆順卡',art:'字典插圖',words:'造詞練習',shape:'字音字形比較',idioms:'成語與造詞練習'})[topic]||labels[topic];
+  const dictionary=['card','meanings','art','idioms'].includes(topic);
+  const label=({model:'課本筆順卡',art:'字典插圖',words:'造詞練習',shape:'字音字形比較',idioms:'成語'})[topic]||labels[topic];
   const links=Object.entries(labels).map(([key,text])=>`<a href="#${routeFor(char,key)}" ${topic===key?'aria-current="page"':''}>${text}</a>`).join('');
   function turn(step){
    const target=order[index+step],label=step>0?'下一字':'上一字';
@@ -196,17 +195,14 @@ window.lesson11Language = (() => {
    let title,chapters;
    if(view){
     const entry=writing[view.char];
-    if(id==='idiom'){title=entry.idiom[0];chapters=[['自編釋義',entry.idiom[1]],['自編例句',entry.idiom[2]]];}
-    else {
-     const term=entry.terms[Number(id.slice(5))];
-     if(!term)return;
-     title=term[0];chapters=[['自編例句',term[1]],['回課文找字',`「${entry.word}」在課本第 ${entry.at}。`]];
-    }
+    const term=entry.terms[Number(id.slice(5))];
+    if(!term)return;
+    title=term[0];chapters=[['自編例句',term[1]],['回課文找字',`「${entry.word}」在課本第 ${entry.at}。`]];
    }else{
     if(!notes[id])return;
     [title,chapters]=notes[id];
    }
-   const category=view?(id==='idiom'?'成語練習':'造詞練習'):sections[sheets.get(route).id];
+   const category=view?'造詞練習':sections[sheets.get(route).id];
    const noteRoute=view&&id.startsWith('term-')?routeFor(view.char,'meanings'):route;
    openPagedNote(open,noteRoute+'-'+id,{category,title:noteTitle(title),chapters},button);
   };
