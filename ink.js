@@ -25,7 +25,7 @@ function validate(raw){
  if(!raw||raw.format!=='chinese-lesson-notes'||raw.version!==1||!Object.hasOwn(lessonNumbers,raw.lesson)||!raw.surfaces||typeof raw.surfaces!=='object'||Array.isArray(raw.surfaces))throw Error('這不是本站的課堂筆記檔。');
  const clean={format:raw.format,version:1,lesson:raw.lesson,surfaces:{}};let count=0,total=0;
  for(const [key,strokes] of Object.entries(raw.surfaces)){
-  const lesson10Page=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
+  const lesson10Page=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:dictionary|dict-[1-9]\d?-[1-9]\d?|art-[1-9]\d?|strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
   const practice=lesson10Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize(?:-2)?|words(?:-[23])?|listen(?:-2)?|sentences(?:-[1-6](?:-examples)?|-5-source)?|understand|structure(?:-[1-3])?|summary(?:-2)?|quiz-[1-4]|workbook-(?:8[6-9]|9[0-3])-(?:[1-9]\d?|original))$/.test(key));
   const scriptNote=raw.lesson==='lesson11'&&/^note:l11-[a-z0-9\p{Script=Han}-]{1,64}$/u.test(key);
   if(!practice&&!scriptNote&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
@@ -272,7 +272,7 @@ function refresh(){
  if(!root){syncMode();return}
  const key=dialog.open?'note:'+dialog.dataset.note:root.dataset.inkPage?'page:'+root.dataset.inkPage:book.lesson;
  if(root.dataset.inkPage){
-  root.querySelectorAll('h1,h2,h3,p,[data-writing-card],img,.sentence-practice-board').forEach((el,i)=>el.dataset.inkBlock='b'+(i+1));
+  root.querySelectorAll('h1,h2,h3,p,[data-writing-card],img,.sentence-practice-board').forEach((el,i)=>el.dataset.inkBlock=el.dataset.savedInkBlock||'b'+(i+1));
  }
  if(key.startsWith('note:'))root.querySelectorAll('h1,h3,p,.takeaway,img,figcaption').forEach((el,i)=>el.dataset.inkBlock='b'+i);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('ink-layer');svg.setAttribute('aria-hidden','true');root.append(svg);surface={root,key,svg,anchors:new Map()};surface.light=createLightPen(root);

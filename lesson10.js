@@ -218,15 +218,15 @@ function practice(id) {
  if(id==='sentences')return sentencePractice();
  const title=sections.find(s=>s[0]===id)[1];
  const bodies={
-  write:()=>`<div class="writing-grid">${Object.keys(lesson10Writing).map(char=>
-   `<a href="#${writingRoute(char)}" data-writing-card="${char}" aria-label="${char}，筆順字卡">${strokeCard(char)}</a>`
+  write:()=>`<div class="writing-grid">${writingOrder.map(char=>
+   `<a href="#${writingRoute(char)}" data-writing-card="${char}" data-saved-ink-block="b${Object.keys(lesson10Writing).indexOf(char)+2}" aria-label="${char}，開啟生字與字典">${strokeCard(char)}</a>`
   ).join('')}</div>`,
   recognize:()=>`<p class="practice-lead">念一念，認識有<mark>扁</mark>的字。</p><div class="lesson10-glyphs">${[['扁','ㄅㄧㄢˇ'],['偏','ㄆㄧㄢ'],['編','ㄅㄧㄢ'],['騙','ㄆㄧㄢˋ'],['遍','ㄅㄧㄢˋ'],['篇','ㄆㄧㄢ'],['匾','ㄅㄧㄢˇ'],['翩','ㄆㄧㄢ']].map(([glyph,sound])=>classroomVocabulary.annotatedTitle(glyph,sound)).join('')}</div>
    <p><mark>翩翩</mark>飛起把舞<mark>編</mark>，<br><mark>編</mark>織夢幻如詩<mark>篇</mark>。</p><p>牌<mark>匾</mark>內容已傳<mark>遍</mark>，<br>不<mark>偏</mark>頗也不欺<mark>騙</mark>。</p>`,
   words:()=>`<p class="practice-lead">讀一讀和「山、水」有關的詞語，你有什麼發現呢？</p><p>喜愛大自然的王爺爺，年輕時到處<mark>遊山玩水</mark>。為了探訪各地的<mark>奇山異水</mark>，就算千里迢迢、<mark>跋山涉水</mark>，也樂此不疲。後來，他找到一個<mark>依山傍水</mark>的村落住下來，終日和<mark>青山綠水</mark>相伴，過著逍遙自在的生活。</p><div class="lesson10-word-definitions">${mountainWords.map(([word,def])=>`<p><mark>${word}</mark>　${def}</p>`).join('')}</div><p>你還知道哪些和「山、水」有關的四字詞語呢？說一說這些詞語的意思。<button class="mountain-answer-open" type="button" data-mountain-open aria-haspopup="dialog" aria-controls="mountain-answers">參考答案</button></p>`,
   listen:()=>`<p class="practice-lead">看圖聽故事，故事中有許多令人感到不可思議的事物。</p><a class="button primary" href="https://qr.knsh.com.tw/GQ7HZ" target="_blank" rel="noopener noreferrer">開啟課本聆聽音檔 ↗</a><p>一、請和同學分享，在故事中，你發現了哪些奇幻的事物？</p><p>二、想一想，圖四中的人會說什麼呢？</p>${art('lesson10-listen','四格故事圖：洞門、大盜、黃金寶物與神燈巨人','lesson10-listening-art')}`
  };
- const layout=id==='write'?' writing-overview':` vertical-practice practice-${id}`;
+ const layout=id==='write'?' writing-overview language-overview l10-overview':` vertical-practice practice-${id}`;
  return `<section class="lesson10-practice${layout}"><h1${id==='write'?' class="visually-hidden"':''}>${title}</h1>${bodies[id]()}</section>`;
 }
 
@@ -309,20 +309,37 @@ mountainDialog.addEventListener('keydown', event => {
 // The printed chart is read down each column, starting at the top right.
 const writingOrder=Array.from('幻旋扁瞬驗牙芝盜邁困龐搓榮富遍');
 const lessonPrefix='lesson10-';
-const writingLabels={strokes:'筆順',meanings:'字義',idioms:'成語',shape:'字音字形'};
+const book=createClassroomDictionary(lesson10Dictionary,lesson10DictionaryIllustrations);
+const writingPhrases={...lesson10Phrases,...Object.fromEntries(
+ Object.values(lesson10DictionaryCourse).map(({word,wordSounds})=>[word,wordSounds.split(' ')])
+)};
+const writingLabels={card:'字卡',meanings:'字義',strokes:'筆順',idioms:'成語',shape:'字音字形'};
 function writingRoute(char,topic='card',detail=''){
  const base='lesson10-write-'+(writingOrder.indexOf(char)+1);
  return base+(topic==='card'?'':'-'+topic)+(detail?'-'+detail:'');
 }
 function readWritingRoute(route){
- const match=/^lesson10-write-(\d+)(?:-(strokes|meanings|idioms|shape)(?:-(\d+)(?:-(\d+))?)?)?$/.exec(route);
+ const match=/^lesson10-write-(\d+)(?:-(strokes|meanings|idioms|shape|words|model|dict|art)(?:-(\d+)(?:-(\d+))?)?)?$/.exec(route);
  if(!match)return null;
  const char=writingOrder[Number(match[1])-1];
  if(!char)return null;
  const topic=match[2]||'card';
  const view={char,topic,kind:topic,sense:0};
  const [,,senses,idioms]=lesson10Writing[char];
- if(topic==='meanings'&&senses[match[3]])view.sense=Number(match[3]);
+ if(topic==='dict'){
+  const r=Number(match[3])-1,s=Number(match[4])-1;
+  if(!lesson10Dictionary[char].readings[r]?.senses[s])return null;
+  return {char,kind:'dict',topic:'meanings',r,s};
+ }
+ if(topic==='art'){
+  const i=Number(match[3])-1;
+  return book.art(char)[i]?.src ? {char,kind:'art',topic:'art',i} : null;
+ }
+ // Old numeric meanings links and their example dialogs still open the teacher's practice material.
+ if(topic==='words'||(topic==='meanings'&&match[3]!==undefined)){
+  view.kind='words';
+  if(senses[match[3]])view.sense=Number(match[3]);
+ }
  if(topic==='meanings'&&match[4]!==undefined){
   const pair=senses[match[3]]?.[2]?.[match[4]];
   if(pair)Object.assign(view,{kind:'example',term:pair[0],example:pair[1]});
@@ -338,18 +355,25 @@ function readWritingRoute(route){
 function studyColumns(markup) {
  return `<div class="writing-columns">${markup}</div>`;
 }
-function writingView({char, kind, sense, example, definition}) {
+function writingView(view) {
+ const {char,kind,sense,example,definition}=view;
  const [,context,senses,idioms]=lesson10Writing[char];
- if(kind==='card')return strokeCard(char);
+ const link=key=>writingRoute(char,key.replace(/^meanings-/,'dict-'));
+ if(kind==='card'||kind==='meanings'||kind==='dict'){
+  const course=lesson10DictionaryCourse[char];
+  return book.render(char,{...course,at:course.page+' 頁第 '+course.line+' 行'},view,link);
+ }
+ if(kind==='art')return book.renderArt(char,view.i,link);
+ if(kind==='model')return strokeCard(char);
  if(kind==='strokes')return lesson10StrokePlayer.board(char);
  if(kind==='shape'){
   if(lesson10Glyphs[char])return shapeNote(char).html;
   const examples=senses[0][2].map(([term])=>`<p>${term}</p>`).join('');
   return `<div class="shape-comparison"><div class="shape-grid"><section><h3>${char}</h3>${examples}</section></div></div>`;
  }
- if(kind==='meanings'){
+ if(kind==='words'){
   return studyColumns(senses.map(([,meaning,terms],index)=>{
-   const heading=index===0?`課文用義「${context}」`:`字義 ${index+1}`;
+   const heading=index===0?`課文用詞「${context}」`:`造詞練習 ${index+1}`;
    return `<section ${index===sense?'':'hidden'}><h3>${heading}</h3><p>${meaning}</p>
     <div class="writing-terms">${terms.map(([term],i)=>`<a class="writing-term" href="#${writingRoute(char,'meanings',index+'-'+i)}">${term}</a>`).join('')}</div>
     </section>`;
@@ -359,7 +383,7 @@ function writingView({char, kind, sense, example, definition}) {
   return studyColumns(idioms.length
    ?idioms.map(([,term,meaning],i)=>`<section><h3><a class="writing-term" href="#${writingRoute(char,'idioms',String(i))}">${term}</a></h3>
     <p>${meaning}</p></section>`).join('')
-   :`<section><p>這個字在常用成語中較少見，可以回到字義教學讀造詞和例句。</p></section>`);
+   :`<section><p><a class="writing-return" href="#${writingRoute(char,'words')}">讀這個字的造詞和例句</a></p></section>`);
  }
  return studyColumns(`<section>${definition?`<h3>意思</h3><p>${definition}</p>`:''}
   <h3>例句</h3><p class="writing-example">${example}</p></section>`);
@@ -372,30 +396,40 @@ function writingPage(view){
  function turn(target,forward){
   const arrow=`<span class="turn-arrow" aria-hidden="true">${forward?'◀':'▶'}</span>`;
   if(!target)return `<button disabled aria-label="${forward?'沒有下一字':'沒有上一字'}">${arrow}</button>`;
-  return `<a href="#${writingRoute(target,kind==='strokes'?'strokes':'card')}" aria-label="${forward?'下一字':'上一字'}，${target}">${forward?target+arrow:arrow+target}</a>`;
+  return `<a href="#${writingRoute(target,['strokes','model'].includes(kind)?kind:'card')}" aria-label="${forward?'下一字':'上一字'}，${target}">${forward?target+arrow:arrow+target}</a>`;
  }
  const senses=lesson10Writing[char][2];
- const pager=topic==='meanings'&&senses.length>1?`<div class="sense-pager" aria-label="字義換頁">
-  <button type="button" data-sense-step="-1" aria-label="上一個字義" ${view.sense===0?'disabled':''}>▲</button>
+ const pager=kind==='words'&&senses.length>1?`<div class="sense-pager" aria-label="造詞換頁">
+  <button type="button" data-sense-step="-1" aria-label="上一組造詞" ${view.sense===0?'disabled':''}>▲</button>
   <span>${view.sense+1}／${senses.length}</span>
-  <button type="button" data-sense-step="1" aria-label="下一個字義" ${view.sense===senses.length-1?'disabled':''}>▼</button>
+  <button type="button" data-sense-step="1" aria-label="下一組造詞" ${view.sense===senses.length-1?'disabled':''}>▼</button>
  </div>`:'';
  const animated=kind==='strokes';
- const contentClass={card:'stroke-stage',strokes:'stroke-stage animated-stage',idioms:'writing-fit'}[kind]||'';
+ const dictionary=['card','meanings','dict','art'].includes(kind);
+ const contentClass=dictionary?'dict-stage':({model:'stroke-stage',strokes:'stroke-stage animated-stage',idioms:'writing-fit',words:'writing-fit'}[kind]||'');
  const topicLinks=Object.entries(writingLabels).map(([key,label])=>
   `<a href="#${writingRoute(char,key)}" ${key===topic?'aria-current="page"':''}>${label}</a>`).join('');
- const title=writingLabels[topic]||'生字卡';
+ const title=({words:'造詞練習',model:'課本筆順卡',art:'字典插圖'})[kind]||writingLabels[topic];
  // Keep the original meaning sheet's block anchors usable across its new pages.
- const inkPage=(kind==='meanings'?writingRoute(char,topic):currentRoute).slice(lessonPrefix.length);
- const inkBase=kind==='meanings'&&view.sense?'b'+(900+view.sense):'b0';
- return `<section class="writing-page" aria-label="${char}，${title}">
+ let surface=currentRoute;
+ if(kind==='card')surface=writingRoute(char,'dictionary');
+ if(kind==='model')surface=writingRoute(char);
+ if(kind==='words')surface=writingRoute(char,'meanings');
+ if(kind==='meanings'){
+  const {r,s}=book.courseSense(char,lesson10DictionaryCourse[char]);
+  surface=writingRoute(char,'dict',(r+1)+'-'+(s+1));
+ }
+ const inkPage=surface.slice(lessonPrefix.length);
+ const inkBase=kind==='words'&&view.sense?'b'+(900+view.sense):'b0';
+ const companion=animated||kind==='model'?`<a class="writing-return" href="#${writingRoute(char,animated?'model':'strokes')}">${animated?'課本筆順卡':'播放筆順'}</a>`:'';
+ return `<section class="writing-page l10-writing${dictionary?' language-writing':''}" aria-label="${char}，${title}">
   <a class="writing-home" href="#lesson10-write" aria-label="回到生字總覽">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
    <span>生字總覽</span>
   </a>
   <nav class="writing-topics" aria-label="左側生字教學">${topicLinks}</nav>
   <div class="writing-main">
-   ${kind==='card'||animated?'':`<div class="writing-heading"><h1>${char}｜${title}</h1></div>`}
+   ${dictionary?'':`<div class="writing-heading"><h1>${char}｜${title}</h1>${companion}</div>`}
    <div class="writing-content ${contentClass}" tabindex="-1"><div class="writing-paper" data-ink-page="${inkPage}" data-ink-base="${inkBase}">${writingView(view)}</div></div>
    ${animated?lesson10StrokePlayer.controls():''}
   </div>
@@ -440,6 +474,9 @@ function fitWritingSheets(){
 }
 window.addEventListener('resize',fitWritingSheets);
 document.fonts.addEventListener('loadingdone',fitWritingSheets);
+function annotateWriting(root){
+ annotateReading(root,lesson10Sounds,writingPhrases,true);
+}
 function openExample(view,route){
  lessonInk.beforeChange();
  exampleDialog.querySelector('h2').textContent=view.term+'｜例句';
@@ -447,8 +484,8 @@ function openExample(view,route){
  paper.dataset.inkPage=route.slice(lessonPrefix.length);
  paper.innerHTML=writingView(view);
  exampleDialog.showModal();
- annotateLesson10(exampleDialog.querySelector('h2'));
- annotateLesson10(paper);
+ annotateWriting(exampleDialog.querySelector('h2'));
+ annotateWriting(paper);
  fitWritingSheets();
  lessonInk.refresh();
 }
@@ -479,7 +516,7 @@ function render() {
  let writing=readWritingRoute(route);
  const example=writing?.kind==='example'?writing:null;
  if(example){
-  route=writingRoute(example.char,example.topic,example.topic==='meanings'&&example.sense?String(example.sense):'');
+  route=writingRoute(example.char,example.topic==='meanings'?'words':example.topic,example.topic==='meanings'&&example.sense?String(example.sense):'');
   writing=readWritingRoute(route);
  }
  if(route===currentRoute&&!example)return;
@@ -538,8 +575,11 @@ function render() {
  if(pageIndex>=0&&index===null&&!writing)app.firstElementChild.dataset.inkPage=section;
  if(writing){
   if(writing.kind==='strokes')stopStrokePlayer=lesson10StrokePlayer.start(app.querySelector('.writing-main'));
-  else annotateLesson10(app.querySelector('.writing-main'));
-  if(writing.kind==='idioms')fitWritingSheets();
+  else if(app.querySelector('.l11-dict')){
+   app.querySelectorAll('[data-lesson-sounds]').forEach(annotateWriting);
+   stopStrokePlayer=book.fit(app);
+  }else annotateWriting(app.querySelector('.writing-main'));
+  if(writing.kind==='idioms'||writing.kind==='words')fitWritingSheets();
   app.querySelector('.writing-content').focus({preventScroll:true});
  }else if(!isUnit)annotateLesson10(app);
  app.scrollTop=0;
@@ -564,7 +604,7 @@ app.addEventListener('click',event=>{
  if(senseButton){
   const view=readWritingRoute(currentRoute);
   const n=view.sense+Number(senseButton.dataset.senseStep);
-  location.hash=writingRoute(view.char,'meanings',n?String(n):'');
+  location.hash=writingRoute(view.char,'words',n?String(n):'');
   return;
  }
  if (event.target.closest('[data-mountain-open]')) {
