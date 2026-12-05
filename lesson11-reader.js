@@ -255,13 +255,16 @@ function bind(root) {
   window.lessonInk.refresh();
   play();
  }
- function close(){
-  if(!selected)return;
+ function close(immediate=false){
+  if(!selected){
+   if(immediate)panel.hide(true);
+   return;
+  }
   stop();
   selected=null;
   audio.removeAttribute('src');
   audio.load();
-  panel.hide();
+  panel.hide(immediate);
   window.lessonInk.beforeChange();
   window.lessonInk.refresh();
  }
@@ -279,11 +282,12 @@ function bind(root) {
   if(selected && !audio.paused && event.target.closest('[data-ink-note] .ink-active'))stop();
  }
  board.addEventListener('pointerdown',stopForWriting,true);
- window.addEventListener('pagehide',close);
+ const leavePage=()=>close(true);
+ window.addEventListener('pagehide',leavePage);
  return ()=>{
-  window.removeEventListener('pagehide',close);
+  window.removeEventListener('pagehide',leavePage);
   board.removeEventListener('pointerdown',stopForWriting,true);
-  close();
+  leavePage();
   panel.destroy();
   audio.remove();
  };

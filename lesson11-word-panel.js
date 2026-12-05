@@ -30,6 +30,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
    <span class="l11-word-error" role="status" hidden>朗讀未能播放</span>
   </div>`;
  board.append(panel);
+ const motion=window.lesson11WordMotion?.create(board,panel);
  const find=selector=>panel.querySelector(selector);
  const action=name=>find('[data-word-action="'+name+'"]');
  const heading=find('.l11-word-title'),kind=find('.l11-word-kind'),text=find('.l11-word-text');
@@ -98,9 +99,11 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
 
  function show(button,word,sound,pageIndex,content) {
   const changed=button!==opener;
+  if(!changed)motion?.cancel(); // A page turn should show the new text immediately.
   opener?.setAttribute('aria-expanded','false');
   opener=button;
   opener.setAttribute('aria-expanded','true');
+  panel.inert=false;
   panel.hidden=false;
   panel.dataset.page=String(pageIndex);
   const isExample=pageIndex===1;
@@ -115,8 +118,10 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   previous.disabled=!isExample;
   next.disabled=isExample;
   place();
-  if(changed)panel.focus({preventScroll:true});
-  else if(hadPageFocus)(isExample?previous:next).focus({preventScroll:true});
+  if(changed){
+   panel.focus({preventScroll:true});
+   motion?.open(button);
+  }else if(hadPageFocus)(isExample?previous:next).focus({preventScroll:true});
  }
  function setPlayback(state){
   panel.dataset.playback=state;
@@ -124,16 +129,23 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   audio.setAttribute('aria-label',state==='playing'?'停止朗讀':'重新朗讀這一頁');
   find('.l11-word-error').hidden=state!=='error';
  }
- function hide(){
-  if(!opener)return;
+ function hide(immediate=false){
   const returning=panel.contains(document.activeElement);
   const button=opener;
   opener=null;
-  panel.hidden=true;
-  button.setAttribute('aria-expanded','false');
-  if(returning)button.focus({preventScroll:true});
+  button?.setAttribute('aria-expanded','false');
+  if(returning)button?.focus({preventScroll:true});
+  panel.inert=true;
+  // Release the drawing surface as soon as the teacher returns to the text.
+  delete find('.l11-word-reading').dataset.inkNote;
+  if(immediate||!motion){
+   motion?.cancel();
+   panel.hidden=true;
+  }else if(button){
+   motion.close(button,()=>{panel.hidden=true;});
+  }
  }
- action('close').onclick=onClose;
+ action('close').onclick=()=>onClose();
  previous.onclick=()=>onPage(0);
  next.onclick=()=>onPage(1);
  audio.onclick=()=>panel.dataset.playback==='playing'?onStop():onReplay();
@@ -158,6 +170,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
  document.addEventListener('pointerdown',outside);
  document.addEventListener('keydown',keyboard,true);
  function destroy(){
+  motion?.destroy();
   observer.disconnect();
   document.removeEventListener('pointerdown',outside);
   document.removeEventListener('keydown',keyboard,true);
