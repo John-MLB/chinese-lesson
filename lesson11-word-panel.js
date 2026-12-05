@@ -11,14 +11,15 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
  panel.setAttribute('role','dialog');
  panel.setAttribute('aria-labelledby','l11-word-title l11-word-kind');
  panel.innerHTML=`
-  <button type="button" class="l11-word-close" data-word-action="close" aria-label="關閉圈詞小卡">×</button>
+  <button type="button" class="l11-word-close" data-word-action="close" aria-label="關閉小卡">×</button>
   <div class="l11-word-reading">
    <h2 data-ink-block="b1" class="l11-word-title" id="l11-word-title"></h2>
    <h3 data-ink-block="b2" class="l11-word-kind" id="l11-word-kind"></h3>
+   <figure class="l11-card-art" data-ink-block="b4" hidden><img alt=""><figcaption hidden></figcaption></figure>
    <p data-ink-block="b3" class="l11-word-text"></p>
   </div>
   <div class="l11-word-footer">
-   <nav class="l11-word-pages" aria-label="詞義與例句翻頁">
+   <nav class="l11-word-pages" aria-label="小卡翻頁">
     <button type="button" data-word-action="previous">上一頁</button>
     <span class="l11-word-count" aria-live="polite"></span>
     <button type="button" data-word-action="next">下一頁</button>
@@ -34,17 +35,19 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
  const find=selector=>panel.querySelector(selector);
  const action=name=>find('[data-word-action="'+name+'"]');
  const heading=find('.l11-word-title'),kind=find('.l11-word-kind'),text=find('.l11-word-text');
+ const figure=find('.l11-card-art'),picture=figure.querySelector('img'),source=find('.l11-word-source');
  const previous=action('previous'),next=action('next'),audio=action('audio');
  let opener=null;
+ let pageIndex=0;
 
- for(const button of board.querySelectorAll('[data-l11-word]')){
+ for(const button of board.querySelectorAll('[data-l11-word],[data-l11-extra]')){
   button.setAttribute('aria-controls',panel.id);
   button.setAttribute('aria-expanded','false');
  }
  function place() {
   if(!opener)return;
   const paper=board.getBoundingClientRect(),column=opener.closest('.l11-column').getBoundingClientRect();
-  const outline=opener.getBoundingClientRect(),number=opener.parentElement.querySelector('.study-number').getBoundingClientRect();
+  const outline=opener.getBoundingClientRect(),number=opener.parentElement.querySelector('.study-number')?.getBoundingClientRect()||outline;
   const margin=Math.min(20,paper.width*.03,paper.height*.025);
   const left=Math.min(column.left,outline.left,number.left)-paper.left-2*margin;
   const right=paper.right-Math.max(column.right,outline.right,number.right)-2*margin;
@@ -97,31 +100,49 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   }
  }
 
- function show(button,word,sound,pageIndex,content) {
+ function show(button,card,index,art) {
   const changed=button!==opener;
+  const page=card.pages[index];
+  pageIndex=index;
   if(!changed)motion?.cancel(); // A page turn should show the new text immediately.
   opener?.setAttribute('aria-expanded','false');
   opener=button;
   opener.setAttribute('aria-expanded','true');
   panel.inert=false;
   panel.hidden=false;
-  panel.dataset.page=String(pageIndex);
-  const isExample=pageIndex===1;
-  find('.l11-word-reading').dataset.inkNote='l11-word-'+word+(isExample?'-2':'');
-  const sounds=window.lesson11ReaderPronunciation?.[word];
-  printReading(heading,word,sound);
-  printReading(kind,isExample?'例句':'詞義',isExample?'ㄌㄧˋ ㄐㄩˋ':'ㄘˊ ㄧˋ');
-  printReading(text,content,isExample?sounds?.example:sounds?.meaning);
-  find('.l11-word-source').href='https://www.moedict.tw/'+encodeURIComponent(word);
-  find('.l11-word-count').textContent=(pageIndex+1)+' / 2';
+  panel.dataset.page=String(index);
+  panel.classList.toggle('l11-illustrated',Boolean(art));
+  panel.classList.toggle('l11-reading-extra',Boolean(card.id));
+  find('.l11-word-reading').dataset.inkNote=card.note+(index?'-'+(index+1):'');
+  printReading(heading,card.word,card.sound);
+  printReading(kind,page.label,page.headingSound);
+  printReading(text,page.text,page.reading);
+  figure.hidden=!art;
+  if(art){
+   picture.alt=art.alt;
+   picture.src='lesson11-reader-art/'+art.file+'.webp';
+   const credit=figure.querySelector('figcaption');
+   credit.textContent=art.credit||'';
+   credit.hidden=!art.credit;
+  }else{
+   picture.removeAttribute('src');
+   picture.alt='';
+  }
+  const link=art?.source||page.source||card.source;
+  source.href=link.url;
+  source.textContent=link.label;
+  source.title=link.title||link.label;
+  find('.l11-word-count').textContent=(index+1)+' / '+card.pages.length;
   const hadPageFocus=document.activeElement===previous||document.activeElement===next;
-  previous.disabled=!isExample;
-  next.disabled=isExample;
+  previous.disabled=index===0;
+  next.disabled=index===card.pages.length-1;
   place();
   if(changed){
    panel.focus({preventScroll:true});
    motion?.open(button);
-  }else if(hadPageFocus)(isExample?previous:next).focus({preventScroll:true});
+  }else if(hadPageFocus&&document.activeElement!==previous&&document.activeElement!==next){
+   (next.disabled?previous:next).focus({preventScroll:true});
+  }
  }
  function setPlayback(state){
   panel.dataset.playback=state;
@@ -146,12 +167,12 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   }
  }
  action('close').onclick=()=>onClose();
- previous.onclick=()=>onPage(0);
- next.onclick=()=>onPage(1);
+ previous.onclick=()=>onPage(pageIndex-1);
+ next.onclick=()=>onPage(pageIndex+1);
  audio.onclick=()=>panel.dataset.playback==='playing'?onStop():onReplay();
  function outside(event){
   if(!opener||panel.contains(event.target))return;
-  if(event.target.closest('[data-l11-word],.nav-rail,.ink-panel,.ink-mode-banner,[data-ink-action]'))return;
+  if(event.target.closest('[data-l11-word],[data-l11-extra],.nav-rail,.ink-panel,.ink-mode-banner,[data-ink-action]'))return;
   onClose();
  }
  function keyboard(event){

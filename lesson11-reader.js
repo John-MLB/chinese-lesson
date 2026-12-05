@@ -102,6 +102,31 @@ const terms = [
  [123,4,'扇子','ㄕㄢˋ ˙ㄗ','拿在手裡搖動，能送來涼風的用具。','阿公把扇子遞給我，讓我替睡著的小狗搧風。'],
  [123,5,'遲到','ㄔˊ ㄉㄠˋ','比約定的時間晚到。','我一路小跑，還是遲到了，到教室時大家已經念完第一段了。']
 ];
+const extras=window.lesson11ReaderExtras||[];
+const illustrations={
+ '愛麗絲夢遊仙境':{file:'alice-cover',alt:'紅褐色的書封上，愛麗絲坐在兩隻奇特的動物中間',credit:'亞瑟・拉克漢插畫版',
+  source:{label:'封面出處',url:'https://www.gutenberg.org/files/28885/28885-h/28885-h.htm',title:'佛羅里達大學數位館藏，古騰堡計畫收錄（公版）'}},
+ '路易斯．卡洛爾':{file:'carroll',alt:'卡洛爾穿著深色外套，打著淺色領結，坐著面向鏡頭',credit:'1863 年，奧斯卡・雷蘭德攝',
+  source:{label:'照片出處',url:'https://www.metmuseum.org/art/collection/search/285656',title:'紐約大都會藝術博物館（公版）'}},
+ '背心':{file:'vest',alt:'一件鵝黃色背心，左右兩側都沒有袖子'},
+ '懷錶':{file:'pocket-watch',alt:'一只連著錶鍊的懷錶，可以收進口袋'},
+ '深不見底':{file:'cliff',alt:'一個人從懸崖邊往下望，崖壁伸入深谷，看不見谷底'},
+ '迫不及待':{file:'eager',alt:'聽見貓叫聲，孩子迫不及待地掀開紙盒，想看裡面的小貓'},
+ '扇子':{file:'fan',alt:'一把展開的摺扇，竹製的扇骨撐住扇面'}
+};
+const cards=new Map(terms.map((entry,index)=>{
+ const [, ,word,sound,meaning,example]=entry;
+ const number=String(index+1).padStart(2,'0');
+ const readings=window.lesson11ReaderPronunciation?.[word]||{};
+ return [word,{word,sound,note:'l11-word-'+word,source:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages:[
+  {label:'詞義',headingSound:'ㄘˊ ㄧˋ',text:meaning,reading:readings.meaning,audio:number+'-meaning'},
+  {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:number+'-example'}
+ ]}];
+}));
+for(const extra of extras){
+ cards.set(extra.word,{...extra,note:'l11-reading-'+extra.id,
+  pages:extra.pages.map((part,index)=>({...part,audio:extra.id+'-'+(index+1)}))});
+}
 const additionalSounds = {
  危:'ㄨㄟˊ',英:'ㄧㄥ',斯:'ㄙ',卡:'ㄎㄚˇ',洛:'ㄌㄨㄛˋ',爾:'ㄦˇ',夏:'ㄒㄧㄚˋ',午:'ㄨˇ',
  姐:'ㄐㄧㄝˇ',樹:'ㄕㄨˋ',穿:'ㄔㄨㄢ',鵝:'ㄜˊ',深:'ㄕㄣ',驚:'ㄐㄧㄥ',
@@ -140,6 +165,9 @@ function ranges(page,line,text) {
  terms.forEach(([p,l,word],index)=>{
   if(page===p && line===l)result.push({word,start:text.indexOf(word),number:index+1});
  });
+ for(const entry of extras){
+  if(entry.page===page&&entry.line===line)result.push({word:entry.word,start:text.indexOf(entry.word),extra:true});
+ }
  return result;
 }
 function segmentMarkup({text,start,full,page,line,markers,pronunciations}) {
@@ -159,9 +187,13 @@ function segmentMarkup({text,start,full,page,line,markers,pronunciations}) {
  for(let offset=start;offset<end;){
   const marker=markers.find(entry=>entry.start===offset);
   if(!marker) {body+=cells(offset,1);offset++;continue;}
-  const inner=cells(offset,marker.word.length,marker);
-  const numberClass=marker.number>=10?'study-number l11-double':'study-number';
-  body+='<span class="study-term">'+inner+'<button type="button" class="study-outline" data-l11-word="'+marker.word+'" aria-label="'+marker.word+'，字義與例句" aria-haspopup="dialog"></button><span class="'+numberClass+'" aria-hidden="true">'+marker.number+'</span></span>';
+  const inner=cells(offset,marker.word.length,marker.extra?null:marker);
+  if(marker.extra){
+   body+='<span class="l11-highlight">'+inner+'<button type="button" data-l11-extra="'+marker.word+'" aria-label="'+marker.word+'，課文補充" aria-haspopup="dialog"></button></span>';
+  }else{
+   const numberClass=marker.number>=10?'study-number l11-double':'study-number';
+   body+='<span class="study-term">'+inner+'<button type="button" class="study-outline" data-l11-word="'+marker.word+'" aria-label="'+marker.word+'，字義與例句" aria-haspopup="dialog"></button><span class="'+numberClass+'" aria-hidden="true">'+marker.number+'</span></span>';
+  }
   offset+=marker.word.length;
  }
  return body;
@@ -201,7 +233,7 @@ function render(index) {
  return '<div class="continuous-board lesson10-reader l11-reader l11-p'+page+'" data-lesson="lesson11" aria-label="'+label+'，由右至左讀"><div class="lesson10-verse" style="--column-count:'+count+'">'+heading+columns.map(renderColumn).join('')+'</div></div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
 }
 function bind(root) {
- const buttons=root.querySelectorAll('[data-l11-word]');
+ const buttons=root.querySelectorAll('[data-l11-word],[data-l11-extra]');
  if(!buttons.length)return;
  const board=root.querySelector('.l11-reader');
  const audio=document.createElement('audio');
@@ -229,8 +261,7 @@ function bind(root) {
   if(!selected)return;
   stop();
   const current=request;
-  const section=page===0?'meaning':'example';
-  audio.src='lesson11-reader-audio/'+selected.number+'-'+section+'.mp3';
+  audio.src='lesson11-reader-audio/'+selected.card.pages[page].audio+'.mp3';
   panel.setPlayback('playing');
   function failed(){
    if(current!==request)return;
@@ -241,7 +272,7 @@ function bind(root) {
   audio.onended=()=>{
    if(current!==request || !audio.ended)return;
    // The definition recording ends with a pause. Turn the page on its actual end.
-   if(page===0)showPage(1);
+   if(page+1<selected.card.pages.length)showPage(page+1);
    else stop();
   };
   // Reuse the element started by the user's click when the example plays automatically.
@@ -250,8 +281,8 @@ function bind(root) {
  function showPage(nextPage){
   if(!selected)return;
   page=nextPage;
-  const {button,word,sound,content}=selected;
-  panel.show(button,word,sound,page,content[page]);
+  const {button,card}=selected;
+  panel.show(button,card,page,page===0?illustrations[card.word]:null);
   window.lessonInk.refresh();
   play();
  }
@@ -269,11 +300,13 @@ function bind(root) {
   window.lessonInk.refresh();
  }
  for(const button of buttons){
-  const index=terms.findIndex(entry=>entry[2]===button.dataset.l11Word);
-  const [, ,word,sound,meaning,example]=terms[index];
+  const word=button.dataset.l11Word||button.dataset.l11Extra;
+  const card=cards.get(word);
+  const art=illustrations[word];
+  if(art)new Image().src='lesson11-reader-art/'+art.file+'.webp';
   button.onclick=()=>{
    if(selected?.button===button){close();return;}
-   selected={button,word,sound,number:String(index+1).padStart(2,'0'),content:[meaning,example]};
+   selected={button,card};
    showPage(0);
   };
  }

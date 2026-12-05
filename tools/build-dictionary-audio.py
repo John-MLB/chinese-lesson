@@ -1,7 +1,8 @@
 """Generate the classroom's Taiwanese Mandarin female recordings from the lesson's reviewed Zhuyin.
 
 Install numpy, onnxruntime and imageio-ffmpeg. Run from the repository with e.g.
-python tools/build-dictionary-audio.py 10 11, or add --reader to lesson 11 for its two-page word cards.
+python tools/build-dictionary-audio.py 10 11. For lesson 11, use --reader for the numbered
+word cards or --reader-extras for the highlighted reading notes.
 Models and intermediate clips stay outside the site.
 Voice: Xinran, PrimeTTS v2, https://huggingface.co/Luigi/PrimeTTS (Apache-2.0).
 """
@@ -68,7 +69,7 @@ class Narrator:
                     units.append('ㄭ')
                 phones.extend(self.symbols[unit] for unit in units)
                 tones.extend([tone] * len(units))
-            elif char not in '「」『』（）《》〈〉 ':
+            elif char not in '「」『』（）《》〈〉． ':
                 raise ValueError(f'Unsupported spoken character {char} in {text}')
         if next(sounds, None) is not None:
             raise ValueError(f'Extra Zhuyin after {text}')
@@ -117,6 +118,21 @@ def encode_mp3(path, clip):
                     '-b:a', '40k', '-threads', '1', str(path)], input=clip.tobytes(), check=True)
 
 
+def write_reader_page(narrator, destination, filename, title, title_sound, text, reading, last):
+    pause = np.zeros(round(0.6 * RATE), dtype='<i2')
+    lead = np.zeros(round(0.08 * RATE), dtype='<i2')
+    audio = np.concatenate([lead, narrator.sentence(title, title_sound), pause,
+                            narrator.sentence(text, reading), lead if last else pause])
+    with tempfile.NamedTemporaryFile(suffix='.mp3', dir=destination, delete=False) as tmp:
+        path = Path(tmp.name)
+    try:
+        encode_mp3(path, audio)
+        path.chmod(0o644)
+        os.replace(path, destination / filename)
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def build_reader_words(narrator, destination):
     script = """global.window = global;
 require('./lesson11-reader.js');
@@ -125,24 +141,24 @@ console.log(JSON.stringify(lesson11Reader.terms.map(([, , word, sound, meaning, 
     ({word, sound, meaning, example, readings: lesson11ReaderPronunciation[word]}))));
 """
     entries = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
-    example_label = narrator.sentence('例句', 'ㄌㄧˋ ㄐㄩˋ')
-    pause = np.zeros(round(0.6 * RATE), dtype='<i2')
-    lead = np.zeros(round(0.08 * RATE), dtype='<i2')
     for index, entry in enumerate(entries, start=1):
-        term = narrator.sentence(entry['word'], entry['sound'])
-        for page, heading in [('meaning', term), ('example', example_label)]:
-            narration = narrator.sentence(entry[page], entry['readings'][page])
-            audio = np.concatenate([lead, heading, pause, narration, pause if page == 'meaning' else lead])
-            name = f'{index:02}-{page}.mp3'
-            with tempfile.NamedTemporaryFile(suffix='.mp3', dir=destination, delete=False) as tmp:
-                path = Path(tmp.name)
-            try:
-                encode_mp3(path, audio)
-                path.chmod(0o644)
-                os.replace(path, destination / name)
-            finally:
-                path.unlink(missing_ok=True)
+        for page, title, sound in [('meaning', entry['word'], entry['sound']), ('example', '例句', 'ㄌㄧˋ ㄐㄩˋ')]:
+            write_reader_page(narrator, destination, f'{index:02}-{page}.mp3', title, sound,
+                              entry[page], entry['readings'][page], last=page == 'example')
         print(f"{index:02} {entry['word']}", flush=True)
+
+
+def build_reader_extras(narrator, destination):
+    script = """global.window = global;
+require('./lesson11-reader-extras.js');
+process.stdout.write(JSON.stringify(lesson11ReaderExtras));"""
+    entries = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
+    for entry in entries:
+        for index, page in enumerate(entry['pages'], start=1):
+            title, sound = (entry['word'], entry['sound']) if index == 1 else (page['label'], page['headingSound'])
+            write_reader_page(narrator, destination, f"{entry['id']}-{index}.mp3", title, sound,
+                              page['text'], page['reading'], last=index == len(entry['pages']))
+        print(f"{entry['id']} {len(entry['pages'])} pages", flush=True)
 
 
 def build_lesson(narrator, number, groups, destination):
@@ -181,18 +197,23 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('lessons', type=int, nargs='+')
     parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/classroom-dictionary-audio' / REVISION)
-    parser.add_argument('--reader', action='store_true', help='Build the two-page vocabulary recordings for lesson 11')
+    reader_modes = parser.add_mutually_exclusive_group()
+    reader_modes.add_argument('--reader', action='store_true', help='Build the two-page vocabulary recordings for lesson 11')
+    reader_modes.add_argument('--reader-extras', action='store_true', help='Build the highlighted reading notes for lesson 11')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    if args.reader and args.lessons != [11]:
-        parser.error('--reader is available for lesson 11')
+    is_reader = args.reader or args.reader_extras
+    if is_reader and args.lessons != [11]:
+        parser.error('Reader audio is available for lesson 11')
     if args.output is None:
-        args.output = ROOT / ('lesson11-reader-audio' if args.reader else 'dictionary-audio')
+        args.output = ROOT / ('lesson11-reader-audio' if is_reader else 'dictionary-audio')
     args.cache.mkdir(parents=True, exist_ok=True)
     args.output.mkdir(parents=True, exist_ok=True)
     narrator = Narrator(args.cache)
     if args.reader:
         build_reader_words(narrator, args.output)
+    elif args.reader_extras:
+        build_reader_extras(narrator, args.output)
     else:
         for number in args.lessons:
             build_lesson(narrator, number, load_lesson(number), args.output)

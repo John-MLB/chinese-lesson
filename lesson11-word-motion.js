@@ -82,6 +82,13 @@ function paintCard(panel,density) {
  ctx.fillStyle=fs.borderTopColor;ctx.fillRect(f.x,f.y,f.width,parseFloat(fs.borderTopWidth));
  const title=panel.querySelector('.l11-word-title'),h=title.getBoundingClientRect(),hs=getComputedStyle(title);
  ctx.fillStyle=hs.borderLeftColor;ctx.fillRect(h.x,h.y,parseFloat(hs.borderLeftWidth),h.height);
+ const picture=panel.querySelector('.l11-card-art:not([hidden]) img');
+ if(picture?.complete&&picture.naturalWidth){
+  const box=picture.getBoundingClientRect();
+  const scale=Math.min(box.width/picture.naturalWidth,box.height/picture.naturalHeight);
+  const w=picture.naturalWidth*scale,h=picture.naturalHeight*scale;
+  ctx.drawImage(picture,box.x+(box.width-w)/2,box.y+(box.height-h)/2,w,h);
+ }
  for(const button of panel.querySelectorAll('button'))roundedBox(button);
  const range=document.createRange(),walker=document.createTreeWalker(panel,NodeFilter.SHOW_TEXT);
  ctx.textAlign='center';
@@ -135,7 +142,8 @@ function makeSheet(board,panel) {
  if(!image)return null;
  ctx.scale(density,density);
  board.append(layer);
- return {layer,image,ctx,density};
+ const picture=panel.querySelector('.l11-card-art:not([hidden]) img');
+ return {layer,image,ctx,density,pendingPicture:picture&&!picture.naturalWidth?picture:null};
 }
 
 function paintSheet(sheet,g,t) {
@@ -193,7 +201,13 @@ function create(board,panel) {
   active=state;
   panel.style.opacity='0';
   function capture(){
-   try{state.sheet??=makeSheet(board,panel);}
+   try{
+    state.sheet??=makeSheet(board,panel);
+    if(state.sheet?.pendingPicture?.naturalWidth){
+     state.sheet.image=paintCard(panel,state.sheet.density)||state.sheet.image;
+     state.sheet.pendingPicture=null;
+    }
+   }
    catch{ /* Older devices can reject a canvas allocation. Return to the real card. */ }
    if(!state.sheet){finish();return false;}
    return true;
