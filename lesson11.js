@@ -69,7 +69,7 @@ function render(app,route,catalogue){
  let cleanup;
  if(readerIndex>=0){
   app.innerHTML=lesson11Reader.render(readerIndex);
-  cleanup=lesson11Reader.bind(app,{open,go});
+  cleanup=lesson11Reader.bind(app);
   if(evidence){
    const [, , ,p,start,end,q]=evidence;
    app.querySelectorAll('[data-token]').forEach(el=>{

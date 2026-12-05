@@ -1,7 +1,8 @@
 """Generate the classroom's Taiwanese Mandarin female recordings from the lesson's reviewed Zhuyin.
 
 Install numpy, onnxruntime and imageio-ffmpeg. Run from the repository with e.g.
-python tools/build-dictionary-audio.py 10 11. Models and intermediate clips stay outside the site.
+python tools/build-dictionary-audio.py 10 11, or add --reader to lesson 11 for its two-page word cards.
+Models and intermediate clips stay outside the site.
 Voice: Xinran, PrimeTTS v2, https://huggingface.co/Luigi/PrimeTTS (Apache-2.0).
 """
 import argparse
@@ -110,6 +111,40 @@ process.stdout.write(JSON.stringify(global['lesson' + number + 'DictionaryExampl
     return json.loads(subprocess.check_output(['node', '-e', script, str(number)], cwd=ROOT))
 
 
+def encode_mp3(path, clip):
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y',
+                    '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame',
+                    '-b:a', '40k', '-threads', '1', str(path)], input=clip.tobytes(), check=True)
+
+
+def build_reader_words(narrator, destination):
+    script = """global.window = global;
+require('./lesson11-reader.js');
+require('./lesson11-reader-pronunciation.js');
+console.log(JSON.stringify(lesson11Reader.terms.map(([, , word, sound, meaning, example]) =>
+    ({word, sound, meaning, example, readings: lesson11ReaderPronunciation[word]}))));
+"""
+    entries = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
+    example_label = narrator.sentence('例句', 'ㄌㄧˋ ㄐㄩˋ')
+    pause = np.zeros(round(0.6 * RATE), dtype='<i2')
+    lead = np.zeros(round(0.08 * RATE), dtype='<i2')
+    for index, entry in enumerate(entries, start=1):
+        term = narrator.sentence(entry['word'], entry['sound'])
+        for page, heading in [('meaning', term), ('example', example_label)]:
+            narration = narrator.sentence(entry[page], entry['readings'][page])
+            audio = np.concatenate([lead, heading, pause, narration, pause if page == 'meaning' else lead])
+            name = f'{index:02}-{page}.mp3'
+            with tempfile.NamedTemporaryFile(suffix='.mp3', dir=destination, delete=False) as tmp:
+                path = Path(tmp.name)
+            try:
+                encode_mp3(path, audio)
+                path.chmod(0o644)
+                os.replace(path, destination / name)
+            finally:
+                path.unlink(missing_ok=True)
+        print(f"{index:02} {entry['word']}", flush=True)
+
+
 def build_lesson(narrator, number, groups, destination):
     manifest = {}
     for char, words in groups.items():
@@ -125,10 +160,7 @@ def build_lesson(narrator, number, groups, destination):
         with tempfile.NamedTemporaryFile(suffix='.mp3', dir=destination, delete=False) as tmp:
             path = Path(tmp.name)
         try:
-            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y',
-                            '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame',
-                            '-b:a', '40k', '-threads', '1', str(path)],
-                           input=np.concatenate(clips).tobytes(), check=True)
+            encode_mp3(path, np.concatenate(clips))
             fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
             name = f'{number}-{ord(char):x}-{fingerprint}.mp3'
             path.chmod(0o644)
@@ -149,10 +181,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('lessons', type=int, nargs='+')
     parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/classroom-dictionary-audio' / REVISION)
-    parser.add_argument('--output', type=Path, default=ROOT / 'dictionary-audio')
+    parser.add_argument('--reader', action='store_true', help='Build the two-page vocabulary recordings for lesson 11')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.reader and args.lessons != [11]:
+        parser.error('--reader is available for lesson 11')
+    if args.output is None:
+        args.output = ROOT / ('lesson11-reader-audio' if args.reader else 'dictionary-audio')
     args.cache.mkdir(parents=True, exist_ok=True)
     args.output.mkdir(parents=True, exist_ok=True)
     narrator = Narrator(args.cache)
-    for number in args.lessons:
-        build_lesson(narrator, number, load_lesson(number), args.output)
+    if args.reader:
+        build_reader_words(narrator, args.output)
+    else:
+        for number in args.lessons:
+            build_lesson(narrator, number, load_lesson(number), args.output)

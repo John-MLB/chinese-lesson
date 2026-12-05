@@ -200,16 +200,93 @@ function render(index) {
  const count=columns.length+(heading?1:0);
  return '<div class="continuous-board lesson10-reader l11-reader l11-p'+page+'" data-lesson="lesson11" aria-label="'+label+'，由右至左讀"><div class="lesson10-verse" style="--column-count:'+count+'">'+heading+columns.map(renderColumn).join('')+'</div></div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
 }
-function bind(root,{open}) {
- root.querySelectorAll('[data-l11-word]').forEach(button=>button.onclick=()=>{
-  const [, ,word,sound,meaning,example]=terms.find(entry=>entry[2]===button.dataset.l11Word);
-  window.lesson11Language.openPagedNote(open,'word-'+word,{
-   category:'認識詞語',
-   title:window.classroomVocabulary.annotatedTitle(word,sound),
-   chapters:[['課文中的意思',meaning],['自編例句',example]],
-   source:['萌典','https://www.moedict.tw/'+encodeURIComponent(word)]
-  },button);
+function bind(root) {
+ const buttons=root.querySelectorAll('[data-l11-word]');
+ if(!buttons.length)return;
+ const board=root.querySelector('.l11-reader');
+ const audio=document.createElement('audio');
+ audio.className='l11-word-audio';
+ audio.hidden=true;
+ board.append(audio);
+ let selected=null;
+ let page=0;
+ let request=0;
+ const panel=window.lesson11WordPanel.create(board,{
+  onPage:showPage,
+  onClose:close,
+  onReplay:play,
+  onStop:stop
  });
+
+ function stop(){
+  request++;
+  audio.pause();
+  audio.onended=null;
+  audio.onerror=null;
+  panel.setPlayback('idle');
+ }
+ function play(){
+  if(!selected)return;
+  stop();
+  const current=request;
+  const section=page===0?'meaning':'example';
+  audio.src='lesson11-reader-audio/'+selected.number+'-'+section+'.mp3';
+  panel.setPlayback('playing');
+  function failed(){
+   if(current!==request)return;
+   stop();
+   panel.setPlayback('error');
+  }
+  audio.onerror=()=>{if(audio.error)failed();};
+  audio.onended=()=>{
+   if(current!==request || !audio.ended)return;
+   // The definition recording ends with a pause. Turn the page on its actual end.
+   if(page===0)showPage(1);
+   else stop();
+  };
+  // Reuse the element started by the user's click when the example plays automatically.
+  audio.play().catch(failed);
+ }
+ function showPage(nextPage){
+  if(!selected)return;
+  page=nextPage;
+  const {button,word,sound,content}=selected;
+  panel.show(button,word,sound,page,content[page]);
+  window.lessonInk.refresh();
+  play();
+ }
+ function close(){
+  if(!selected)return;
+  stop();
+  selected=null;
+  audio.removeAttribute('src');
+  audio.load();
+  panel.hide();
+  window.lessonInk.beforeChange();
+  window.lessonInk.refresh();
+ }
+ for(const button of buttons){
+  const index=terms.findIndex(entry=>entry[2]===button.dataset.l11Word);
+  const [, ,word,sound,meaning,example]=terms[index];
+  button.onclick=()=>{
+   if(selected?.button===button){close();return;}
+   selected={button,word,sound,number:String(index+1).padStart(2,'0'),content:[meaning,example]};
+   showPage(0);
+  };
+ }
+ // Give the teacher time to write on the current card without an automatic page turn.
+ function stopForWriting(event){
+  if(selected && !audio.paused && event.target.closest('[data-ink-note] .ink-active'))stop();
+ }
+ board.addEventListener('pointerdown',stopForWriting,true);
+ window.addEventListener('pagehide',close);
+ return ()=>{
+  window.removeEventListener('pagehide',close);
+  board.removeEventListener('pointerdown',stopForWriting,true);
+  close();
+  panel.destroy();
+  audio.remove();
+ };
 }
-window.lesson11Reader={pages,render,bind,routeForLine,legacyRoute,sounds,wordReadings};
+window.lesson11Reader={pages,terms,render,bind,routeForLine,legacyRoute,sounds,wordReadings};
 })();

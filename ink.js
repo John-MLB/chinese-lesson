@@ -268,14 +268,19 @@ function finishGesture(cancel=false){
 function beforeChange(){document.querySelectorAll('[data-ink-action="paint"]').forEach(b=>penPresses.get(b)?.cancel());finishGesture(true);closePanel();setMode('view');surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null}
 function refresh(){
  finishGesture(true);surface?.light?.destroy();surface?.observer?.disconnect();surface?.svg.remove();surface=null;activateLesson(lessonNumbers[document.body.dataset.lesson]?document.body.dataset.lesson:'lesson8');
- const dialog=document.getElementById('lesson-note'),root=dialog.open?dialog.querySelector('.note-paper'):document.querySelector('#writing-example-dialog[open] .writing-paper')||document.querySelector('main .continuous-board,main [data-ink-page]');
+ const dialog=document.getElementById('lesson-note');
+ const root=dialog.open?dialog.querySelector('.note-paper'):
+  document.querySelector('#writing-example-dialog[open] .writing-paper')||
+  document.querySelector('main .l11-word-panel:not([hidden]) [data-ink-note]')||
+  document.querySelector('main .continuous-board,main [data-ink-page]');
  setupTools(Boolean(root));
  if(!root){syncMode();return}
- const key=dialog.open?'note:'+dialog.dataset.note:root.dataset.inkPage?'page:'+root.dataset.inkPage:book.lesson;
+ const noteId=dialog.open?dialog.dataset.note:root.dataset.inkNote;
+ const key=noteId?'note:'+noteId:root.dataset.inkPage?'page:'+root.dataset.inkPage:book.lesson;
  if(root.dataset.inkPage){
   root.querySelectorAll('h1,h2,h3,p,[data-writing-card],img,.sentence-practice-board').forEach((el,i)=>el.dataset.inkBlock=el.dataset.savedInkBlock||'b'+(i+1));
  }
- if(key.startsWith('note:'))root.querySelectorAll('h1,h3,p,.takeaway,img,figcaption').forEach((el,i)=>el.dataset.inkBlock='b'+i);
+ if(dialog.open)root.querySelectorAll('h1,h3,p,.takeaway,img,figcaption').forEach((el,i)=>el.dataset.inkBlock='b'+i);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.classList.add('ink-layer');
  svg.setAttribute('aria-hidden','true');
