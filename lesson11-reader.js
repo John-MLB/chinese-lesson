@@ -124,19 +124,6 @@ const wordReadings = {
  '著急':'ㄓㄠ ㄐㄧˊ','停不了':'ㄊㄧㄥˊ ㄅㄨˋ ㄌㄧㄠˇ',
  '一下':'ㄧˊ ㄒㄧㄚˋ','一跳':'ㄧˊ ㄊㄧㄠˋ','搖了':'ㄧㄠˊ ˙ㄌㄜ'
 };
-// Anchors are on the printed words. The two readings of p.120 use the very same line.
-const activities = [
- {id:'story', page:118,line:1,anchor:'愛麗絲夢遊仙境',label:'故事', title:'兔子哪裡不一樣？', prompt:'想像草地上跑過一隻兔子。讀第119頁的旁白，找出兩個讓愛麗絲想追上牠的地方。', hint:'兔子穿著鵝黃色背心，手裡還拿著懷錶。'},
- {id:'wonder',page:119,line:6,anchor:'四處張望',label:'演一演',title:'她在看什麼？',prompt:'你剛掉進一個四周都是門的地方。請先用眼睛和身體找兔子先生，再念愛麗絲的第一句話。',hint:'「這是哪裡？」可以先停一下，再看看周圍的門。'},
- {id:'look',page:119,line:10,anchor:'東張西望',label:'演一演',title:'聲音從哪裡來？',prompt:'同學躲在你身後替小門說話。你會怎麼轉頭、怎麼念「是誰在說話？」',hint:'「東張西望」是向四周張望。愛麗絲正在找剛才喊痛的那個聲音。'},
- {id:'key',page:120,line:2,anchor:'如果',label:'提問',title:'開門需要什麼？',prompt:'三腳桌說了哪個條件？找到「如果」和「就」，把他的辦法念給同桌聽。',hint:'要打開門，就得用三腳桌頭上的金鑰匙。'},
- {id:'trust',page:120,line:10,anchor:'半信半疑',label:'讀語氣',title:'同一句話，念兩次',prompt:'看著原句「真的嗎？我看看！」先當作你相信三腳桌，念一次。再當作你懷疑這杯果汁有問題，念一次。',hint:'請全班說一說：哪一次的「真的嗎」拖得比較長？哪裡停了一下？哪一次聽起來比較相信？'},
- {id:'hurry',page:121,line:3,anchor:'迫不及待',label:'演一演',title:'她急著做什麼？',prompt:'你只有二十五公分高，眼前正好有一扇小門。請用一步跨出去的動作，演出「迫不及待」。接著讀下一行，腳步會怎麼變？',hint:'她急著跨出門；一發現門鎖上了，腳步就停了下來。'},
- {id:'tears',page:121,line:8,anchor:'不由自主',label:'提問',title:'眼淚怎麼掉下來了？',prompt:'找出前面兩件讓愛麗絲難過的事。你想怎麼念「不由自主的哭了起來」？',hint:'門又鎖上了，鑰匙放在她抓不到的桌上。她難過得忍不住哭了。'},
- {id:'cake',page:122,line:5,anchor:'如果',label:'想一想',title:'同一塊蛋糕，兩種打算',prompt:'如果變大，愛麗絲打算怎麼做？如果變小呢？請兩個人各用一句「如果……就……」接下去說。',hint:'變大就拿鑰匙；變小就從門縫鑽過去。'},
- {id:'avoid',page:123,line:6,anchor:'以免',label:'提問',title:'兔子先生急著走的原因',prompt:'一位同學讀兔子先生採取的行動，另一位接讀他想避免的事。你怎麼知道他心裡很急？',hint:'他說自己遲到了，得走快點，才不會讓夫人等太久。'},
- {id:'ending',page:123,line:11,anchor:'奇幻之旅',label:'說大意',title:'愛麗絲的身體怎麼了？',prompt:'用手比一比，愛麗絲喝果汁、吃蛋糕、搖扇子後，各變成什麼樣子？用「先、接著、最後」說給同桌聽。',hint:'先變得只有二十五公分高，接著長到兩百七十幾公分，最後搖了扇子，變回原來的模樣。'}
-];
 function readings(text) {
  const result=[...text].map(char=>sounds[char]);
  for(const [word,syllables] of Object.entries(wordReadings)) {
@@ -153,13 +140,6 @@ function ranges(page,line,text) {
  terms.forEach(([p,l,word],index)=>{
   if(page===p && line===l)result.push({word,start:text.indexOf(word),number:index+1});
  });
- activities.forEach(activity=>{
-  if(page===activity.page && line===activity.line) {
-   const term=result.find(item=>item.word===activity.anchor);
-   if(term)term.activity=activity;
-   else result.push({word:activity.anchor,start:text.indexOf(activity.anchor),activity});
-  }
- });
  return result;
 }
 function segmentMarkup({text,start,full,page,line,markers,pronunciations}) {
@@ -168,7 +148,7 @@ function segmentMarkup({text,start,full,page,line,markers,pronunciations}) {
   let html='';
   for(let i=offset;i<offset+length;i++){
    const role=colon>=0 && i<colon, cue=cueStart>=0 && i>=cueStart && i<=cueEnd;
-   const blue=marker?.number && (marker.word!=='深不見底'||i===marker.start);
+   const blue=marker && (marker.word!=='深不見底'||i===marker.start);
    const cls=[role?'l11-role':'', cue?'l11-stage-direction':'',blue?'study-blue':''].filter(Boolean).join(' ');
    html+='<span data-token="p'+page+'-l'+line+'-c'+i+'" class="'+cls+'">'+ruby(full[i],pronunciations[i])+'</span>';
   }
@@ -180,11 +160,8 @@ function segmentMarkup({text,start,full,page,line,markers,pronunciations}) {
   const marker=markers.find(entry=>entry.start===offset);
   if(!marker) {body+=cells(offset,1);offset++;continue;}
   const inner=cells(offset,marker.word.length,marker);
-  if(marker.number) {
-   body+='<span class="study-term">'+inner+'<button type="button" class="study-outline" data-l11-word="'+marker.word+'" aria-label="'+marker.word+'，字義與例句" aria-haspopup="dialog"></button><span class="study-number" aria-hidden="true">'+marker.number+'</span></span>';
-  } else {
-   body+='<span class="l11-text-activity">'+inner+'<button type="button" class="l11-activity-hit" data-l11-activity="'+marker.activity.id+'" aria-label="'+marker.word+'，'+marker.activity.label+'" aria-expanded="false"></button></span>';
-  }
+  const numberClass=marker.number>=10?'study-number l11-double':'study-number';
+  body+='<span class="study-term">'+inner+'<button type="button" class="study-outline" data-l11-word="'+marker.word+'" aria-label="'+marker.word+'，字義與例句" aria-haspopup="dialog"></button><span class="'+numberClass+'" aria-hidden="true">'+marker.number+'</span></span>';
   offset+=marker.word.length;
  }
  return body;
@@ -212,10 +189,7 @@ function renderColumn(segments) {
   const boundary=i?'<span class="l11-line-boundary" data-line="'+segment.line+'" aria-label="原行 '+segment.line+'"></span>':'';
   return boundary+segmentMarkup(segment);
  }).join('');
- const buttons=segments.flatMap(({markers,start,text})=>markers.filter(m=>m.activity && m.start>=start && m.start<start+text.length)).map(({activity})=>
-  '<button class="l11-inline-button" type="button" data-l11-activity="'+activity.id+'" aria-expanded="false">'+activity.label+'</button>'+(activity.id==='story' ? '<a class="l11-inline-button l11-listen" href="https://qr.knsh.com.tw/LCPA9" target="_blank" rel="noopener noreferrer">課文朗讀</a>' : '')
- ).join('');
- return '<div class="verse-line l11-column" data-source-line="'+first.line+'"><small aria-hidden="true">'+lineNumber+'</small><div class="verse-text">'+body+'</div>'+buttons+'</div>';
+ return '<div class="verse-line l11-column" data-source-line="'+first.line+'"><small aria-hidden="true">'+lineNumber+'</small><div class="verse-text">'+body+'</div></div>';
 }
 function render(index) {
  const {page,firstLine,lastLine}=pages[index];
@@ -224,26 +198,7 @@ function render(index) {
  const heading=page===118?'<h2 class="l11-story-heading">故事便利貼</h2>':'';
  const label='課本第 '+page+' 頁　'+sourceLabel;
  const count=columns.length+(heading?1:0);
- return '<div class="continuous-board lesson10-reader l11-reader l11-p'+page+'" data-lesson="lesson11" aria-label="'+label+'，由右至左讀"><div class="lesson10-verse" style="--column-count:'+count+'">'+heading+columns.map(renderColumn).join('')+'</div><aside class="l11-cue-panel" hidden aria-live="polite"></aside></div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
-}
-// Leave the entire active speech in place and place the teaching prompt on its free side.
-function placePrompt(panel,activity) {
- const board=panel.parentElement;
- const rect=board.getBoundingClientRect();
- const following=source[activity.page].slice(activity.line).findIndex(text=>text.includes('：'));
- const last=activity.page===118?2:following<0?source[activity.page].length:activity.line+following;
- const from=activity.id==='avoid'?5:activity.line;
- const columns=[...board.querySelectorAll('.l11-column')].filter(col=>
-  [...col.querySelectorAll('[data-token]')].some(el=>{
-   const line=Number(el.dataset.token.split('-')[1].slice(1));
-   return line>=from && line<=last;
-  })
- );
- const bounds=columns.map(col=>col.getBoundingClientRect());
- const left=Math.min(...bounds.map(b=>b.left))-rect.left;
- const right=rect.right-Math.max(...bounds.map(b=>b.right));
- panel.classList.toggle('l11-prompt-right',right>left);
- panel.style.width=Math.min(34,100*Math.max(left,right)/rect.width-2.4)+'%';
+ return '<div class="continuous-board lesson10-reader l11-reader l11-p'+page+'" data-lesson="lesson11" aria-label="'+label+'，由右至左讀"><div class="lesson10-verse" style="--column-count:'+count+'">'+heading+columns.map(renderColumn).join('')+'</div></div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
 }
 function bind(root,{open}) {
  root.querySelectorAll('[data-l11-word]').forEach(button=>button.onclick=()=>{
@@ -255,33 +210,6 @@ function bind(root,{open}) {
    source:['萌典','https://www.moedict.tw/'+encodeURIComponent(word)]
   },button);
  });
- const panel=root.querySelector('.l11-cue-panel');
- let opener;
- const resize=new ResizeObserver(()=>{
-  if(opener && !panel.hidden)placePrompt(panel,activities.find(a=>a.id===opener.dataset.l11Activity));
- });
- resize.observe(panel.parentElement);
- const close=()=>{
-  panel.hidden=true;
-  window.lessonInk?.refresh();
-  root.querySelectorAll('[data-l11-activity][aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
-  opener?.focus({preventScroll:true});
- };
- root.querySelectorAll('[data-l11-activity]').forEach(button=>button.onclick=()=>{
-  if(button.getAttribute('aria-expanded')==='true'){close();return;}
-  root.querySelectorAll('[data-l11-activity]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.l11Activity===button.dataset.l11Activity)));
-  opener=button;
-  const activity=activities.find(a=>a.id===button.dataset.l11Activity);
-  panel.innerHTML='<div class="l11-cue-top"><strong>'+activity.title+'</strong><button type="button" data-l11-close aria-label="關閉活動，回到這句課文">×</button></div><p>'+activity.prompt+'</p><details><summary>看參考說法</summary><p>'+activity.hint+'</p></details>';
-  placePrompt(panel,activity);
-  panel.hidden=false;
-  window.annotateLesson11?.(panel);
-  window.lessonInk?.refresh();
-  panel.querySelector('[data-l11-close]').onclick=close;
-  panel.querySelector('[data-l11-close]').focus({preventScroll:true});
- });
- panel.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
- return ()=>resize.disconnect();
 }
 window.lesson11Reader={pages,render,bind,routeForLine,legacyRoute,sounds,wordReadings};
 })();
