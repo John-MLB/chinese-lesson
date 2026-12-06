@@ -520,15 +520,17 @@ function bindMoviePlayer(panel,fullscreen=false){
   else if(video.webkitDisplayingFullscreen)video.webkitExitFullscreen?.();
  }
  video.addEventListener('error',showError);
+ // MSE can stall on the final frame when the audio and video tracks end a few frames apart.
+ function finishStream(){
+  if(!finalFragmentBuffered||video.paused||!video.buffered.length)return;
+  const bufferedEnd=video.buffered.end(video.buffered.length-1);
+  const tolerance=video.seeking ? 0.25 : 0.15;
+  if(video.duration-video.currentTime<=tolerance&&video.duration-bufferedEnd<=.12)close();
+ }
  if(fullscreen){
   video.addEventListener('ended',close);
-  // MSE can stall on the final frame when the audio and video tracks end a few frames apart.
-  const finishStream=()=>{
-   if(!finalFragmentBuffered||video.paused||video.seeking||!video.buffered.length)return;
-   const bufferedEnd=video.buffered.end(video.buffered.length-1);
-   if(video.duration-video.currentTime<=.15&&video.duration-bufferedEnd<=.12)close();
-  };
   video.addEventListener('waiting',finishStream);
+  video.addEventListener('seeking',finishStream);
   video.addEventListener('timeupdate',finishStream);
   video.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&error.hidden)close()});
   video.addEventListener('webkitendfullscreen',()=>{if(error.hidden)close()});
@@ -561,7 +563,9 @@ function bindMoviePlayer(panel,fullscreen=false){
    if(window.Hls?.isSupported()){
     stream=new Hls();
     stream.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)showError()});
-    stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{if(data.frag.endList)finalFragmentBuffered=true});
+    stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{
+     if(data.frag.endList){finalFragmentBuffered=true;finishStream()}
+    });
     stream.loadSource(button.href);
     stream.attachMedia(video);
    }else{
