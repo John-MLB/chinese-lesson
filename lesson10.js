@@ -54,7 +54,11 @@ function unit() {
  }).join('')}</div><footer><a href="index.html#home" target="_parent">第三單元・放眼看世界</a></footer>`;
 }
 function catalogue(number='第十課',title='奇幻旋律',author='侯詩瑜',prefix='lesson10',cards=sections) {
- return `<section class="lesson9-catalogue"><p class="kicker">第四單元・${number}</p><h1>${title}</h1><p class="sub">${author}</p><div class="lesson9-menu">${cards.map(([id,heading,icon,description])=>`<a class="card" href="#${prefix}-${id}"><span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${heading}</h2><p>${description}</p></a>`).join('')}</div></section>`;
+ const entries=cards.map(([id,heading,icon,description,film])=>{
+  const target=film?`href="${film}" data-lesson-film aria-haspopup="dialog"`:`href="#${prefix}-${id}"`;
+  return `<a class="card" ${target}><span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${heading}</h2><p>${description}</p></a>`;
+ });
+ return `<section class="lesson9-catalogue"><p class="kicker">第四單元・${number}</p><h1>${title}</h1><p class="sub">${author}</p><div class="lesson9-menu">${entries.join('')}</div></section>`;
 }
 
 function markedText(text,page,line,token){
@@ -447,9 +451,7 @@ function toggleRhetoric(button){
 const app=document.querySelector('#app');
 const dialog=document.querySelector('#lesson-note');
 const movieDialog=document.querySelector('#middle-east-video');
-const movie=movieDialog.querySelector('video');
-const movieError=movieDialog.querySelector('[data-video-error]');
-let movieOpener=null;
+const filmDialog=document.querySelector('#lesson-film');
 let currentRoute='';
 let stopStrokePlayer;
 const exampleDialog=document.querySelector('#writing-example-dialog');
@@ -499,20 +501,84 @@ exampleDialog.addEventListener('close',()=>{
  if(!exampleDialog.open){lessonInk.beforeChange();lessonInk.refresh()}
 });
 
-function playMovie(){
- movie.play().catch(()=>{if(movie.error)movieError.hidden=false});
+function bindMoviePlayer(panel,fullscreen=false){
+ const video=panel.querySelector('video');
+ const error=panel.querySelector('[data-video-error]');
+ const close=()=>{if(panel.open)panel.close()};
+ let opener;
+ let stream;
+ let finalFragmentBuffered=false;
+ function play(){
+  video.play().catch(()=>{if(video.error)error.hidden=false});
+ }
+ panel.querySelector('[data-video-restart]').onclick=()=>{video.currentTime=0;play()};
+ panel.querySelector('[data-video-close]').onclick=close;
+ function showError(){
+  if(!panel.open)return;
+  error.hidden=false;
+  if(document.fullscreenElement===video)document.exitFullscreen().catch(()=>{});
+  else if(video.webkitDisplayingFullscreen)video.webkitExitFullscreen?.();
+ }
+ video.addEventListener('error',showError);
+ if(fullscreen){
+  video.addEventListener('ended',close);
+  // MSE can stall on the final frame when the audio and video tracks end a few frames apart.
+  const finishStream=()=>{
+   if(!finalFragmentBuffered||video.paused||video.seeking||!video.buffered.length)return;
+   const bufferedEnd=video.buffered.end(video.buffered.length-1);
+   if(video.duration-video.currentTime<=.15&&video.duration-bufferedEnd<=.12)close();
+  };
+  video.addEventListener('waiting',finishStream);
+  video.addEventListener('timeupdate',finishStream);
+  video.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&error.hidden)close()});
+  video.addEventListener('webkitendfullscreen',()=>{if(error.hidden)close()});
+ }
+ panel.addEventListener('close',async()=>{
+  if(panel.open)return;
+  const previous=opener;
+  opener=null;
+  video.pause();
+  if(document.fullscreenElement===video)await document.exitFullscreen().catch(()=>{});
+  else if(video.webkitDisplayingFullscreen)video.webkitExitFullscreen?.();
+  if(panel.open)return;
+  if(fullscreen){
+   stream?.destroy();
+   stream=null;
+   video.removeAttribute('src');
+   video.load();
+  }
+  if(previous?.isConnected)previous.focus({preventScroll:true});
+ });
+ return button=>{
+  opener=button;
+  panel.showModal();
+  const nativeFullscreen=fullscreen&&!document.fullscreenEnabled&&typeof video.webkitEnterFullscreen==='function';
+  if(fullscreen){
+   error.hidden=true;
+   finalFragmentBuffered=false;
+   video.muted=false;
+   video.playsInline=!nativeFullscreen;
+   if(window.Hls?.isSupported()){
+    stream=new Hls();
+    stream.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)showError()});
+    stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{if(data.frag.endList)finalFragmentBuffered=true});
+    stream.loadSource(button.href);
+    stream.attachMedia(video);
+   }else{
+    video.src=button.href;
+   }
+  }
+  play();
+  // Both requests need to start during the tap. Keep the player open if the browser only allows inline video.
+  if(fullscreen){
+   if(nativeFullscreen){
+    try{video.webkitEnterFullscreen()}catch{/* Native controls remain available. */}
+   }else if(video.requestFullscreen)video.requestFullscreen().catch(()=>{});
+  }
+ };
 }
-movieDialog.querySelector('[data-video-restart]').onclick=()=>{
- movie.currentTime=0;
- playMovie();
-};
-movieDialog.querySelector('[data-video-close]').onclick=()=>movieDialog.close();
-movie.addEventListener('error',()=>{movieError.hidden=false});
-movieDialog.addEventListener('close',()=>{
- movie.pause();
- if(movieOpener?.isConnected)movieOpener.focus({preventScroll:true});
- movieOpener=null;
-});
+const openMovie=bindMoviePlayer(movieDialog);
+const openFilm=bindMoviePlayer(filmDialog,true);
 const brandTitle=document.querySelector('[data-brand-title]');
 const brandText=brandTitle.textContent;
 function render() {
@@ -533,6 +599,7 @@ function render() {
  lessonInk.beforeChange();
  if(dialog.open)dialog.close();
  if(movieDialog.open)movieDialog.close();
+ if(filmDialog.open)filmDialog.close();
  if(mountainDialog.open)mountainDialog.close();
  if(/^lesson11(?:-|$)/.test(route)){
   if(brandTitle.childElementCount)brandTitle.textContent=brandText;
@@ -597,6 +664,13 @@ function render() {
 }
 
 app.addEventListener('click',event=>{
+ const film=event.target.closest('[data-lesson-film]');
+ if(film){
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openFilm(film);
+  return;
+ }
  if(document.body.dataset.lesson==='lesson11')return;
  const term=event.target.closest('a.writing-term');
  if(term){
@@ -619,9 +693,7 @@ app.addEventListener('click',event=>{
  }
  const opener=event.target.closest('[data-middle-east]');
  if(opener){
-  movieOpener=opener;
-  movieDialog.showModal();
-  playMovie();
+  openMovie(opener);
   return;
  }
  const rhetoric=event.target.closest('[data-rhetoric]');
@@ -637,7 +709,7 @@ app.addEventListener('click',event=>{
  }
 });
 document.addEventListener('keydown',event=>{
- if(exampleDialog.open||mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
+ if(exampleDialog.open||mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||filmDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
  const step={ArrowLeft:'1',ArrowRight:'-1'}[event.key];
  if(!step)return;
  const turns=app.querySelector('.writing-turns');

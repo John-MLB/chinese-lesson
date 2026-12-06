@@ -159,7 +159,7 @@
   right: calc(100% + 12px);
   cursor: pointer;
 }
-#middle-east-video {
+.lesson-movie {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -175,14 +175,14 @@
   background: #0c1718;
   color: #fff;
 }
-#middle-east-video[open] { display: grid; grid-template-rows: minmax(0,1fr) auto; }
-#middle-east-video::backdrop { background: #15282588; backdrop-filter: blur(7px); }
-#middle-east-video video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.middle-east-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 7px 12px; }
-.middle-east-toolbar h2 { color: #fff; font-size: 24px; margin: 0; }
-#middle-east-video button { cursor: pointer; min-height: 46px; }
+.lesson-movie[open] { display: grid; grid-template-rows: minmax(0,1fr) auto; }
+.lesson-movie::backdrop { background: #15282588; backdrop-filter: blur(7px); }
+.lesson-movie video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lesson-movie-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 7px 12px; }
+.lesson-movie-toolbar h2 { color: #fff; font-size: 24px; margin: 0; }
+.lesson-movie button { cursor: pointer; min-height: 46px; }
 #middle-east-video [data-video-close] { font: 36px/1 system-ui,sans-serif; min-width: 56px; padding: 0 10px; }
-#middle-east-video [data-video-error] { position: absolute; inset: 35% 12% auto; padding: 25px; background: #182c29; text-align: center; font-size: 30px; }
+.lesson-movie [data-video-error] { position: absolute; inset: 35% 12% auto; padding: 25px; background: #182c29; text-align: center; font-size: 30px; }
 
 /* Extra space between vertical columns accommodates individually positioned tones. */
 .lesson-reading { ruby-position: over; }

@@ -7,7 +7,7 @@
  <link rel="stylesheet" href="classroom-layout.css">
  <link rel="stylesheet" href="ink.css?v=7">
  <link rel="stylesheet" href="lesson9.css?v=7">
- <link rel="stylesheet" href="lesson10.css?v=51">
+ <link rel="stylesheet" href="lesson10.css?v=52">
  <link rel="stylesheet" href="classroom-vocabulary.css?v=2">
  <link rel="stylesheet" href="lesson11-reader.css?v=5">
  <link rel="stylesheet" href="lesson11-language.css?v=8">
@@ -68,13 +68,22 @@
  </div>
  <audio preload="none"></audio>
 </dialog>
-<dialog id="middle-east-video" aria-labelledby="middle-east-title">
+<dialog id="middle-east-video" class="lesson-movie" aria-labelledby="middle-east-title">
  <video controls playsinline preload="none" src="Keelung-Middle-East-Living-Map.mp4" aria-label="從基隆飛到中東"></video>
  <p data-video-error role="status" hidden>影片載入失敗，請重新整理後再試。</p>
- <div class="middle-east-toolbar">
+ <div class="lesson-movie-toolbar">
   <h2 id="middle-east-title">中東世界</h2>
   <button type="button" data-video-restart>從頭播放</button>
   <button type="button" data-video-close aria-label="關閉影片，返回課文" autofocus>×</button>
+ </div>
+</dialog>
+<dialog id="lesson-film" class="lesson-movie" aria-labelledby="lesson-film-title">
+ <video controls playsinline preload="none" aria-label="兔子先生等等我・課文動畫"></video>
+ <p data-video-error role="status" hidden>影片載入失敗，請關閉後再點一次「課文動畫」。</p>
+ <div class="lesson-movie-toolbar">
+  <h2 id="lesson-film-title">兔子先生等等我</h2>
+  <button type="button" data-video-restart>從頭播放</button>
+  <button type="button" data-video-close autofocus>回本課目錄</button>
  </div>
 </dialog>
 <script src="ink.js?v=21"></script>
@@ -112,8 +121,9 @@
 <script src="lesson11-workbook/p86-88.js?v=1"></script>
 <script src="lesson11-workbook/p89-91.js?v=1"></script>
 <script src="lesson11-workbook/p92-93.js?v=1"></script>
-<script src="lesson11.js?v=6"></script>
-<script src="lesson10.js?v=47"></script>
+<script src="lesson11.js?v=7"></script>
+<script src="vendor/hls-1.7.4/hls.light.min.js"></script>
+<script src="lesson10.js?v=48"></script>
 <script src="lesson10-sentence-reveal.js?v=9"></script>
 <script src="lesson10-carpet-cues.js?v=2"></script>
 <script src="lesson10-sesame-cues.js?v=1"></script>
