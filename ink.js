@@ -12,7 +12,7 @@ const NOTE9_IDS=[
  ...['monkhood','monarchy','market','music-festival'].map(id=>'l9-knowledge-'+id),
  ...['dike','nomination','heading','appearance','atmosphere','cause','purpose'].map(id=>'l9-practice-'+id)
 ];
-const lessonNumbers={lesson8:'八',lesson9:'九',lesson10:'十',lesson11:'十一'};
+const lessonNumbers={lesson8:'八',lesson9:'九',lesson10:'十',lesson11:'十一',lesson12:'十二'};
 const MAX_POINTS=150000, MAX_BYTES=12*1024*1024;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const emptyBook=lesson=>({format:'chinese-lesson-notes',version:1,lesson,surfaces:{}});
@@ -27,8 +27,9 @@ function validate(raw){
  for(const [key,strokes] of Object.entries(raw.surfaces)){
   const lesson10Page=raw.lesson==='lesson10'&&/^page:(?:write(?:-(?:[1-9]|1[0-5])(?:-(?:dictionary|dict-[1-9]\d?-[1-9]\d?|art-[1-9]\d?|strokes|shape|meanings(?:-\d+-\d+)?|idioms(?:-\d+)?))?)?|recognize|words|listen|sentences|idiom-[13]|(?:blink|instant|mountains|feast)(?:-examples)?)$/.test(key);
   const quotePage=Number(raw.lesson.slice('lesson'.length))>=10&&/^page:write-quote-[\p{Script=Han}]-[\p{Script=Han}]{1,20}$/u.test(key);
-  const practice=quotePage||lesson10Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize(?:-2)?|words(?:-[23])?|listen(?:-2)?|sentences(?:-[1-6](?:-examples)?|-5-source)?|understand|structure(?:-[1-3])?|summary(?:-2)?|quiz-[1-4]|workbook-(?:8[6-9]|9[0-3])-(?:[1-9]\d?|original))$/.test(key));
-  const scriptNote=raw.lesson==='lesson11'&&/^note:l11-[a-z0-9\p{Script=Han}-]{1,64}$/u.test(key);
+  const lesson12Page=raw.lesson==='lesson12'&&/^page:write(?:-[a-z0-9-]{1,50})?$/.test(key);
+  const practice=quotePage||lesson10Page||lesson12Page||(raw.lesson==='lesson11'&&/^page:(?:write(?:-[a-z0-9-]{1,50})?|recognize(?:-2)?|words(?:-[23])?|listen(?:-2)?|sentences(?:-[1-6](?:-examples)?|-5-source)?|understand|structure(?:-[1-3])?|summary(?:-2)?|quiz-[1-4]|workbook-(?:8[6-9]|9[0-3])-(?:[1-9]\d?|original))$/.test(key));
+  const scriptNote=['lesson11','lesson12'].includes(raw.lesson)&&key.startsWith('note:l'+raw.lesson.slice(6)+'-')&&/^note:l1[12]-[a-z0-9\p{Script=Han}-]{1,64}$/u.test(key);
   if(!practice&&!scriptNote&&key!==raw.lesson&&!(raw.lesson==='lesson10'?/^note:l10-word-[\p{Script=Han}]{1,4}$/u.test(key):(raw.lesson==='lesson8'?NOTE_IDS:NOTE9_IDS).includes(key.replace(/^note:/,''))))throw Error('筆記頁面名稱不正確。');
   if(!practice&&key!==raw.lesson&&!key.startsWith('note:'))throw Error('筆記頁面名稱不正確。');
   if(!Array.isArray(strokes)||(total+=strokes.length)>5000)throw Error('筆記筆數太多。');
@@ -36,7 +37,7 @@ function validate(raw){
    if(!s||!(s.tool==='highlight'?HIGHLIGHT_COLORS:COLORS).includes(s.color)||![3,6,10].includes(s.width)||!['pen','line','highlight'].includes(s.tool)||!Array.isArray(s.points)||s.points.length<1||s.points.length>12000)throw Error('筆跡資料不完整。');
    count+=s.points.length;if(count>MAX_POINTS)throw Error('筆記太大，請分成不同檔案保存。');
    const points=s.points.map(p=>{
-    const pattern=key==='lesson8'?/^p[0-4]-l\d{1,2}-c\d{1,3}$/:key==='lesson9'?/^(?:p[0-3]-(?:l\d{1,2}-(?:c\d{1,3}|indent|number)|image[0-3])|s[2-4]-i[0-2]-l[01]-c\d{1,3})$/:key==='lesson10'?/^(?:story-c\d{1,3}|l[1-5]-r[0-8]-c\d{1,2})$/:key==='lesson11'?/^p(?:11[89]|12[0-3])-l(?:[0-9]|1[01])-c\d{1,3}$/:/^b\d{1,3}$/;
+    const pattern=key==='lesson8'?/^p[0-4]-l\d{1,2}-c\d{1,3}$/:key==='lesson9'?/^(?:p[0-3]-(?:l\d{1,2}-(?:c\d{1,3}|indent|number)|image[0-3])|s[2-4]-i[0-2]-l[01]-c\d{1,3})$/:key==='lesson10'?/^(?:story-c\d{1,3}|l[1-5]-r[0-8]-c\d{1,2})$/:key==='lesson12'?/^p(?:12[89]|13[0-3])-(?:l(?:[1-9]|10)-c\d{1,2}|art[01])$/:key==='lesson11'?/^p(?:11[89]|12[0-3])-l(?:[0-9]|1[01])-c\d{1,3}$/:/^b\d{1,3}$/;
     if(!p||typeof p.a!=='string'||!pattern.test(p.a)||![p.x,p.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=30))throw Error('筆跡座標不正確。');
     return {a:p.a,x:p.x,y:p.y};
    });

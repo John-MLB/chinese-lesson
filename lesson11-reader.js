@@ -232,7 +232,7 @@ function render(index) {
  const count=columns.length+(heading?1:0);
  return '<div class="continuous-board lesson10-reader l11-reader l11-p'+page+'" data-lesson="lesson11" aria-label="'+label+'，由右至左讀"><div class="lesson10-verse" style="--column-count:'+count+'">'+heading+columns.map(renderColumn).join('')+'</div></div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
 }
-function bind(root) {
+function bind(root,wordCards=cards,audioDir='lesson11-reader-audio',artwork=illustrations) {
  const buttons=root.querySelectorAll('[data-l11-word],[data-l11-extra]');
  if(!buttons.length)return;
  const board=root.querySelector('.l11-reader');
@@ -261,7 +261,7 @@ function bind(root) {
   if(!selected)return;
   stop();
   const current=request;
-  audio.src='lesson11-reader-audio/'+selected.card.pages[page].audio+'.mp3';
+  audio.src=audioDir+'/'+selected.card.pages[page].audio+'.mp3';
   panel.setPlayback('playing');
   function failed(){
    if(current!==request)return;
@@ -282,7 +282,7 @@ function bind(root) {
   if(!selected)return;
   page=nextPage;
   const {button,card}=selected;
-  panel.show(button,card,page,page===0?illustrations[card.word]:null);
+  panel.show(button,card,page,page===0?artwork[card.word]:null);
   window.lessonInk.refresh();
   play();
  }
@@ -301,8 +301,8 @@ function bind(root) {
  }
  for(const button of buttons){
   const word=button.dataset.l11Word||button.dataset.l11Extra;
-  const card=cards.get(word);
-  const art=illustrations[word];
+  const card=wordCards.get(word);
+  const art=artwork[word];
   if(art)new Image().src='lesson11-reader-art/'+art.file+'.webp';
   button.onclick=()=>{
    if(selected?.button===button){close();return;}

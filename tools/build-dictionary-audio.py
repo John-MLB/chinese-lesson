@@ -202,6 +202,8 @@ if __name__ == '__main__':
     reader_modes.add_argument('--reader-extras', action='store_true', help='Build the highlighted reading notes for lesson 11')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if 12 in args.lessons:
+        parser.error('For lesson 12 use tools/build-lesson12-audio.py for HsiaoChen (zh-TW).')
     is_reader = args.reader or args.reader_extras
     if is_reader and args.lessons != [11]:
         parser.error('Reader audio is available for lesson 11')

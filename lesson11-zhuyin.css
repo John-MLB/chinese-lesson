@@ -1,13 +1,13 @@
 /* Reserve a column on the right of each character in horizontal and vertical text alike. */
-:is(body[data-lesson="lesson11"], .l10-writing, #writing-example-dialog) .lesson-reading {
+:is(body:is([data-lesson="lesson11"],[data-lesson="lesson12"]), .l10-writing, #writing-example-dialog) .lesson-reading {
   display: inline-block;
   width: 1.48em;
   height: 1em;
   vertical-align: baseline;
   text-indent: 0;
 }
-:is(body[data-lesson="lesson11"], .l10-writing, #writing-example-dialog) .zhuyin-inline { vertical-align: -.09em; }
-:is(body[data-lesson="lesson11"] :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph {
+:is(body:is([data-lesson="lesson11"],[data-lesson="lesson12"]), .l10-writing, #writing-example-dialog) .zhuyin-inline { vertical-align: -.09em; }
+:is(body:is([data-lesson="lesson11"],[data-lesson="lesson12"]) :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph {
   display: inline-block;
   position: relative;
   writing-mode: horizontal-tb;
@@ -18,7 +18,7 @@
   line-height: 1;
   text-indent: 0;
 }
-body[data-lesson="lesson11"] .vocab-glyph > span:first-child {
+body:is([data-lesson="lesson11"],[data-lesson="lesson12"]) .vocab-glyph > span:first-child {
   position: absolute;
   top: 0;
   left: 0;
@@ -27,7 +27,7 @@ body[data-lesson="lesson11"] .vocab-glyph > span:first-child {
   height: 1em;
   text-align: center;
 }
-:is(body[data-lesson="lesson11"] :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph .vocab-zhuyin {
+:is(body:is([data-lesson="lesson11"],[data-lesson="lesson12"]) :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph .vocab-zhuyin {
   position: absolute;
   top: 50%;
   right: 0;
@@ -38,10 +38,10 @@ body[data-lesson="lesson11"] .vocab-glyph > span:first-child {
   font: 400 .29em/1 var(--font-kai);
   transform: translateY(-50%);
 }
-:is(body[data-lesson="lesson11"] :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph :is(.vocab-tone, .vocab-neutral) {
+:is(body:is([data-lesson="lesson11"],[data-lesson="lesson12"]) :is(#app, #lesson-note), .l10-writing, #writing-example-dialog) .vocab-glyph :is(.vocab-tone, .vocab-neutral) {
   font-size: .82em;
 }
-body[data-lesson="lesson11"] .vocab-glyph .vocab-neutral {
+body:is([data-lesson="lesson11"],[data-lesson="lesson12"]) .vocab-glyph .vocab-neutral {
   position: static;
   height: .47em;
   width: 1.22em;

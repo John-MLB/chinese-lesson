@@ -26,7 +26,14 @@ window.lesson10StrokePlayer = (() => {
   original:{url:'lesson10-stroke-counts.mp3',slot:1.5},
   triple:{url:'lesson10-stroke-counts-3x.mp3',slot:1}
  };
- function recording(){return playbackRate===3?tracksBySpeed.triple:tracksBySpeed.original}
+ const lesson12Counts={
+  original:{url:'lesson12-reader-audio/hsiaochen/stroke-counts.mp3',slot:1.5},
+  fast:{url:'lesson12-reader-audio/hsiaochen/stroke-counts-fast.mp3',slot:1}
+ };
+ function recording(){
+  if(document.body.dataset.lesson==='lesson12')return playbackRate===1?lesson12Counts.original:lesson12Counts.fast;
+  return playbackRate===3?tracksBySpeed.triple:tracksBySpeed.original;
+ }
  function prepareVoice(unlock=false){
   const Engine=window.AudioContext||window.webkitAudioContext;
   if(!Engine)return Promise.reject(new Error('audio unavailable'));
@@ -73,8 +80,8 @@ window.lesson10StrokePlayer = (() => {
   const source=context.createBufferSource();
   const recorded=number<=Math.round(track.buffer.duration/track.slot);
   source.buffer=recorded?track.buffer:longerCount(track,number);
-  // The triple-speed clips use the original voice, shortened without shifting pitch.
-  source.playbackRate.value=playbackRate===2?1.35:1;
+  // The newer recordings have separate, pitch-preserving fast counts.
+  source.playbackRate.value=track===tracksBySpeed.original&&playbackRate===2?1.35:1;
   source.connect(context.destination);
   source.onended=()=>{source.disconnect();if(voice===source)voice=null};
   voice=source;

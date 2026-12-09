@@ -1,0 +1,61 @@
+/* All column measurements refer to the whole board, including on illustrated pages. */
+.l11-reader.l12-reader {
+ display:flex;
+ flex-direction:row-reverse;
+ align-items:stretch;
+ gap:0;
+ background:#fffdf7;
+}
+.l12-reader .lesson10-verse {
+ --l12-top:5cqh;
+ --l12-bottom:1.1cqh;
+ --l12-row:calc((100cqh - var(--l12-top) - var(--l12-bottom)) / 13);
+ --verse-font:min(60.0623px,4.5cqw,var(--l12-row));
+ /* Original page 2 measured 120.42px between columns at classroom scale. */
+ --l12-pitch:min(120.42px,calc((100cqw - .46em) / 11));
+ flex:1;min-width:0;width:auto;margin:0;
+ grid-auto-columns:var(--l12-pitch);justify-content:start;
+ padding:var(--l12-top) .23em var(--l12-bottom);
+}
+.l12-reader.l12-illustrated .lesson10-verse {flex:0 0 calc(var(--column-count) * var(--l12-pitch) + .46em);}
+.l12-reader .l11-column,
+.l12-reader .l11-column:has(.study-number),
+.l12-reader .l11-column:first-child:has(.study-number) {
+ width:1.48em;min-width:0;margin:0;align-items:stretch;
+}
+.l12-reader .l11-column small {
+ position:absolute;bottom:100%;left:0;width:100%;min-height:0;
+ text-align:center;white-space:nowrap;
+}
+.l12-reader .verse-text,.l12-reader .verse-text .study-term {
+ display:flex;flex-direction:column;align-items:flex-start;
+ writing-mode:horizontal-tb;gap:var(--l12-leading);line-height:1;
+}
+.l12-reader .verse-text [data-token],
+.l12-reader .verse-text [data-token]:has(> .lesson-reading) {
+ display:flex;align-items:center;justify-content:center;
+ width:1.48em;height:var(--l12-row);flex:none;
+}
+.l12-reader .verse-text [data-token]:not(:has(> ruby)) {
+ width:1em;writing-mode:vertical-rl;text-orientation:mixed;
+}
+.l12-reader .l12-indent {height:calc(2 * var(--l12-row));flex:none;}
+.l12-reader .l12-paragraph {
+ display:grid;place-items:center;width:var(--verse-font);height:var(--verse-font);
+ color:#685033;border:2px solid #947c5c;border-radius:.2em;
+ font:600 calc(.76 * var(--verse-font))/1 var(--font-kai);
+}
+.l12-reader .l11-story-heading {margin:0;align-self:start;}
+.l12-reader .study-number {bottom:calc(100% - .13em);}
+.l12-reader .study-number.l11-double {font-size:.64em;transform:scaleX(.53);}
+.l12-reader .l12-picture {display:block;align-self:center;min-width:0;flex:1;height:86%;object-fit:contain;mix-blend-mode:multiply;}
+.l12-reader.l12-intro > .l12-picture {flex:none;}
+.l12-reader.l12-intro .l12-picture {width:24%;height:98%;}
+.l12-reader .l12-title {display:flex;flex-direction:column;align-items:center;align-self:center;gap:.5rem;flex:0 0 15%;height:89%;margin:0;}
+.l12-reader.l12-intro .l12-title .l12-picture {width:100%;height:0;min-height:0;flex:1;}
+.l12-title figcaption {color:#685033;font-size:22px;}
+body[data-lesson="lesson12"] .language-stroke {aspect-ratio:294/238;background-image:url("lesson12-art/writing-cards.webp");}
+body[data-lesson="lesson12"] .language-overview .writing-grid {width:min(100%,calc((100dvh - 120px)*294/238*5/3 + 48px));}
+body[data-lesson="lesson12"] .language-writing .stroke-stage:not(.animated-stage) .writing-paper {width:min(100cqw,calc(100cqh*294/238));}
+body[data-lesson="lesson12"] .lesson9-menu article.card {background:#f7f6ef;color:#485549;}
+body[data-lesson="lesson12"] .lesson9-menu article.card:hover {transform:none;}

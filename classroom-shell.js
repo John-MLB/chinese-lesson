@@ -11,10 +11,10 @@
   frame.style.transform=`translate(0px,${(height-HEIGHT*scale)/2}px) scale(${scale})`;
  }
  const legacyPage='classroom.html?v=20261124-6';
- const unit4Page='unit4.html?v=72';
+ const unit4Page='unit4.html?v=75';
  let activePage;
  function pageFor(hash){
-  return /^#(?:unit4$|lesson1[01](?:-|$))/.test(hash)?unit4Page:legacyPage;
+  return /^#(?:unit4$|lesson1[012](?:-|$))/.test(hash)?unit4Page:legacyPage;
  }
  function loadPage(hash){
   const nextPage=pageFor(hash);

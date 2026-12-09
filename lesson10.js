@@ -48,15 +48,17 @@ function art(file, description, cls='') {
 function unit() {
  return `<div class="hero unit4-hero"><div><p class="kicker">康軒國語・四年級上學期・第四單元</p><h1>魔法變變變</h1><p class="sub">${unitIntro}</p></div></div>
  <div class="cards unit4-cards">${lessons.map(([number,title,image,description],i)=>{
-  const label=i<2?`<span class="button primary">進入${number} →</span>`:'';
+  const label=`<span class="button primary">進入${number} →</span>`;
   const contents=`${art('unit4-'+image,'','unit4-icon')}<span class="number">${number}</span><h2><mark>${title}</mark></h2><p>${description}</p>${label}`;
-  return i<2?`<a class="card current" href="#lesson${10+i}">${contents}</a>`:`<article class="card">${contents}</article>`;
+  return `<a class="card current" href="#lesson${10+i}">${contents}</a>`;
  }).join('')}</div><footer><a href="index.html#home" target="_parent">第三單元・放眼看世界</a></footer>`;
 }
 function catalogue(number='第十課',title='奇幻旋律',author='侯詩瑜',prefix='lesson10',cards=sections) {
  const entries=cards.map(([id,heading,icon,description,film])=>{
+  const contents=`<span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${heading}</h2><p>${description}</p>`;
+  if(!id)return `<article class="card">${contents}</article>`;
   const target=film?`href="${film}" data-lesson-film aria-haspopup="dialog"`:`href="#${prefix}-${id}"`;
-  return `<a class="card" ${target}><span class="lesson9-card-icon" aria-hidden="true">${icon}</span><h2>${heading}</h2><p>${description}</p></a>`;
+  return `<a class="card" ${target}>${contents}</a>`;
  });
  return `<section class="lesson9-catalogue"><p class="kicker">第四單元・${number}</p><h1>${title}</h1><p class="sub">${author}</p><div class="lesson9-menu">${entries.join('')}</div></section>`;
 }
@@ -605,9 +607,10 @@ function render() {
  if(movieDialog.open)movieDialog.close();
  if(filmDialog.open)filmDialog.close();
  if(mountainDialog.open)mountainDialog.close();
- if(/^lesson11(?:-|$)/.test(route)){
+ const extraLesson=/^(lesson1[12])(?:-|$)/.exec(route);
+ if(extraLesson){
   if(brandTitle.childElementCount)brandTitle.textContent=brandText;
-  stopStrokePlayer=window.lesson11.render(app,route,catalogue);
+  stopStrokePlayer=window[extraLesson[1]].render(app,route,catalogue);
   return;
  }
  if(!brandTitle.childElementCount)annotateLesson10(brandTitle);
@@ -675,7 +678,7 @@ app.addEventListener('click',event=>{
   openFilm(film);
   return;
  }
- if(document.body.dataset.lesson==='lesson11')return;
+ if(document.body.dataset.lesson!=='lesson10')return;
  const term=event.target.closest('a.writing-term');
  if(term){
   event.preventDefault();
