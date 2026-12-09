@@ -2,19 +2,21 @@
 (() => {
 'use strict';
 
-function create(board,{onPage,onClose,onReplay,onStop}) {
+function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',triggers='[data-l11-word],[data-l11-extra]'}) {
  const panel=document.createElement('section');
- panel.id='l11-word-panel';
+ panel.id=id;
  panel.className='l11-word-panel';
  panel.hidden=true;
  panel.tabIndex=-1;
  panel.setAttribute('role','dialog');
- panel.setAttribute('aria-labelledby','l11-word-title l11-word-kind');
+ const titleId=id==='l11-word-panel'?'l11-word-title':id+'-title';
+ const kindId=id==='l11-word-panel'?'l11-word-kind':id+'-kind';
+ panel.setAttribute('aria-labelledby',titleId+' '+kindId);
  panel.innerHTML=`
   <button type="button" class="l11-word-close" data-word-action="close" aria-label="關閉小卡">×</button>
   <div class="l11-word-reading">
-   <h2 data-ink-block="b1" class="l11-word-title" id="l11-word-title"></h2>
-   <h3 data-ink-block="b2" class="l11-word-kind" id="l11-word-kind"></h3>
+   <h2 data-ink-block="b1" class="l11-word-title" id="${titleId}"></h2>
+   <h3 data-ink-block="b2" class="l11-word-kind" id="${kindId}"></h3>
    <figure class="l11-card-art" data-ink-block="b4" hidden><img alt=""><figcaption hidden></figcaption></figure>
    <p data-ink-block="b3" class="l11-word-text"></p>
   </div>
@@ -40,13 +42,13 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
  let opener=null;
  let pageIndex=0;
 
- for(const button of board.querySelectorAll('[data-l11-word],[data-l11-extra]')){
+ for(const button of board.querySelectorAll(triggers)){
   button.setAttribute('aria-controls',panel.id);
   button.setAttribute('aria-expanded','false');
  }
  function place() {
   if(!opener)return;
-  const paper=board.getBoundingClientRect(),column=opener.closest('.l11-column').getBoundingClientRect();
+  const paper=board.getBoundingClientRect(),column=(opener.closest('.l11-column')||opener).getBoundingClientRect();
   const outline=opener.getBoundingClientRect(),number=opener.parentElement.querySelector('.study-number')?.getBoundingClientRect()||outline;
   const margin=Math.min(20,paper.width*.03,paper.height*.025);
   const left=Math.min(column.left,outline.left,number.left)-paper.left-2*margin;
@@ -107,6 +109,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   if(!changed)motion?.cancel(); // A page turn should show the new text immediately.
   opener?.setAttribute('aria-expanded','false');
   opener=button;
+  opener.setAttribute('aria-controls',panel.id);
   opener.setAttribute('aria-expanded','true');
   panel.inert=false;
   panel.hidden=false;
@@ -120,7 +123,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   figure.hidden=!art;
   if(art){
    picture.alt=art.alt;
-   picture.src='lesson11-reader-art/'+art.file+'.webp';
+   picture.src=art.src||'lesson11-reader-art/'+art.file+'.webp';
    const credit=figure.querySelector('figcaption');
    credit.textContent=art.credit||'';
    credit.hidden=!art.credit;
@@ -129,9 +132,12 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
    picture.alt='';
   }
   const link=art?.source||page.source||card.source;
-  source.href=link.url;
-  source.textContent=link.label;
-  source.title=link.title||link.label;
+  source.hidden=!link;
+  if(link){
+   source.href=link.url;
+   source.textContent=link.label;
+   source.title=link.title||link.label;
+  }else source.removeAttribute('href');
   find('.l11-word-count').textContent=(index+1)+' / '+card.pages.length;
   const hadPageFocus=document.activeElement===previous||document.activeElement===next;
   previous.disabled=index===0;
@@ -150,7 +156,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   audio.setAttribute('aria-label',state==='playing'?'停止朗讀':'重新朗讀這一頁');
   find('.l11-word-error').hidden=state!=='error';
  }
- function hide(immediate=false){
+ function hide(immediate=false,onHidden){
   const returning=panel.contains(document.activeElement);
   const button=opener;
   opener=null;
@@ -159,11 +165,12 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   panel.inert=true;
   // Release the drawing surface as soon as the teacher returns to the text.
   delete find('.l11-word-reading').dataset.inkNote;
-  if(immediate||!motion){
+  const finish=()=>{panel.hidden=true;onHidden?.();};
+  if(immediate||!motion||!button){
    motion?.cancel();
-   panel.hidden=true;
-  }else if(button){
-   motion.close(button,()=>{panel.hidden=true;});
+   finish();
+  }else{
+   motion.close(button,finish);
   }
  }
  action('close').onclick=()=>onClose();
@@ -171,8 +178,8 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
  next.onclick=()=>onPage(pageIndex+1);
  audio.onclick=()=>panel.dataset.playback==='playing'?onStop():onReplay();
  function outside(event){
-  if(!opener||panel.contains(event.target))return;
-  if(event.target.closest('[data-l11-word],[data-l11-extra],.nav-rail,.ink-panel,.ink-mode-banner,[data-ink-action]'))return;
+  if(!opener||panel.contains(event.target)||opener.contains(event.target))return;
+  if(event.target.closest(triggers+',.nav-rail,.ink-panel,.ink-mode-banner,[data-ink-action]'))return;
   onClose();
  }
  function keyboard(event){
@@ -197,7 +204,7 @@ function create(board,{onPage,onClose,onReplay,onStop}) {
   document.removeEventListener('keydown',keyboard,true);
   panel.remove();
  }
- return {show,setPlayback,hide,destroy};
+ return {show,setPlayback,hide,destroy,element:panel};
 }
 
 window.lesson11WordPanel={create};

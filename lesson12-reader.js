@@ -1,7 +1,10 @@
 /* Preserve the textbook's page/line/character anchors when flowing prose into teaching columns. */
 window.lesson12Reader = (() => {
  'use strict';
- const {lines,sounds,terms}=lesson12ReaderData;
+ const {lines,sounds,terms,farKnown}=lesson12ReaderData;
+ const idiomCue=lesson12WordCues.findIndex(cue=>cue[2]===farKnown.word);
+ const causeStart=lines[129][1].indexOf('由於');
+ const geographyAnchor=lines[128][1].indexOf('德國');
  const rows=13, textColumns=11, illustratedColumns=7;
  const paragraphStarts={129:{1:1,4:2,8:3},130:{1:4,8:5},131:{1:6,4:7},132:{4:8},133:{1:9,3:10,5:11,6:12,9:13}};
  const pictures={
@@ -11,11 +14,13 @@ window.lesson12Reader = (() => {
   132:{line:1,items:[['workshop','兩個小精靈合力做鞋，老鞋匠夫妻躲在門後觀察。']]},
   133:{line:9,items:[['farewell','小精靈穿上新衣新鞋，開心地跳出店門。']]}
  };
- const cards=new Map(terms.map(({word,sound,meaning,example,readings},i)=>{
-  const number=String(i+1).padStart(2,'0');
-  return [word,{word,sound,note:'l12-word-'+word,source:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages:[
-   {label:'詞義',headingSound:'ㄘˊ ㄧˋ',text:meaning,reading:readings.meaning,audio:number+'-meaning'},
-   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:number+'-example'}
+ const cards=new Map([...terms,farKnown].map(({word,sound,meaning,example,readings},i)=>{
+  const idiom=word===farKnown.word;
+  const audio=idiom?'far-known':String(i+1).padStart(2,'0');
+  const art=idiom?{src:'lesson12-art/xiaolongbao.webp',alt:'熱騰騰的小籠包剛出爐，客人排著隊等候品嘗。'}:null;
+  return [word,{word,sound,note:'l12-word-'+word,source:idiom?null:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages:[
+   {label:'詞義',headingSound:'ㄘˊ ㄧˋ',text:meaning,reading:readings.meaning,audio:audio+'-meaning'},
+   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:audio+'-example',art}
   ]}];
  }));
  function sourceCells(page,line){
@@ -75,9 +80,30 @@ window.lesson12Reader = (() => {
    start+=sheet.length;
   }
  }
- function printCell(page,{char,line,offset,sound,term}){
+ // Share one cue across all the printed characters of a word, including across a page turn.
+ const spokenCells=pages.flatMap(page=>page.columns.flatMap(column=>column.cells.filter(cell=>cell.sound)));
+ let spokenOffset=0;
+ lesson12WordCues.forEach(([,,word],index)=>{
+  for(const char of word){
+   const cell=spokenCells[spokenOffset++];
+   if(cell?.char!==char)throw new Error('朗讀語詞與課文不符：'+word);
+   cell.spokenWord=index;
+  }
+ });
+ function printCell(page,{char,line,offset,sound,term,spokenWord}){
   const content=sound?'<ruby class="lesson-reading zhuyin-vertical">'+classroomVocabulary.annotatedTitle(char,sound)+'</ruby>':char;
-  return '<span data-token="p'+page+'-l'+line+'-c'+offset+'"'+(term===null?'':' class="study-blue"')+'>'+content+'</span>';
+  const highlighted=page===129&&((line===2&&offset>=causeStart)||line===3);
+  const classes=[term===null?'':'study-blue',highlighted?'l12-cause-mark':''].filter(Boolean).join(' ');
+  let action='';
+  if(page===128&&line===2&&offset===geographyAnchor){
+   action='<button type="button" class="l12-tab l12-geography-tab" data-l12-geography aria-haspopup="dialog">地理</button>';
+  }else if(char==='妻'&&term!==null&&terms[term].word==='妻子'){
+   action='<button type="button" class="l12-tab l12-wife-chart-tab" data-l12-note="wife-shapes" aria-haspopup="dialog" aria-expanded="false">字音字形</button>';
+  }else if(highlighted&&line===3&&offset===lines[129][2].length-1){
+   action='<button type="button" class="l12-tab l12-cause-tab" data-l12-note="cause" aria-haspopup="dialog">句型—因果句</button>';
+  }
+  const cue=spokenWord===undefined?'':' data-l12-spoken="'+spokenWord+'"';
+  return '<span data-token="p'+page+'-l'+line+'-c'+offset+'"'+(classes?' class="'+classes+'"':'')+cue+'>'+content+action+'</span>';
  }
  function renderColumn(page,{cells,inset,number,justify}){
   const first=cells[0].line,last=cells.at(-1).line;
@@ -89,6 +115,15 @@ window.lesson12Reader = (() => {
   let html='';
   for(let i=0;i<cells.length;){
    const cell=cells[i];
+   if(cell.spokenWord===idiomCue){
+    // The phrase wraps to the next column. Each visible piece opens the same vocabulary card.
+    let end=i+1;
+    while(end<cells.length&&cells[end].spokenWord===idiomCue)end++;
+    html+='<span class="l11-highlight l12-idiom">'+cells.slice(i,end).map(c=>printCell(page,c)).join('')+
+     '<button type="button" data-l11-extra="'+farKnown.word+'" aria-label="'+farKnown.word+'，字義與例句" aria-haspopup="dialog"></button></span>';
+    i=end;
+    continue;
+   }
    if(cell.term===null){html+=printCell(page,cell);i++;continue;}
    const word=terms[cell.term].word,n=cell.term+1;
    html+='<span class="study-term">'+cells.slice(i,i+word.length).map(c=>printCell(page,c)).join('')+
@@ -106,13 +141,169 @@ window.lesson12Reader = (() => {
    const image='<img class="l12-picture" data-token="p'+page+'-art'+i+'" src="lesson12-art/'+name+'.webp" alt="'+alt+'">';
    return name==='title'?'<figure class="l12-title">'+image+'<figcaption>改寫自格林童話</figcaption></figure>':image;
   }).join('');
-  const heading=intro?'<h2 class="l11-story-heading">故事便利貼</h2>':'';
+  const heading=intro?
+   '<div class="l12-intro-actions"><h2 class="l11-story-heading">故事便利貼</h2>'+
+   '<button type="button" class="l12-tab" data-l12-listen aria-pressed="false" title="播放或暫停出版社朗讀，課文會逐詞標示並自動翻頁">聆聽課文</button>'+
+   '<button type="button" class="l12-tab" data-l12-note="author" aria-haspopup="dialog">作者簡介</button></div>':'';
   const verse='<div class="lesson10-verse" style="--column-count:'+(columns.length+(intro?1:0))+'">'+heading+
    columns.map(col=>renderColumn(page,col)).join('')+'</div>';
   return '<div class="continuous-board lesson10-reader l11-reader l12-reader'+(intro?' l12-intro':art.length?' l12-illustrated':'')+
    '" data-lesson="lesson12" aria-label="'+label+'，由右至左讀">'+(intro?images+verse:verse+images)+
    '</div><nav class="reading-pager" aria-label="課文翻頁"><span class="small">'+label+'　｜　'+(index+1)+' / '+pages.length+'</span></nav>';
  }
- const bind=root=>lesson11Reader.bind(root,cards,'lesson12-reader-audio/hsiaochen',{});
+ // The player lives outside the reading board so turning a page never restarts the MP3.
+ let player=null,board=null,frame=0;
+ let currentWord=-1,markedCells=[];
+ function wordAt(seconds){
+  const time=seconds*1000;
+  let low=0,high=lesson12WordCues.length;
+  while(low<high){
+   const mid=(low+high)>>>1;
+   if(lesson12WordCues[mid][0]<=time)low=mid+1;
+   else high=mid;
+  }
+  const index=low-1;
+  return index>=0&&time<lesson12WordCues[index][1]?index:-1;
+ }
+ function markWord(index){
+  if(index===currentWord)return;
+  for(const cell of markedCells)cell.classList.remove('l12-reading-current','l12-reading-first','l12-reading-last');
+  currentWord=index;
+  markedCells=board&&index>=0?[...board.querySelectorAll('[data-l12-spoken="'+index+'"]')]:[];
+  const columns=markedCells.map(cell=>cell.closest('.verse-line'));
+  markedCells.forEach((cell,i)=>{
+   cell.classList.add('l12-reading-current');
+   if(columns[i]!==columns[i-1])cell.classList.add('l12-reading-first');
+   if(columns[i]!==columns[i+1])cell.classList.add('l12-reading-last');
+  });
+ }
+ function stopFrames(){
+  cancelAnimationFrame(frame);
+  frame=0;
+ }
+ function removePlayer(){
+  if(!player)return;
+  stopFrames();
+  markWord(-1);
+  player.querySelector('audio').pause();
+  player.remove();
+  player=null;
+  syncListen();
+ }
+ function syncListen(){
+  const button=document.querySelector('[data-l12-listen]');
+  button?.setAttribute('aria-pressed',String(Boolean(player&&!player.querySelector('audio').paused)));
+ }
+ function listen(){
+  if(!player){
+   player=document.createElement('div');
+   player.className='l12-publisher-player';
+   player.innerHTML='<audio controls preload="none" aria-label="出版社課文朗讀" src="lesson12-reader-audio/publisher-reading.mp3"></audio>'+
+    '<button type="button" aria-label="結束課文朗讀">×</button><span role="status"></span>';
+   document.body.append(player);
+   const audio=player.querySelector('audio');
+   let previousCue=null;
+   function refreshWord(){
+    if(audio.isConnected&&!audio.seeking)markWord(wordAt(audio.currentTime));
+   }
+   function tick(){
+    refreshWord();
+    frame=audio.isConnected&&!audio.paused?requestAnimationFrame(tick):0;
+   }
+   function followRecording(force=false){
+    if(!audio.isConnected||audio.seeking||(!force&&audio.paused))return;
+    const cue=lesson12ReadingCues.findLast(item=>item.start<=audio.currentTime);
+    if(!cue||(!force&&cue===previousCue))return;
+    previousCue=cue;
+    const hash=location.hash.slice(1);
+    const currentRoute=lineRoutes.get(hash)||hash;
+    if(cue.route!==currentRoute&&pages.some(page=>page.route===currentRoute)){
+     // Use the usual router without adding ten automatic turns to browser history.
+     location.replace('#'+cue.route);
+    }
+   }
+   // Media cue changes can fire between timeupdate events, even for a page that starts mid-word.
+   if(typeof window.VTTCue==='function'&&audio.addTextTrack){
+    const turns=audio.addTextTrack('metadata');
+    turns.mode='hidden';
+    lesson12ReadingCues.slice(1).forEach((next,index)=>{
+     const current=lesson12ReadingCues[index];
+     turns.addCue(new VTTCue(current.start,next.start,current.route));
+    });
+    turns.oncuechange=()=>followRecording();
+   }
+   audio.onplay=()=>{
+    if(!audio.isConnected)return;
+    window.lesson12Geography?.close(true);
+    lesson12Notes.close(true);
+    document.querySelector('#l11-word-panel:not([hidden]):not([inert]) [data-word-action="close"]')?.click();
+    followRecording(true);
+    syncListen();
+   };
+   audio.onplaying=()=>{if(audio.isConnected&&!frame)tick();};
+   audio.onwaiting=()=>{if(audio.isConnected)stopFrames();};
+   audio.ontimeupdate=()=>{followRecording();refreshWord();};
+   audio.onseeked=()=>{followRecording(true);refreshWord();};
+   audio.onpause=()=>{
+    if(!audio.isConnected)return;
+    stopFrames();
+    refreshWord();
+    syncListen();
+   };
+   audio.onended=()=>{
+    if(!audio.isConnected)return;
+    followRecording(true);
+    removePlayer();
+   };
+   player.querySelector('button').onclick=removePlayer;
+  }
+  const audio=player.querySelector('audio'),status=player.querySelector('[role=status]');
+  status.textContent='';
+  if(audio.paused)audio.play().catch(error=>{
+   if(error.name!=='AbortError')status.textContent='無法播放課文朗讀';
+  });
+  else audio.pause();
+ }
+ function bind(root){
+  const cleanupWords=lesson11Reader.bind(root,cards,'lesson12-reader-audio/hsiaochen',{});
+  board=root.querySelector('.l12-reader');
+  if(player)markWord(wordAt(player.querySelector('audio').currentTime));
+  syncListen();
+  function activate(event){
+   const button=event.target.closest('button');
+   if(!button)return;
+   if(button.matches('[data-l11-word],[data-l11-extra]')){
+    player?.querySelector('audio').pause();
+    lesson12Notes.close(true);
+    return;
+   }
+   if(!button.matches('[data-l12-note],[data-l12-listen],[data-l12-geography]'))return;
+   root.querySelector(':is([data-l11-word],[data-l11-extra])[aria-expanded=true]')?.click();
+   if(button.hasAttribute('data-l12-listen')){
+    lesson12Notes.close(true);
+    listen();
+   }else{
+    player?.querySelector('audio').pause();
+    if(button.hasAttribute('data-l12-geography')){
+     lesson12Notes.close(true);
+     lesson12Geography.open(button,(anchor,key)=>lesson12Notes.open(anchor,key));
+    }else lesson12Notes.open(button,button.dataset.l12Note);
+   }
+  }
+  root.addEventListener('click',activate,true);
+  window.addEventListener('pagehide',removePlayer);
+  return ()=>{
+   markWord(-1);
+   board=null;
+   root.removeEventListener('click',activate,true);
+   window.removeEventListener('pagehide',removePlayer);
+   lesson12Notes.close(true);
+   window.lesson12Geography?.close(true);
+   cleanupWords?.();
+   const nextRoute=location.hash.slice(1);
+   const nextPage=lineRoutes.get(nextRoute)||nextRoute;
+   if(!pages.some(page=>page.route===nextPage))removePlayer();
+  };
+ }
  return {pages,render,bind,resolveRoute:route=>lineRoutes.get(route)||route};
 })();

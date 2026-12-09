@@ -282,7 +282,7 @@ function bind(root,wordCards=cards,audioDir='lesson11-reader-audio',artwork=illu
   if(!selected)return;
   page=nextPage;
   const {button,card}=selected;
-  panel.show(button,card,page,page===0?artwork[card.word]:null);
+  panel.show(button,card,page,card.pages[page].art||(page===0?artwork[card.word]:null));
   window.lessonInk.refresh();
   play();
  }

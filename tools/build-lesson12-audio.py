@@ -3,6 +3,7 @@
 Install edge-tts, numpy and imageio-ffmpeg. Run with --cache outside the site.
 Utterances are synthesized in batches with sentence timings. Cached takes can
 be repacked offline. Site playback only uses the resulting local MP3s.
+Use --notes to build the supplementary cards, including vocabulary, author, grammar and geography.
 """
 import argparse
 import asyncio
@@ -205,14 +206,44 @@ def pack(voice, reader, rooms, output):
     index.replace(dictionary / '12.json')
 
 
+def build_notes(cache, output, offline):
+    script = """global.window=global;require('./lesson12-notes-data.js');require('./lesson12-reader-data.js');
+console.log(JSON.stringify([lesson12NotesData,lesson12ReaderData.farKnown]));"""
+    notes, far_known = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
+    cards = {}
+    for key, card in notes.items():
+        for i, page in enumerate(card['pages'], 1):
+            heading = card['word'] + '。' + page['label'] if i == 1 else page['label']
+            cards[f'{key}-{i}'] = [heading, page.get('spokenText', page['text'])]
+    cards['far-known-meaning'] = [far_known['word'], far_known['meaning']]
+    cards['far-known-example'] = ['例句', far_known['example']]
+    batches = list(cards.values())
+    if not offline:
+        asyncio.run(fetch_takes(cache, batches))
+    voice = read_takes(cache, batches)
+    audio = output / 'lesson12-reader-audio/hsiaochen'
+    audio.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=audio) as staging:
+        for key, (heading, sentence) in cards.items():
+            end = .10 if key.endswith('-example') else .40
+            clip = np.concatenate([silence(.08), voice[heading], silence(.55), voice[sentence], silence(end)])
+            encode(Path(staging) / (key + '.mp3'), clip)
+        for recording in Path(staging).glob('*.mp3'):
+            recording.replace(audio / recording.name)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--output', type=Path, default=ROOT)
     parser.add_argument('--offline', action='store_true', help='Only use existing local takes')
+    parser.add_argument('--notes', action='store_true', help='Only build supplementary reader and map notes')
     args = parser.parse_args()
-    reader, rooms = lesson()
-    batches = list(batch_texts(reader, rooms))
-    if not args.offline:
-        asyncio.run(fetch_takes(args.cache, batches))
-    pack(read_takes(args.cache, batches), reader, rooms, args.output)
+    if args.notes:
+        build_notes(args.cache, args.output, args.offline)
+    else:
+        reader, rooms = lesson()
+        batches = list(batch_texts(reader, rooms))
+        if not args.offline:
+            asyncio.run(fetch_takes(args.cache, batches))
+        pack(read_takes(args.cache, batches), reader, rooms, args.output)

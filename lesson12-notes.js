@@ -1,0 +1,129 @@
+// Supplementary cards use the same paper, folding animation and Taiwan voice as the vocabulary.
+window.lesson12Notes = (() => {
+ 'use strict';
+ let current=null;
+ const wifeChart={
+  word:'字音字形',sound:'ㄗˋ ㄧㄣ ㄗˋ ㄒㄧㄥˊ',pages:[{label:'',text:''}],
+  picture:{src:'lesson12-art/wife-character-chart.png',width:2342,height:1118,
+   alt:'字音字形辨析。上方括線連起三個同音字，從右向左都是讀作ㄑㄧ的字。妻：妻子、夫妻。淒：淒涼、淒慘。棲：棲息、棲身。'}
+ };
+
+ // Fit the wide publisher chart in the largest space beside the button and its circled word.
+ function placePicture(layer,panel,button,picture){
+  const paper=layer.getBoundingClientRect(),tab=button.getBoundingClientRect();
+  const word=button.closest('.study-term').getBoundingClientRect();
+  const gap=Math.min(16,paper.width*.02,paper.height*.025);
+  const left=Math.min(tab.left,word.left)-paper.left, right=Math.max(tab.right,word.right)-paper.left;
+  const top=Math.min(tab.top,word.top)-paper.top, bottom=Math.max(tab.bottom,word.bottom)-paper.top;
+  const rooms=[
+   [0,0,left,paper.height],[right,0,paper.width,paper.height],
+   [0,0,paper.width,top],[0,bottom,paper.width,paper.height]
+  ];
+  const ratio=picture.width/picture.height;
+  const best=rooms.map(([x1,y1,x2,y2])=>{
+   const w=Math.max(1,Math.min(x2-x1-gap*2,(y2-y1-gap*2)*ratio,paper.width*.84));
+   const h=w/ratio;
+   return {x:(x1+x2-w)/2,y:(y1+y2-h)/2,w,h};
+  }).sort((a,b)=>b.w-a.w)[0];
+  for(const [name,value] of Object.entries(best))panel.style.setProperty('--l12-chart-'+name,value+'px');
+ }
+
+ function open(button,key){
+  const data=key==='wife-shapes'?wifeChart:window.lesson12NotesData[key];
+  const host=button.closest('dialog,.l12-reader');
+  if(!data||!host)return;
+
+  if(current?.button===button&&!current.closing){close();return;}
+  close(true);
+
+  const layer=document.createElement('div');
+  layer.className='l11-reader l12-note-layer';
+  host.append(layer);
+  const audio=document.createElement('audio');
+  audio.className='l12-note-audio';
+  audio.hidden=true;
+  layer.append(audio);
+  const panel=window.lesson11WordPanel.create(layer,{
+   id:'l12-note-panel',triggers:'[data-l12-note-trigger]',
+   onPage:showPage,onClose:()=>close(),onStop:stop,onReplay:play
+  });
+  panel.element.classList.add('l12-note-panel');
+  let chartSize;
+  if(data.picture){
+   panel.element.classList.add('l12-chart-panel');
+   panel.element.removeAttribute('aria-labelledby');
+   panel.element.setAttribute('aria-label','妻、淒、棲的字音字形辨析');
+   chartSize=new ResizeObserver(()=>placePicture(layer,panel.element,button,data.picture));
+   chartSize.observe(layer);
+   placePicture(layer,panel.element,button,data.picture);
+  }
+  const card={...data,id:key,note:'l12-note-'+key,
+   source:data.source?{url:data.source,label:'地理資料'}:null};
+  button.dataset.l12NoteTrigger='';
+  const state={button,closing:false,remove};
+  current=state;
+  let index=0,request=0;
+
+  function stop(){
+   request++;
+   audio.onended=audio.onerror=null;
+   audio.pause();
+   panel.setPlayback('idle');
+  }
+  function play(){
+   stop();
+   const version=request;
+   const failed=()=>{
+    if(version!==request)return;
+    stop();
+    panel.setPlayback('error');
+   };
+   audio.src='lesson12-reader-audio/hsiaochen/'+key+'-'+(index+1)+'.mp3';
+   audio.onerror=failed;
+   audio.onended=()=>{
+    if(version!==request||!audio.ended)return;
+    if(index+1<card.pages.length)showPage(index+1);
+    else stop();
+   };
+   panel.setPlayback('playing');
+   audio.play().catch(failed);
+  }
+  function showPage(page){
+   if(!card.pages[page]||state.closing)return;
+   index=page;
+   window.lessonInk?.beforeChange();
+   panel.show(button,card,index,data.picture);
+   panel.element.classList.toggle('l12-note-single',card.pages.length===1);
+   window.lessonInk?.refresh();
+   if(!data.picture)play();
+  }
+  function stopForInk(event){
+   if(event.target.closest('.ink-active'))stop();
+  }
+  function remove(immediate){
+   state.closing=true;
+   stop();
+   audio.removeAttribute('src');
+   audio.load();
+   chartSize?.disconnect();
+   layer.removeEventListener('pointerdown',stopForInk,true);
+   window.removeEventListener('hashchange',leave);
+   window.removeEventListener('pagehide',leave);
+   panel.hide(immediate,()=>{
+    panel.destroy();
+    layer.remove();
+    if(current===state)current=null;
+   });
+   window.lessonInk?.refresh();
+  }
+  function leave(){close(true);}
+  layer.addEventListener('pointerdown',stopForInk,true);
+  window.addEventListener('hashchange',leave);
+  window.addEventListener('pagehide',leave);
+  showPage(0);
+ }
+ function close(immediate=false){
+  if(current&&(!current.closing||immediate))current.remove(immediate);
+ }
+ return {open,close};
+})();

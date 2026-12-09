@@ -1,0 +1,39 @@
+/* The same paper can open over the textbook or inside the atlas's modal layer. */
+.l11-reader.l12-note-layer {
+ position:absolute;
+ inset:0;
+ z-index:12;
+ pointer-events:none;
+ background:none;
+ direction:ltr;
+ writing-mode:horizontal-tb;
+}
+.l12-note-layer .l12-note-panel {pointer-events:auto;}
+.l12-note-single .l11-word-pages {display:none;}
+.l12-note-single .l11-word-footer {justify-content:flex-end;}
+.l12-note-panel .l11-word-title {max-height:100%;}
+.l12-note-panel .l11-word-reading {overscroll-behavior:contain;}
+.l12-note-panel .l11-word-text {font-size:clamp(13px,min(5.5cqw,5.2cqh),40px);}
+.l12-note-panel .l11-word-source[hidden] {display:none;}
+
+.l12-reader .l12-tab.l12-wife-chart-tab {
+ position:absolute;right:calc(100% + .28em);top:0;z-index:3;
+ min-height:0;width:auto;height:auto;padding:.18em .03em;
+ font-size:calc(var(--verse-font) * .31);line-height:1.05;
+ border-color:#917552;background:#fff0c7;color:#533e28;
+}
+/* The vocabulary panel ordinarily uses an upright layout. The original chart is a wide plate. */
+.l12-note-layer .l12-chart-panel {
+ left:var(--l12-chart-x) !important;top:var(--l12-chart-y) !important;
+ width:var(--l12-chart-w) !important;height:var(--l12-chart-h) !important;
+ display:block;background:white;
+}
+.l12-chart-panel .l11-word-reading {
+ display:block;width:100%;height:100%;margin:0;padding:0;overflow:hidden;
+}
+.l12-chart-panel .l11-word-reading :is(.l11-word-title,.l11-word-kind,.l11-word-text),
+.l12-chart-panel .l11-word-footer {display:none;}
+.l12-chart-panel .l11-card-art, .l12-chart-panel .l11-card-art img {
+ display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;object-fit:contain;
+}
+.l12-chart-panel .l11-word-close {z-index:2;}

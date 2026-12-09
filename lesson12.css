@@ -45,7 +45,60 @@
  color:#685033;border:2px solid #947c5c;border-radius:.2em;
  font:600 calc(.76 * var(--verse-font))/1 var(--font-kai);
 }
-.l12-reader .l11-story-heading {margin:0;align-self:start;}
+.l12-reader .l12-intro-actions {
+ order:-1;justify-self:center;display:flex;flex-direction:column;
+ align-items:center;gap:14px;direction:ltr;
+}
+.l12-reader .l11-story-heading {margin:0;align-self:center;}
+.l12-reader .l12-tab {
+ writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;
+ font:600 clamp(16px,2.5cqw,28px)/1.2 var(--font-kai);
+ border:1px solid #aa9460;border-radius:8px;padding:.5em .15em;
+ background:#fff3c7;color:#344f44;cursor:pointer;
+}
+.l12-reader .l12-tab:is(:hover,:focus-visible,[aria-expanded=true],[aria-pressed=true]) {
+ background:#ffe595;outline:2px solid #916827;outline-offset:1px;
+}
+.l12-reader .l12-geography-tab,.l12-reader .l12-cause-tab {position:absolute;z-index:2;}
+.l12-reader .l12-geography-tab {
+ right:calc(100% + 2px);top:0;font-size:calc(var(--verse-font) * .31);
+ padding:.26em .06em;border-color:#69948a;background:#e3f3e9;
+}
+.l12-reader .l12-cause-mark {isolation:isolate;}
+.l12-reader .l12-cause-mark::before {
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ left:0;top:0;bottom:0;width:calc(1.48 * var(--verse-font));
+ background:linear-gradient(90deg,transparent 2%,#ffd8e5 8%,#ffd8e5 89%,transparent 96%);
+}
+.l12-reader .l12-cause-mark:not(:last-child)::before {bottom:calc(0px - var(--l12-leading));}
+.l12-reader .l12-idiom {
+ display:flex;flex-direction:column;align-items:flex-start;gap:var(--l12-leading);background:none;
+}
+.l12-reader .l12-idiom .l12-cause-mark::before {
+ background:#c6edf9;
+}
+.l12-reader .l12-idiom [data-token]:nth-last-child(2)::before {bottom:0;}
+.l12-reader .l12-idiom > button:is(:hover,:focus-visible,[aria-expanded=true]) {
+ background:transparent;outline-color:#26738d;
+}
+/* Paint the word and its zhuyin without changing the geometry of ink anchors or circled terms. */
+.l12-reader .l12-reading-current {isolation:isolate;}
+.l12-reader .verse-text .l12-reading-current::before {
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ inset:0 0 calc(0px - var(--l12-leading));width:auto;background:#ffe05c;
+}
+.l12-reader .verse-text .l12-reading-first::before {border-top-left-radius:.14em;border-top-right-radius:.14em;}
+.l12-reader .verse-text .l12-reading-last::before {bottom:0;border-bottom-left-radius:.14em;border-bottom-right-radius:.14em;}
+.l12-reader .l12-cause-tab {
+ top:calc(100% + .4em);left:.45em;font-size:calc(var(--verse-font) * .39);
+ border-color:#ab7286;background:#ffedf2;
+}
+.l12-publisher-player {
+ position:fixed;left:calc(5.8% + 16px);bottom:2px;z-index:4;
+ display:flex;align-items:center;gap:4px;font:15px/1.2 system-ui,sans-serif;
+}
+.l12-publisher-player audio {display:block;width:clamp(200px,20vw,320px);height:29px;}
+.l12-publisher-player button {border:1px solid #80978d;border-radius:50%;background:#fffdf7;color:#344f44;font:20px/1 system-ui;cursor:pointer;}
 .l12-reader .study-number {bottom:calc(100% - .13em);}
 .l12-reader .study-number.l11-double {font-size:.64em;transform:scaleX(.53);}
 .l12-reader .l12-picture {display:block;align-self:center;min-width:0;flex:1;height:86%;object-fit:contain;mix-blend-mode:multiply;}

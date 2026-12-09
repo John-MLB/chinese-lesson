@@ -716,7 +716,7 @@ app.addEventListener('click',event=>{
  }
 });
 document.addEventListener('keydown',event=>{
- if(exampleDialog.open||mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||filmDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea'))return;
+ if(exampleDialog.open||mountainDialog.open||document.querySelector('#carpet-story').open||dialog.open||movieDialog.open||filmDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,a,input,textarea,audio'))return;
  const step={ArrowLeft:'1',ArrowRight:'-1'}[event.key];
  if(!step)return;
  const turns=app.querySelector('.writing-turns');

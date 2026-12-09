@@ -12,6 +12,9 @@ require('./classroom-dictionary.js');
 require('./classroom-writing.js');
 require('./lesson10-stroke-player.js');
 require('./lesson12-reader-data.js');
+require('./lesson12-reading-cues.js');
+require('./lesson12-word-cues.js');
+require('./lesson12-notes-data.js');
 require('./lesson12-reader.js');
 require('./lesson12-dictionary.js');
 require('./lesson12-dictionary-examples.js');
@@ -80,6 +83,109 @@ test('散文跨原書行號接排，每段縮兩格、每欄最多十三格，�
       .flatMap(col => col.cells).map(c => c.char).join('');
     assert.equal(text, source.join(''));
   }
+});
+
+test('出版社朗讀的切點依序對應十一張實際課文頁，包含跨頁的半句', () => {
+  const cues = lesson12ReadingCues;
+  assert.deepEqual(cues.map(cue => cue.route), lesson12Reader.pages.map(page => page.route));
+  assert.equal(cues[0].start, 0);
+  cues.slice(1).forEach((cue, index) => {
+    assert.ok(Number.isFinite(cue.start) && cue.start > cues[index].start);
+  });
+  assert.ok(cues.at(-1).start < 358.36);
+});
+
+test('逐詞朗讀從「本課」到「喜悅」，依錄音時間排列且不跨標點', () => {
+  const cues = lesson12WordCues;
+  assert.equal(cues[0][2], '本課');
+  assert.equal(cues.at(-1)[2], '喜悅');
+  // The publisher reads the title before 本課 and plays music after 喜悅.
+  assert.ok(cues[0][0] >= 15000 && cues[0][0] < 17000);
+  assert.ok(cues.at(-1)[1] >= 349000 && cues.at(-1)[1] < 352000);
+  const source = Object.values(lesson12ReaderData.lines).flat().join('');
+  let offset = 0, previousEnd = 0;
+  for (const [start, end, word] of cues) {
+    assert.ok(Number.isInteger(start) && Number.isInteger(end) && start >= previousEnd && end > start, word);
+    assert.match(word, /^\p{Script=Han}+$/u);
+    while (offset < source.length && !/\p{Script=Han}/u.test(source[offset])) offset++;
+    assert.equal(source.slice(offset, offset + word.length), word, '課文位置 ' + offset);
+    offset += word.length;
+    previousEnd = end;
+  }
+  assert.doesNotMatch(source.slice(offset), /\p{Script=Han}/u);
+});
+
+test('漢字保留原有畫筆定位，朗讀語詞可跨欄、跨行和跨教學頁', () => {
+  const pages = lesson12Reader.pages;
+  const groups = Array.from(lesson12WordCues, () => '');
+  let previousIndex = -1;
+  for (const [index, page] of pages.entries()) {
+    const html = lesson12Reader.render(index);
+    const tags = new Map([...html.matchAll(/<span\b[^>]*\bdata-token="(p\d+-l\d+-c\d+)"[^>]*>/g)]
+      .map(match => [match[1], match[0]]));
+    for (const cell of page.columns.flatMap(column => column.cells)) {
+      const anchor = 'p' + page.page + '-l' + cell.line + '-c' + cell.offset;
+      const tag = tags.get(anchor);
+      assert.ok(tag, anchor);
+      const printedIndex = tag.match(/\bdata-l12-spoken="(\d+)"/)?.[1];
+      if (!/\p{Script=Han}/u.test(cell.char)) {
+        assert.equal(printedIndex, undefined, anchor);
+        continue;
+      }
+      assert.ok(Number.isInteger(cell.spokenWord) && cell.spokenWord >= 0 && cell.spokenWord < groups.length, anchor);
+      assert.ok(cell.spokenWord === previousIndex || cell.spokenWord === previousIndex + 1, anchor);
+      assert.equal(printedIndex, String(cell.spokenWord), anchor);
+      groups[cell.spokenWord] += cell.char;
+      previousIndex = cell.spokenWord;
+    }
+  }
+  assert.deepEqual(groups, lesson12WordCues.map(cue => cue[2]));
+  for (const [index, word] of [[4,'這筆'], [8,'好好'], [10,'鞋子']]) {
+    const last = pages[index - 1].columns.at(-1).cells.at(-1);
+    const first = pages[index].columns[0].cells[0];
+    assert.equal(last.char + first.char, word);
+    assert.equal(last.spokenWord, first.spokenWord);
+    assert.equal(groups[first.spokenWord], word);
+  }
+});
+
+test('課文補充連回對應的字與完整因果句，每頁小卡有臺灣女聲音檔', () => {
+  const [intro, body, ...later] = lesson12Reader.pages.map((_, index) => lesson12Reader.render(index));
+  assert.match(intro, /故事便利貼<\/h2>.*?>聆聽課文<\/button>.*?>作者簡介<\/button>/);
+  assert.match(intro, /data-token="p128-l2-c1"[^>]*><ruby[^]*?<\/ruby><button[^>]*data-l12-geography/);
+  assert.ok(![body, ...later].some(html => /data-l12-listen|data-l12-geography/.test(html)));
+  const marks = [...body.matchAll(/data-token="p129-l(\d+)-c(\d+)" class="[^"]*l12-cause-mark[^"]*"/g)];
+  const markedText = marks.map(([,line,offset]) => lesson12ReaderData.lines[129][line-1][offset]).join('');
+  assert.equal(markedText, lesson12NotesData.cause.pages[1].text);
+  assert.match(body, /data-l12-note="cause"[^>]*>句型—因果句/);
+  assert.ok(later.every(html => !html.includes('l12-cause-mark')));
+  assert.equal(lesson12NotesData.cause.pages[0].text,'由兩個有因果關係的分句組成，分句之間是說明原因和結果的關係。');
+  const assets = path.join(__dirname, 'lesson12-reader-audio');
+  assert.ok(fs.statSync(path.join(assets, 'publisher-reading.mp3')).size > 0);
+  for (const [key,card] of Object.entries(lesson12NotesData)) {
+    card.pages.forEach((_, i) => {
+      assert.ok(fs.statSync(path.join(assets, 'hsiaochen', key + '-' + (i+1) + '.mp3')).size > 0);
+    });
+  }
+});
+
+test('跨欄成語兩端連回同一張小卡，妻的字形圖連結在原字格', () => {
+  const page = lesson12Reader.render(1);
+  const parts = [...page.matchAll(/<span class="l11-highlight l12-idiom">(.+?)<button[^>]*data-l11-extra="遠近知名"/g)];
+  const fragments = parts.map(([, html]) => [...html.matchAll(/data-token="p129-l2-c(\d+)"/g)]
+    .map(([, offset]) => lesson12ReaderData.lines[129][1][offset]).join(''));
+  assert.deepEqual(fragments, ['遠近知', '名']);
+  assert.match(page, /data-token="p129-l3-c0"[^>]*><ruby[^]*?<\/ruby><button[^>]*data-l12-note="wife-shapes"/);
+  const {meaning, example, readings} = lesson12ReaderData.farKnown;
+  assert.equal(meaning, '形容名聲響亮，眾人皆知。');
+  assert.equal(example, '這家店的小籠包味道鮮美，遠近知名，專程來品嘗的人絡繹不絕。');
+  for (const [kind, text] of Object.entries({meaning, example})) {
+    assert.equal(readings[kind].split(' ').length, text.match(/\p{Script=Han}/gu).length);
+    assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio/hsiaochen/far-known-' + kind + '.mp3')).size);
+  }
+  assert.ok(fs.statSync(path.join(__dirname, 'lesson12-art/xiaolongbao.webp')).size);
+  const chart = fs.readFileSync(path.join(__dirname, 'lesson12-art/wife-character-chart.png'));
+  assert.equal(createHash('sha256').update(chart).digest('hex'), '953a6da137bb20b410a9bec94b576f5973df821f786876d3f079d8715fe68af3');
 });
 
 test('我會寫字的臺灣女聲涵蓋每個詞與筆順速度', () => {
