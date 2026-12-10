@@ -2,10 +2,16 @@
 window.lesson12Notes = (() => {
  'use strict';
  let current=null;
- const wifeChart={
-  word:'字音字形',sound:'ㄗˋ ㄧㄣ ㄗˋ ㄒㄧㄥˊ',pages:[{label:'',text:''}],
-  picture:{src:'lesson12-art/wife-character-chart.png',width:2342,height:1118,
-   alt:'字音字形辨析。上方括線連起三個同音字，從右向左都是讀作ㄑㄧ的字。妻：妻子、夫妻。淒：淒涼、淒慘。棲：棲息、棲身。'}
+ const chartCard={word:'字音字形',sound:'ㄗˋ ㄧㄣ ㄗˋ ㄒㄧㄥˊ',pages:[{label:'',text:''}]};
+ const charts={
+  'wife-shapes':{src:'lesson12-art/wife-character-chart.png',width:2342,height:1118,label:'妻、淒、棲的字音字形辨析',
+   alt:'字音字形辨析。上方括線連起三個同音字，從右向左都是讀作ㄑㄧ的字。妻：妻子、夫妻。淒：淒涼、淒慘。棲：棲息、棲身。'},
+  'sell-shapes':{src:'lesson12-art/sell-character-chart.png',width:1262,height:1132,label:'賣、買的字音字形辨析',
+   alt:'上方括線連起賣和買。右欄，賣，ㄇㄞˋ：義賣、拍賣。左欄，買，ㄇㄞˇ：購買、買賣。'},
+  'double-shapes':{src:'lesson12-art/double-character-chart.png',width:1964,height:1148,label:'倍、陪、賠的字音字形辨析',
+   alt:'上方括線連起三個字。由右至左，倍，ㄅㄟˋ：雙倍、倍增。陪，ㄆㄟˊ：陪伴、陪同。賠，ㄆㄟˊ：賠償、賠錢。'},
+  'mystery-shapes':{src:'lesson12-art/mystery-character-chart.png',width:1294,height:1090,label:'謎、迷的字音字形辨析',
+   alt:'上方括線連起兩個字。右欄，謎，ㄇㄧˊ：謎團、猜謎。左欄，迷，ㄇㄧˊ：迷失、迷路。'}
  };
 
  // Fit the wide publisher chart in the largest space beside the button and its circled word.
@@ -29,7 +35,7 @@ window.lesson12Notes = (() => {
  }
 
  function open(button,key){
-  const data=key==='wife-shapes'?wifeChart:window.lesson12NotesData[key];
+  const data=charts[key]?{...chartCard,picture:charts[key]}:window.lesson12NotesData[key];
   const host=button.closest('dialog,.l12-reader');
   if(!data||!host)return;
 
@@ -52,7 +58,7 @@ window.lesson12Notes = (() => {
   if(data.picture){
    panel.element.classList.add('l12-chart-panel');
    panel.element.removeAttribute('aria-labelledby');
-   panel.element.setAttribute('aria-label','妻、淒、棲的字音字形辨析');
+   panel.element.setAttribute('aria-label',data.picture.label);
    chartSize=new ResizeObserver(()=>placePicture(layer,panel.element,button,data.picture));
    chartSize.observe(layer);
    placePicture(layer,panel.element,button,data.picture);

@@ -115,6 +115,75 @@ test('逐詞朗讀從「本課」到「喜悅」，依錄音時間排列且不�
   assert.doesNotMatch(source.slice(offset), /\p{Script=Han}/u);
 });
 
+test('十三個段首喇叭各對應一個音檔，段落首尾包含完整語詞', () => {
+  const spans = [];
+  for (const page of lesson12Reader.pages) {
+    for (const column of page.columns) {
+      if (column.number) spans.push([]);
+      if (spans.length) spans.at(-1).push(...column.cells.filter(c => c.sound));
+    }
+  }
+  const html = lesson12Reader.pages.map((_, i) => lesson12Reader.render(i)).join('');
+  const numbers = [...html.matchAll(/class="l12-paragraph"[^>]*>(\d+)<\/span><button[^>]*data-l12-paragraph="(\d+)"/g)];
+  assert.equal(spans.length, 13);
+  assert.equal(numbers.length, spans.length);
+  assert.equal(lesson12ParagraphClips.length, spans.length);
+  spans.forEach((cells, i) => {
+    const [from, to] = lesson12ParagraphClips[i].map(t => Math.round(t * 1000));
+    const first = cells[0].spokenWord, last = cells.at(-1).spokenWord;
+    assert.ok(lesson12WordCues[first-1][1] < from && from <= lesson12WordCues[first][0]);
+    assert.ok(lesson12WordCues[last][1] <= to && to < (lesson12WordCues[last+1]?.[0] ?? Infinity));
+    assert.deepEqual(numbers[i].slice(1), [String(i+1), String(i+1)]);
+    assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio/paragraphs', String(i+1).padStart(2,'0')+'.mp3')).size);
+  });
+});
+
+test('兩個粉紅句型分別收筆，感嘆修辭連到原句，賣字可開原廠辨析圖', () => {
+  const cells = lesson12Reader.pages.flatMap(p => p.columns.flatMap(c => c.cells));
+  const html = lesson12Reader.pages.map((_, i) => lesson12Reader.render(i)).join('');
+  for (const key of ['contrast','choice','exclamation','choice-truth']) {
+    const marked = cells.filter(c => c.passage === key);
+    const quote = lesson12NotesData[key].pages[1].text;
+    const insideSentence = key === 'contrast' || key === 'choice';
+    assert.equal(marked.map(c => c.char).join(''), insideSentence ? quote.slice(0,-1)+'，' : quote);
+    assert.ok(marked[0].markStart && marked.at(-1).markEnd);
+    assert.equal(marked.filter(c => c.noteTab).length, 1);
+    assert.match(html, new RegExp('data-l12-note="'+key+'"'));
+    for (const page of lesson12NotesData[key].pages) {
+      assert.equal(page.reading.split(' ').length, page.text.match(/\p{Script=Han}/gu).length);
+    }
+  }
+  const sell = cells.find(c => c.passage === 'exclamation' && c.char === '賣');
+  assert.equal(lesson12ReaderData.terms[sell.term].word, '賣');
+  assert.match(html, /data-l12-note="sell-shapes"[^>]*>字音字形<\/button>/);
+  const png = fs.readFileSync(path.join(__dirname, 'lesson12-art/sell-character-chart.png'));
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [1262,1132]);
+});
+
+test('第四至六段的字形入口連在指定字，成語跨欄時保留完整原句和插圖朗讀', () => {
+  const slides = lesson12Reader.pages.map((_, index) => lesson12Reader.render(index));
+  for (const [sheet, term, char, key] of [[3,'雙倍','倍','double'],[4,'謎團','謎','mystery']]) {
+    const cell = lesson12Reader.pages[sheet].columns.flatMap(c => c.cells)
+      .find(c => c.char === char && lesson12ReaderData.terms[c.term]?.word === term);
+    const anchor = 'p130-l'+cell.line+'-c'+cell.offset;
+    assert.match(slides[sheet], new RegExp('data-token="'+anchor+'"[^>]*><ruby[^]*?</ruby><button[^>]*data-l12-note="'+key+'-shapes"'));
+    assert.ok(fs.statSync(path.join(__dirname, 'lesson12-art', key+'-character-chart.png')).size);
+  }
+  for (const [index,word,expected] of [[3,'喜出望外',['喜出望外']], [5,'不明就裡',['不明就','裡']]]) {
+    const p = lesson12Reader.pages[index];
+    const fragments = [...slides[index].matchAll(/<span class="l11-highlight l12-idiom">(.+?)<button[^>]*data-l11-extra="([^"]+)"/g)]
+      .filter(m => m[2] === word).map(m => [...m[1].matchAll(/data-token="p\d+-l(\d+)-c(\d+)"/g)]
+        .map(([,l,c]) => lesson12ReaderData.lines[p.page][l-1][c]).join(''));
+    assert.deepEqual(fragments, expected);
+    const card = lesson12ReaderData.idioms.find(c => c.word === word);
+    assert.ok(fs.statSync(path.join(__dirname,card.art.src)).size);
+    for (const kind of ['meaning','example']) {
+      assert.equal(card.readings[kind].split(' ').length,card[kind].match(/\p{Script=Han}/gu).length);
+      assert.ok(fs.statSync(path.join(__dirname,'lesson12-reader-audio/hsiaochen',card.key+'-'+kind+'.mp3')).size);
+    }
+  }
+});
+
 test('漢字保留原有畫筆定位，朗讀語詞可跨欄、跨行和跨教學頁', () => {
   const pages = lesson12Reader.pages;
   const groups = Array.from(lesson12WordCues, () => '');
@@ -176,7 +245,7 @@ test('跨欄成語兩端連回同一張小卡，妻的字形圖連結在原字�
     .map(([, offset]) => lesson12ReaderData.lines[129][1][offset]).join(''));
   assert.deepEqual(fragments, ['遠近知', '名']);
   assert.match(page, /data-token="p129-l3-c0"[^>]*><ruby[^]*?<\/ruby><button[^>]*data-l12-note="wife-shapes"/);
-  const {meaning, example, readings} = lesson12ReaderData.farKnown;
+  const {meaning, example, readings} = lesson12ReaderData.idioms.find(card => card.word === '遠近知名');
   assert.equal(meaning, '形容名聲響亮，眾人皆知。');
   assert.equal(example, '這家店的小籠包味道鮮美，遠近知名，專程來品嘗的人絡繹不絕。');
   for (const [kind, text] of Object.entries({meaning, example})) {

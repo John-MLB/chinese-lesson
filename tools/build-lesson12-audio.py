@@ -208,15 +208,16 @@ def pack(voice, reader, rooms, output):
 
 def build_notes(cache, output, offline):
     script = """global.window=global;require('./lesson12-notes-data.js');require('./lesson12-reader-data.js');
-console.log(JSON.stringify([lesson12NotesData,lesson12ReaderData.farKnown]));"""
-    notes, far_known = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
+console.log(JSON.stringify([lesson12NotesData,lesson12ReaderData.idioms]));"""
+    notes, idioms = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
     cards = {}
     for key, card in notes.items():
         for i, page in enumerate(card['pages'], 1):
             heading = card['word'] + '。' + page['label'] if i == 1 else page['label']
             cards[f'{key}-{i}'] = [heading, page.get('spokenText', page['text'])]
-    cards['far-known-meaning'] = [far_known['word'], far_known['meaning']]
-    cards['far-known-example'] = ['例句', far_known['example']]
+    for idiom in idioms:
+        cards[idiom['key']+'-meaning'] = [idiom['word'], idiom['meaning']]
+        cards[idiom['key']+'-example'] = ['例句', idiom['example']]
     batches = list(cards.values())
     if not offline:
         asyncio.run(fetch_takes(cache, batches))

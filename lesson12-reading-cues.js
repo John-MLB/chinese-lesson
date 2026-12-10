@@ -13,3 +13,11 @@ window.lesson12ReadingCues = [
  {route:'lesson12-text-p133-l1',    start:289.81}, // 第二天午夜
  {route:'lesson12-text-p133-l7-c6', start:328.42}  // 小巧可愛的鞋｜子
 ];
+
+// Source seconds for the thirteen individual MP3s, including the pauses around each paragraph.
+window.lesson12ParagraphClips = [
+ [34.57,59.15], [61.26,91.22], [92.42,110.16], [110.79,139.77],
+ [140.26,164.17], [166.05,192.43], [193.02,258.64], [260.76,288.80],
+ [289.57,304.64], [305.51,313.29], [313.39,320.39], [321.09,339.68],
+ [340.34,350.19]
+];
