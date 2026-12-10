@@ -91,6 +91,7 @@
  border-color:#ad7485;background:#ffedf2;color:#673445;
  font-size:calc(var(--verse-font) * .32);line-height:1.1;
 }
+.l12-reader .l12-tab[data-l12-note=contrast-elves] {top:auto;bottom:.2em;}
 .l12-reader .l12-tab[data-l12-note=exclamation] {top:auto;bottom:0;background:#dbf6ed;border-color:#75a79a;color:#24564a;}
 .l12-reader .l12-idiom {
  display:flex;flex-direction:column;align-items:flex-start;gap:var(--l12-leading);background:#c6edf9;

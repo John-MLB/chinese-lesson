@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',triggers='[data-l11-word],[data-l11-extra]'}) {
+function create(board,{onPage,onClose,onReplay,onStop,onArtOpen,onArtClose,id='l11-word-panel',triggers='[data-l11-word],[data-l11-extra]'}) {
  const panel=document.createElement('section');
  panel.id=id;
  panel.className='l11-word-panel';
@@ -39,6 +39,78 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
  const heading=find('.l11-word-title'),kind=find('.l11-word-kind'),text=find('.l11-word-text');
  const figure=find('.l11-card-art'),picture=figure.querySelector('img'),source=find('.l11-word-source');
  const previous=action('previous'),next=action('next'),audio=action('audio');
+ const artButton=document.createElement('button');
+ artButton.type='button';
+ artButton.className='l11-art-open';
+ artButton.setAttribute('aria-label','全螢幕檢視插圖');
+ const viewer=document.createElement('dialog');
+ viewer.className='l11-art-viewer';
+ viewer.setAttribute('aria-label','例句插圖');
+ viewer.innerHTML='<div class="l11-art-stage"><img alt=""><button type="button" aria-label="關閉全螢幕插圖">×</button></div>';
+ const stage=viewer.firstElementChild,largeImage=stage.querySelector('img'),closeArt=stage.querySelector('button');
+ panel.append(viewer);
+ let captionFrame;
+ function stopArtCaption(){cancelAnimationFrame(captionFrame);}
+ function startArtCaption(page,narration){
+  const caption=document.createElement('p');
+  caption.className='l11-art-caption';
+  caption.setAttribute('aria-label',page.text);
+  const columns=page.text.match(/[^，。！？]*[，。！？]|[^，。！？]+$/gu).map(text=>{
+   const element=document.createElement('span');
+   element.setAttribute('aria-hidden','true');
+   caption.append(element);
+   return {element,characters:[...text]};
+  });
+  stage.classList.add('l11-guided-art');
+  stage.classList.toggle('l11-caption-beside',Boolean(page.guided.captionBeside));
+  stage.append(caption);
+  const times=page.guided.cueMs;
+  let shown=0;
+  function update(complete=false){
+   let end=shown;
+   while(end<times.length&&(complete||times[end]<=narration.currentTime*1000))end++;
+   if(end!==shown){
+    let remaining=end;
+    for(const {element,characters} of columns){
+     const count=Math.min(remaining,characters.length);
+     element.textContent=characters.slice(0,count).join('');
+     remaining-=count;
+    }
+    shown=end;
+   }
+   if(shown<times.length)captionFrame=requestAnimationFrame(()=>update());
+  }
+  captionFrame=requestAnimationFrame(()=>update());
+  return ()=>update(true);
+ }
+ function hideArt(){
+  if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});
+  if(viewer.open){
+   viewer.close();
+   stopArtCaption();
+   stage.querySelector('.l11-art-caption')?.remove();
+   stage.classList.remove('l11-guided-art','l11-caption-beside');
+   onArtClose?.();
+  }
+ }
+ function fullscreenChanged(){
+  if(document.fullscreenElement===stage)stage.dataset.fullscreen='';
+  else if(stage.hasAttribute('data-fullscreen')){
+   delete stage.dataset.fullscreen;
+   hideArt();
+  }
+ }
+ artButton.onclick=()=>{
+  largeImage.src=picture.src;
+  largeImage.alt=picture.alt;
+  viewer.showModal();
+  closeArt.focus();
+  stage.requestFullscreen?.().catch(()=>{});
+  onArtOpen?.();
+ };
+ closeArt.onclick=hideArt;
+ viewer.oncancel=event=>{event.preventDefault();hideArt();};
+ document.addEventListener('fullscreenchange',fullscreenChanged);
  let opener=null;
  let pageIndex=0;
 
@@ -54,7 +126,8 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
   const left=Math.min(column.left,outline.left,number.left)-paper.left-2*margin;
   const right=paper.right-Math.max(column.right,outline.right,number.right)-2*margin;
   const room=Math.max(left,right);
-  let width=Math.min(paper.width*.42,room);
+  const widthLimit=panel.classList.contains('l12-projection-panel') ? .59 : .42;
+  let width=Math.min(paper.width*widthLimit,room);
   let height=paper.height*.89;
   let x=left>right?margin:paper.width-margin-width;
   let y=(paper.height-height)/2;
@@ -116,12 +189,26 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
   panel.dataset.page=String(index);
   panel.classList.toggle('l11-illustrated',Boolean(art));
   panel.classList.toggle('l11-reading-extra',Boolean(card.id));
+  panel.classList.toggle('l11-guided-example',Boolean(page.guided));
   find('.l11-word-reading').dataset.inkNote=card.note+(index?'-'+(index+1):'');
-  printReading(heading,card.word,card.sound);
-  printReading(kind,page.label,page.headingSound);
-  printReading(text,page.text,page.reading);
+  if(card.reveal){
+   heading.textContent=card.word;
+   kind.textContent=page.label;
+   text.textContent=page.text;
+  }else{
+   printReading(heading,card.word,card.sound);
+   printReading(kind,page.label,page.headingSound);
+   printReading(text,page.guided?.preview||page.text,page.reading);
+  }
   figure.hidden=!art;
   if(art){
+   if(!art.width){
+    figure.prepend(artButton);
+    artButton.append(picture);
+   }else if(artButton.contains(picture)){
+    figure.prepend(picture);
+    artButton.remove();
+   }
    picture.alt=art.alt;
    picture.src=art.src||'lesson11-reader-art/'+art.file+'.webp';
    const credit=figure.querySelector('figcaption');
@@ -141,7 +228,7 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
   find('.l11-word-count').textContent=(index+1)+' / '+card.pages.length;
   const hadPageFocus=document.activeElement===previous||document.activeElement===next;
   previous.disabled=index===0;
-  next.disabled=index===card.pages.length-1;
+  next.disabled=(card.reveal&&index===0)||index===card.pages.length-1;
   place();
   if(changed){
    panel.focus({preventScroll:true});
@@ -157,6 +244,7 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
   find('.l11-word-error').hidden=state!=='error';
  }
  function hide(immediate=false,onHidden){
+  hideArt();
   const returning=panel.contains(document.activeElement);
   const button=opener;
   opener=null;
@@ -183,6 +271,7 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
   onClose();
  }
  function keyboard(event){
+  if(viewer.open)return;
   if(!opener||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.key==='Escape'){
    event.preventDefault();
@@ -198,13 +287,15 @@ function create(board,{onPage,onClose,onReplay,onStop,id='l11-word-panel',trigge
  document.addEventListener('pointerdown',outside);
  document.addEventListener('keydown',keyboard,true);
  function destroy(){
+  hideArt();
+  document.removeEventListener('fullscreenchange',fullscreenChanged);
   motion?.destroy();
   observer.disconnect();
   document.removeEventListener('pointerdown',outside);
   document.removeEventListener('keydown',keyboard,true);
   panel.remove();
  }
- return {show,setPlayback,hide,destroy,element:panel};
+ return {show,setPlayback,hide,destroy,startArtCaption,stopArtCaption,element:panel};
 }
 
 window.lesson11WordPanel={create};

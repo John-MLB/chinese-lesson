@@ -247,30 +247,38 @@ function bind(root,wordCards=cards,audioDir='lesson11-reader-audio',artwork=illu
   onPage:showPage,
   onClose:close,
   onReplay:play,
-  onStop:stop
+  onStop:stop,
+  onArtOpen:()=>{if(selected?.card.pages[page].guided)play(true);},
+  onArtClose:()=>{if(selected?.card.pages[page].guided)stop();}
  });
 
  function stop(){
   request++;
+  panel.stopArtCaption();
   audio.pause();
   audio.onended=null;
   audio.onerror=null;
   panel.setPlayback('idle');
  }
- function play(){
+ function play(enlarged=false){
   if(!selected)return;
   stop();
   const current=request;
-  audio.src=audioDir+'/'+selected.card.pages[page].audio+'.mp3';
+  const part=selected.card.pages[page];
+  const clip=enlarged?part.guided.fullAudio:part.guided?.promptAudio||part.audio;
+  const finishCaption=enlarged?panel.startArtCaption(part,audio):null;
+  audio.src=audioDir+'/'+clip+'.mp3';
   panel.setPlayback('playing');
   function failed(){
    if(current!==request)return;
+   finishCaption?.();
    stop();
    panel.setPlayback('error');
   }
   audio.onerror=()=>{if(audio.error)failed();};
   audio.onended=()=>{
    if(current!==request || !audio.ended)return;
+   finishCaption?.();
    // The definition recording ends with a pause. Turn the page on its actual end.
    if(page+1<selected.card.pages.length)showPage(page+1);
    else stop();

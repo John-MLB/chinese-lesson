@@ -213,8 +213,14 @@ console.log(JSON.stringify([lesson12NotesData,lesson12ReaderData.idioms]));"""
     cards = {}
     for key, card in notes.items():
         for i, page in enumerate(card['pages'], 1):
-            heading = card['word'] + '。' + page['label'] if i == 1 else page['label']
-            cards[f'{key}-{i}'] = [heading, page.get('spokenText', page['text'])]
+            if page.get('guided'):
+                continue  # These pages use their own prompt and full recording with subtitle timing.
+            sentence = page.get('spokenText', page['text'])
+            if card.get('reveal'):
+                cards[f'{key}-{i}'] = [sentence]
+            else:
+                heading = card['word'] + '。' + page['label'] if i == 1 else page['label']
+                cards[f'{key}-{i}'] = [heading, sentence]
     for idiom in idioms:
         cards[idiom['key']+'-meaning'] = [idiom['word'], idiom['meaning']]
         cards[idiom['key']+'-example'] = ['例句', idiom['example']]
@@ -225,9 +231,13 @@ console.log(JSON.stringify([lesson12NotesData,lesson12ReaderData.idioms]));"""
     audio = output / 'lesson12-reader-audio/hsiaochen'
     audio.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=audio) as staging:
-        for key, (heading, sentence) in cards.items():
-            end = .10 if key.endswith('-example') else .40
-            clip = np.concatenate([silence(.08), voice[heading], silence(.55), voice[sentence], silence(end)])
+        for key, parts in cards.items():
+            if len(parts) == 1:
+                clip = np.concatenate([voice[parts[0]], silence(.15)])
+            else:
+                heading, sentence = parts
+                end = .10 if key.endswith('-example') else .40
+                clip = np.concatenate([silence(.08), voice[heading], silence(.55), voice[sentence], silence(end)])
             encode(Path(staging) / (key + '.mp3'), clip)
         for recording in Path(staging).glob('*.mp3'):
             recording.replace(audio / recording.name)

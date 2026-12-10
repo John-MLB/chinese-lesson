@@ -198,3 +198,89 @@ window.lesson12NotesData = {
    reading:'ㄩˇ ㄑㄧˊ ㄓㄢˋ ㄗㄞˋ ㄐㄧㄠˋ ㄕˋ ㄇㄣˊ ㄎㄡˇ ㄉㄥˇ ㄩˇ ㄊㄧㄥˊ ㄅㄨˋ ㄖㄨˊ ㄒㄧㄤˋ ㄌㄠˇ ㄕ ㄐㄧㄝˋ ㄧˋ ㄅㄚˇ ㄙㄢˇ'}
  ]};
 }
+
+{
+ const notes=window.lesson12NotesData;
+ const choiceExample=notes['choice-truth'].pages[2];
+ choiceExample.art={
+  src:'lesson12-art/choice-umbrella.webp',alt:'下雨時，老師在教室門口借給學生一把黃色的傘。'
+ };
+ choiceExample.guided={
+  preview:choiceExample.text.split('，')[0]+'……',
+  promptAudio:'choice-truth-prompt',
+  fullAudio:'choice-truth-full',
+  cueMs:[102,271,506,714,857,1014,1209,1404,1626,1769,1951,2237,2563,2706,2862,3071,3279,3514,3709,3865,4034,4347]
+ };
+ notes['contrast-elves']={...notes.contrast,pages:[
+  notes.contrast.pages[0],
+  {...notes.contrast.pages[2],label:'課文原句',headingSound:'ㄎㄜˋ ㄨㄣˊ ㄩㄢˊ ㄐㄩˋ'},
+  {label:'解析',headingSound:'ㄐㄧㄝˇ ㄒㄧ',
+   text:'用「雖然」先描述一個情境，再用「卻」說出意思相反的情境，表達轉折的關係。',
+   reading:'ㄩㄥˋ ㄙㄨㄟ ㄖㄢˊ ㄒㄧㄢ ㄇㄧㄠˊ ㄕㄨˋ ㄧˊ ˙ㄍㄜ ㄑㄧㄥˊ ㄐㄧㄥˋ ㄗㄞˋ ㄩㄥˋ ㄑㄩㄝˋ ㄕㄨㄛ ㄔㄨ ㄧˋ ˙ㄙ ㄒㄧㄤ ㄈㄢˇ ˙ㄉㄜ ㄑㄧㄥˊ ㄐㄧㄥˋ ㄅㄧㄠˇ ㄉㄚˊ ㄓㄨㄢˇ ㄓㄜˊ ˙ㄉㄜ ㄍㄨㄢ ㄒㄧˋ'},
+  {label:'造句',headingSound:'ㄗㄠˋ ㄐㄩˋ',
+   text:'這株小草雖然長在石縫裡，卻開出了一朵黃色的花。',
+   reading:'ㄓㄜˋ ㄓㄨ ㄒㄧㄠˇ ㄘㄠˇ ㄙㄨㄟ ㄖㄢˊ ㄓㄤˇ ㄗㄞˋ ㄕˊ ㄈㄥˋ ㄌㄧˇ ㄑㄩㄝˋ ㄎㄞ ㄔㄨ ˙ㄌㄜ ㄧˋ ㄉㄨㄛˇ ㄏㄨㄤˊ ㄙㄜˋ ˙ㄉㄜ ㄏㄨㄚ',
+   guided:{
+    preview:'這株小草雖然長在石縫裡……',
+    promptAudio:'contrast-elves-prompt',
+    fullAudio:'contrast-elves-full',
+    cueMs:[102,297,441,688,961,1137,1352,1612,1756,1932,2185,2485,2771,2967,3123,3331,3448,3592,3748,3917,4086,4282,4659]
+   },
+   art:{src:'lesson12-art/contrast-flower.webp',alt:'石縫裡的一株小草開出一朵黃色的花。'}}
+ ]};
+
+ const newExamples=[
+  {
+   key:'cause',name:'cause-rain',
+   text:'因為昨晚下了大雨，所以操場上積了好多水。',
+   reading:'ㄧㄣ ㄨㄟˋ ㄗㄨㄛˊ ㄨㄢˇ ㄒㄧㄚˋ ˙ㄌㄜ ㄉㄚˋ ㄩˇ ㄙㄨㄛˇ ㄧˇ ㄘㄠ ㄔㄤˇ ㄕㄤˋ ㄐㄧ ˙ㄌㄜ ㄏㄠˇ ㄉㄨㄛ ㄕㄨㄟˇ',
+   alt:'大雨後的學校操場上，有好幾處水窪。',
+   cueMs:[102,252,441,632,823,1027,1157,1411,1665,1951,2101,2290,2491,2719,2967,3136,3292,3468,3657,3969]
+  },
+  {
+   key:'contrast',name:'contrast-bicycle',
+   text:'雖然小安的腳踏車很舊，他卻把它擦得亮晶晶。',
+   reading:'ㄙㄨㄟ ㄖㄢˊ ㄒㄧㄠˇ ㄢ ˙ㄉㄜ ㄐㄧㄠˇ ㄊㄚˋ ㄔㄜ ㄏㄣˇ ㄐㄧㄡˋ ㄊㄚ ㄑㄩㄝˋ ㄅㄚˇ ㄊㄚ ㄘㄚ ˙ㄉㄜ ㄌㄧㄤˋ ㄐㄧㄥ ㄐㄧㄥ',
+   alt:'小安拿著布，把舊腳踏車擦得亮晶晶。',
+   cueMs:[102,297,519,662,805,988,1152,1317,1534,1756,2068,2381,2550,2732,2941,3110,3318,3435,3605,3865,4100]
+  },
+  {
+   key:'choice',name:'choice-weekend',
+   text:'星期天我不是去公園騎車，就是到圖書館看書。',
+   reading:'ㄒㄧㄥ ㄑㄧ ㄊㄧㄢ ㄨㄛˇ ㄅㄨˊ ㄕˋ ㄑㄩˋ ㄍㄨㄥ ㄩㄢˊ ㄑㄧˊ ㄔㄜ ㄐㄧㄡˋ ㄕˋ ㄉㄠˋ ㄊㄨˊ ㄕㄨ ㄍㄨㄢˇ ㄎㄢˋ ㄕㄨ',
+   alt:'星期天的兩種活動。一邊是在公園騎車，另一邊是在圖書館看書。',
+   cueMs:[102,315,527,753,935,1072,1235,1482,1632,1834,2114,2394,2667,2791,2928,3123,3305,3487,3722,3904,4243]
+  }
+ ];
+ for(const {key,name,text,reading,alt,cueMs} of newExamples){
+  notes[key].pages.push({
+   label:'造句',headingSound:'ㄗㄠˋ ㄐㄩˋ',text,reading,
+   art:{src:'lesson12-art/'+name+'.webp',alt},
+   guided:{preview:text.split('，')[0]+'……',promptAudio:name+'-prompt',fullAudio:name+'-full',cueMs}
+  });
+ }
+
+ // The publisher groups the questions by the story's events. Each key is the last paragraph in the group.
+ const summaries=[
+  [1,'第一段','故事的背景是什麼？請找出時間、地點、人物和事件。',
+   '很久以前，鞋匠和妻子在鎮上開了一家鞋店，生意一直不錯。'],
+  [3,'第二至三段','故事的起因是什麼？',
+   '數十年後，老鞋匠製鞋速度變慢，收入變少，窮得只剩下最後一張皮革。'],
+  [4,'第四段','在故事的經過中，第二天早上發生什麼奇妙的事？',
+   '第二天早上，剪好的皮革竟然被製成新鞋，顧客付了雙倍的錢，讓老鞋匠買了幾張皮革。'],
+  [5,'第五段','從此，老鞋匠的生活有什麼改變？',
+   '從此，老鞋匠前一晚剪好的皮革，第二天就變成新鞋，生意好轉，但不知道鞋子是誰做的。'],
+  [8,'第六至八段','老鞋匠夫婦如何解開謎團？他們看到什麼並採取什麼行動？',
+   '有一天，老鞋匠夫婦躲起來看真相，看到兩個小精靈幫忙做鞋，便決定做新衣和新鞋作為謝禮。'],
+  [11,'第九至十一段','第二天午夜，小精靈發現什麼不一樣的事？',
+   '第二天午夜，小精靈發現桌上沒有皮革，卻有適合他們穿的新衣和鞋子。'],
+  [13,'第十二至十三段','最後，故事的結果是什麼？',
+   '老鞋匠夫婦看到小精靈開心的穿上新衣、新鞋跳出店門口，也感到幸福喜悅。']
+ ];
+ for(const [end,word,question,answer] of summaries){
+  notes['summary-'+end]={word,reveal:true,pages:[
+   {label:'引導問題',text:question},
+   {label:'參考答案',text:answer}
+  ]};
+ }
+}

@@ -51,9 +51,13 @@ window.lesson12Notes = (() => {
   layer.append(audio);
   const panel=window.lesson11WordPanel.create(layer,{
    id:'l12-note-panel',triggers:'[data-l12-note-trigger]',
-   onPage:showPage,onClose:()=>close(),onStop:stop,onReplay:play
+   onPage:showPage,onClose:()=>close(),onStop:finishReading,onReplay:play,
+   onArtOpen:()=>{if(card.pages[index].guided)play(0,true);},
+   onArtClose:()=>{if(card.pages[index].guided)finishReading();}
   });
   panel.element.classList.add('l12-note-panel');
+  panel.element.classList.toggle('l12-summary-panel',Boolean(data.reveal));
+  panel.element.classList.toggle('l12-projection-panel',Boolean(data.reveal)||/^(choice|contrast|cause|exclamation)/.test(key));
   let chartSize;
   if(data.picture){
    panel.element.classList.add('l12-chart-panel');
@@ -68,43 +72,63 @@ window.lesson12Notes = (() => {
   button.dataset.l12NoteTrigger='';
   const state={button,closing:false,remove};
   current=state;
-  let index=0,request=0;
+  let index=0,request=0,answerTimer;
+  const advance=data.reveal?panel.element.querySelector('[data-word-action="next"]'):null;
 
   function stop(){
+   clearTimeout(answerTimer);
+   panel.stopArtCaption();
    request++;
    audio.onended=audio.onerror=null;
    audio.pause();
    panel.setPlayback('idle');
   }
-  function play(){
+  function finishReading(){
    stop();
+   if(advance&&index===0)advance.disabled=false;
+  }
+  function play(delay=0,enlarged=false){
+   stop();
+   if(advance&&index===0)advance.disabled=true;
+   const page=card.pages[index];
+   const clip=enlarged?page.guided.fullAudio:page.guided?.promptAudio||key+'-'+(index+1);
+   const completeCaption=enlarged?panel.startArtCaption(page,audio):null;
    const version=request;
    const failed=()=>{
     if(version!==request)return;
-    stop();
+    completeCaption?.();
+    finishReading();
     panel.setPlayback('error');
    };
-   audio.src='lesson12-reader-audio/hsiaochen/'+key+'-'+(index+1)+'.mp3';
+   audio.src='lesson12-reader-audio/hsiaochen/'+clip+'.mp3';
    audio.onerror=failed;
    audio.onended=()=>{
     if(version!==request||!audio.ended)return;
-    if(index+1<card.pages.length)showPage(index+1);
-    else stop();
+    completeCaption?.();
+    if(!data.reveal&&index+1<card.pages.length)showPage(index+1);
+    else finishReading();
    };
    panel.setPlayback('playing');
-   audio.play().catch(failed);
+   if(delay)answerTimer=setTimeout(()=>audio.play().catch(failed),delay);
+   else audio.play().catch(failed);
   }
   function showPage(page){
    if(!card.pages[page]||state.closing)return;
+   if(advance&&index===0&&page>0&&advance.disabled)return;
    index=page;
    window.lessonInk?.beforeChange();
-   panel.show(button,card,index,data.picture);
+   panel.show(button,card,index,data.picture||card.pages[index].art);
    panel.element.classList.toggle('l12-note-single',card.pages.length===1);
+   if(advance){
+    advance.textContent=index===0?'💡 顯示參考答案':'下一頁';
+    advance.classList.toggle('l12-summary-reveal',index===0);
+    advance.hidden=index===card.pages.length-1;
+   }
    window.lessonInk?.refresh();
-   if(!data.picture)play();
+   if(!data.picture)play(advance&&index===1?300:0);
   }
   function stopForInk(event){
-   if(event.target.closest('.ink-active'))stop();
+   if(event.target.closest('.ink-active'))finishReading();
   }
   function remove(immediate){
    state.closing=true;

@@ -141,7 +141,7 @@ test('十三個段首喇叭各對應一個音檔，段落首尾包含完整語�
 test('兩個粉紅句型分別收筆，感嘆修辭連到原句，賣字可開原廠辨析圖', () => {
   const cells = lesson12Reader.pages.flatMap(p => p.columns.flatMap(c => c.cells));
   const html = lesson12Reader.pages.map((_, i) => lesson12Reader.render(i)).join('');
-  for (const key of ['contrast','choice','exclamation','choice-truth']) {
+  for (const key of ['contrast','choice','exclamation','choice-truth','contrast-elves']) {
     const marked = cells.filter(c => c.passage === key);
     const quote = lesson12NotesData[key].pages[1].text;
     const insideSentence = key === 'contrast' || key === 'choice';
@@ -158,6 +158,53 @@ test('兩個粉紅句型分別收筆，感嘆修辭連到原句，賣字可開�
   assert.match(html, /data-l12-note="sell-shapes"[^>]*>字音字形<\/button>/);
   const png = fs.readFileSync(path.join(__dirname, 'lesson12-art/sell-character-chart.png'));
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [1262,1132]);
+});
+
+test('段落大意只在各組的末段出現，題目與參考答案各有一頁', () => {
+  const ends = [];
+  let paragraph;
+  for (const p of lesson12Reader.pages) for (const column of p.columns) {
+    if (column.number) paragraph = column.number;
+    for (const cell of column.cells) {
+      if (!cell.summary) continue;
+      assert.equal(cell.summary, 'summary-' + paragraph);
+      assert.equal(cell, column.cells.at(-1));
+      assert.match(cell.char, /[。！？」]/u);
+      const card = lesson12NotesData[cell.summary];
+      assert.ok(card.reveal);
+      assert.deepEqual(card.pages.map(page => page.label), ['引導問題','參考答案']);
+      ends.push(paragraph);
+    }
+  }
+  assert.deepEqual(ends, [1,3,4,5,8,11,13]);
+});
+
+test('句型引導版與大圖朗讀分開，字幕時間涵蓋完整造句', () => {
+  for (const [key, number] of [['cause', 4], ['contrast', 4], ['choice', 4], ['choice-truth', 3], ['contrast-elves', 4]]) {
+    const {text, guided, art, reading} = lesson12NotesData[key].pages[number - 1];
+    assert.equal(guided.preview, text.split('，')[0] + '……');
+    assert.equal(guided.cueMs.length, [...text].length);
+    assert.ok(guided.cueMs.every((time, i) => Number.isInteger(time) && time > (guided.cueMs[i - 1] ?? 0)));
+    assert.equal(reading.split(' ').length, [...text.matchAll(/\p{Script=Han}/gu)].length);
+    assert.ok(fs.statSync(path.join(__dirname, art.src)).size > 0);
+    for (const clip of [guided.promptAudio, guided.fullAudio]) {
+      assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio', 'hsiaochen', clip + '.mp3')).size > 0);
+    }
+  }
+});
+
+test('套用圖像示造句的成語仍使用原例句及插圖，跨分句的字幕時間完整', () => {
+  const idioms = lesson12ReaderData.idioms.filter(({guided}) => guided);
+  assert.deepEqual(idioms.map(({word}) => word), ['遠近知名', '喜出望外']);
+  for (const {example, art, guided} of idioms) {
+    assert.equal(guided.preview, example.split('，')[0] + '……');
+    assert.equal(guided.cueMs.length, [...example].length);
+    assert.ok(guided.cueMs.every((time, i) => Number.isInteger(time) && time > (guided.cueMs[i - 1] ?? 0)));
+    for (const clip of [guided.promptAudio, guided.fullAudio]) {
+      assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio', 'hsiaochen', clip + '.mp3')).size > 0);
+    }
+    assert.ok(fs.statSync(path.join(__dirname, art.src)).size > 0);
+  }
 });
 
 test('第四至六段的字形入口連在指定字，成語跨欄時保留完整原句和插圖朗讀', () => {
@@ -232,8 +279,9 @@ test('課文補充連回對應的字與完整因果句，每頁小卡有臺灣�
   const assets = path.join(__dirname, 'lesson12-reader-audio');
   assert.ok(fs.statSync(path.join(assets, 'publisher-reading.mp3')).size > 0);
   for (const [key,card] of Object.entries(lesson12NotesData)) {
-    card.pages.forEach((_, i) => {
-      assert.ok(fs.statSync(path.join(assets, 'hsiaochen', key + '-' + (i+1) + '.mp3')).size > 0);
+    card.pages.forEach((page, i) => {
+      const clips = page.guided ? [page.guided.promptAudio, page.guided.fullAudio] : [key + '-' + (i + 1)];
+      for (const clip of clips) assert.ok(fs.statSync(path.join(assets, 'hsiaochen', clip + '.mp3')).size > 0);
     });
   }
 });

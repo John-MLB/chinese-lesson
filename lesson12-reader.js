@@ -18,11 +18,11 @@ window.lesson12Reader = (() => {
   132:{line:1,items:[['workshop','兩個小精靈合力做鞋，老鞋匠夫妻躲在門後觀察。']]},
   133:{line:9,items:[['farewell','小精靈穿上新衣新鞋，開心地跳出店門。']]}
  };
- const cards=new Map([...terms,...idioms].map(({key,word,sound,meaning,example,readings,art},i)=>{
+ const cards=new Map([...terms,...idioms].map(({key,word,sound,meaning,example,readings,art,guided},i)=>{
   const audio=key||String(i+1).padStart(2,'0');
   return [word,{word,sound,note:'l12-word-'+word,source:key?null:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages:[
    {label:'詞義',headingSound:'ㄘˊ ㄧˋ',text:meaning,reading:readings.meaning,audio:audio+'-meaning'},
-   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:audio+'-example',art}
+   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:audio+'-example',art,guided}
   ]}];
  }));
  function sourceCells(page,line){
@@ -89,7 +89,8 @@ window.lesson12Reader = (() => {
   {key:'contrast',anchor:'認真工作',label:'句型—轉折句',endsWithComma:true},
   {key:'choice',anchor:'顧客',label:'句型—選擇句',endsWithComma:true},
   {key:'exclamation',anchor:'唉！',label:'修辭—感嘆'},
-  {key:'choice-truth',anchor:'不如',label:'句型—選擇句'}
+  {key:'choice-truth',anchor:'不如',label:'句型—選擇句'},
+  {key:'contrast-elves',anchor:'動作',label:'句型—轉折句'}
  ];
  for(const passage of passages){
   const excerpt=lesson12NotesData[passage.key].pages[1].text;
@@ -103,6 +104,23 @@ window.lesson12Reader = (() => {
   marked.at(-1).markEnd=true;
   marked[anchor].noteTab=passage;
  }
+ let lastColumn,paragraphNumber;
+ function labelSummary(){
+  const key='summary-'+paragraphNumber;
+  if(lesson12NotesData[key]){
+   const cell=lastColumn.cells.at(-1);
+   cell.summary=key;
+   cell.bottomSummary=lastColumn.cells.length+lastColumn.inset>=rows-1;
+  }
+ }
+ for(const page of pages)for(const column of page.columns){
+  if(column.number){
+   labelSummary();
+   paragraphNumber=column.number;
+  }
+  lastColumn=column;
+ }
+ labelSummary();
  // Share one cue across all the printed characters of a word, including across a page turn.
  const spokenCells=pages.flatMap(page=>page.columns.flatMap(column=>column.cells.filter(cell=>cell.sound)));
  let spokenOffset=0;
@@ -113,7 +131,7 @@ window.lesson12Reader = (() => {
    cell.spokenWord=index;
   }
  });
- function printCell(page,{char,line,offset,sound,term,spokenWord,passage,markStart,markEnd,noteTab}){
+ function printCell(page,{char,line,offset,sound,term,spokenWord,passage,markStart,markEnd,noteTab,summary,bottomSummary}){
   const content=sound?'<ruby class="lesson-reading zhuyin-vertical">'+classroomVocabulary.annotatedTitle(char,sound)+'</ruby>':char;
   const highlighted=page===129&&((line===2&&offset>=causeStart)||line===3);
   const classes=[term===null?'':'study-blue',highlighted?'l12-cause-mark':'',
@@ -128,6 +146,10 @@ window.lesson12Reader = (() => {
    action='<button type="button" class="l12-tab l12-passage-tab" data-l12-note="'+noteTab.key+'" aria-haspopup="dialog" aria-expanded="false">'+noteTab.label+'</button>';
   }else if(highlighted&&line===3&&offset===lines[129][2].length-1){
    action='<button type="button" class="l12-tab l12-cause-tab" data-l12-note="cause" aria-haspopup="dialog">句型—因果句</button>';
+  }
+  if(summary){
+   const label=lesson12NotesData[summary].word+'段落大意';
+   action+='<button type="button" class="l12-tab l12-summary-tab'+(bottomSummary?' l12-summary-at-edge':'')+'" data-l12-note="'+summary+'" aria-label="'+label+'" title="'+label+'" aria-haspopup="dialog">段落大意</button>';
   }
   const cue=spokenWord===undefined?'':' data-l12-spoken="'+spokenWord+'"';
   return '<span data-token="p'+page+'-l'+line+'-c'+offset+'"'+(classes?' class="'+classes+'"':'')+cue+'>'+content+action+'</span>';
