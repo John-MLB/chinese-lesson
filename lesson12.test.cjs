@@ -193,10 +193,10 @@ test('句型引導版與大圖朗讀分開，字幕時間涵蓋完整造句', ()
   }
 });
 
-test('套用圖像示造句的成語仍使用原例句及插圖，跨分句的字幕時間完整', () => {
-  const idioms = lesson12ReaderData.idioms.filter(({guided}) => guided);
-  assert.deepEqual(idioms.map(({word}) => word), ['遠近知名', '喜出望外']);
-  for (const {example, art, guided} of idioms) {
+test('兩種課文入口都可套用圖像示造句，跨分句的字幕時間完整', () => {
+  const guidedWords = [...lesson12ReaderData.idioms, ...lesson12ReaderData.terms].filter(({guided}) => guided);
+  assert.deepEqual(guidedWords.map(({word}) => word), ['遠近知名', '喜出望外', '不明就裡', '嘖嘖稱奇']);
+  for (const {example, art, guided} of guidedWords) {
     assert.equal(guided.preview, example.split('，')[0] + '……');
     assert.equal(guided.cueMs.length, [...example].length);
     assert.ok(guided.cueMs.every((time, i) => Number.isInteger(time) && time > (guided.cueMs[i - 1] ?? 0)));

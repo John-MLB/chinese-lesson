@@ -263,7 +263,7 @@
  display:flex;flex-direction:row-reverse;gap:.2em;
  background:#fff8e9eb;color:#222d24;
  border-radius:8px;
- font:600 min(62px,calc(var(--image-height) / 15))/1.28 var(--font-kai);
+ font:600 min(62px,calc(var(--image-height) / var(--caption-size-divisor,15)))/1.28 var(--font-kai);
  pointer-events:none;
 }
 .l11-art-caption span {

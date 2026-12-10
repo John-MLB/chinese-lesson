@@ -61,6 +61,8 @@ function create(board,{onPage,onClose,onReplay,onStop,onArtOpen,onArtClose,id='l
    caption.append(element);
    return {element,characters:[...text]};
   });
+  const longestColumn=Math.max(...columns.map(({characters})=>characters.length));
+  caption.style.setProperty('--caption-size-divisor',Math.max(15,longestColumn+2.8));
   stage.classList.add('l11-guided-art');
   stage.classList.toggle('l11-caption-beside',Boolean(page.guided.captionBeside));
   stage.append(caption);
