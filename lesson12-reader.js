@@ -163,6 +163,8 @@ window.lesson12Reader = (() => {
   const speaker=number?'<button type="button" class="l12-speaker" data-l12-paragraph="'+number+'" aria-pressed="false" aria-label="播放或暫停第 '+number+' 段朗讀" title="第 '+number+' 段朗讀">'+
    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>':'';
   const indent=inset?'<div class="l12-indent">'+badge+speaker+'</div>':'';
+  const video=page===131&&first===9&&cells[0].offset===13?
+   '<a class="l12-tab l12-elf-video" href="https://youtu.be/n0nXTJ7qovg" target="_blank" rel="noopener noreferrer" aria-label="小精靈影片（另開分頁）" title="另開 YouTube 分頁">小精靈影片</a>':'';
   // The same additional leading goes between the characters inside and outside a circled term.
   const gap=justify&&cells.length>1?(rows-inset-cells.length)/(cells.length-1):0;
   let html='';
@@ -186,7 +188,7 @@ window.lesson12Reader = (() => {
    i+=word.length;
   }
   return '<div class="verse-line l11-column" data-source-line="'+first+'"><small aria-hidden="true">'+label+'</small>'+indent+
-   '<div class="verse-text" style="--l12-leading:calc(var(--l12-row) * '+gap+')">'+html+'</div></div>';
+   '<div class="verse-text" style="--l12-leading:calc(var(--l12-row) * '+gap+')">'+html+'</div>'+video+'</div>';
  }
  function render(index){
   const {page,first,last,columns,art}=pages[index],intro=page===128;

@@ -70,6 +70,13 @@
 .l12-reader .l12-tab:is(:hover,:focus-visible,[aria-expanded=true],[aria-pressed=true]) {
  background:#ffe595;outline:2px solid #916827;outline-offset:1px;
 }
+.l12-reader .l12-tab.l12-elf-video {
+ position:absolute;z-index:2;right:calc(100% + .38em);top:var(--l12-row);
+ display:flex;align-items:center;justify-content:center;min-width:44px;
+ border-color:#69948a;background:#e3f3e9;color:#24564a;
+ font-size:clamp(20px,calc(var(--verse-font) * .42),28px);
+}
+.l12-reader .l12-tab.l12-elf-video:is(:hover,:focus-visible) {background:#ccecdf;outline-color:#477c6c;}
 .l12-reader .l12-geography-tab,.l12-reader .l12-cause-tab {position:absolute;z-index:2;}
 .l12-reader .l12-geography-tab {
  right:calc(100% + 2px);top:0;font-size:calc(var(--verse-font) * .31);

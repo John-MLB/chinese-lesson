@@ -20,7 +20,46 @@ require('./lesson12-dictionary.js');
 require('./lesson12-dictionary-examples.js');
 require('./lesson12-writing-data.js');
 require('./lesson12-strokes.js');
+require('./lesson12-language-data.js');
+require('./lesson12-language.js');
 require('./lesson12.js');
+
+test('語文焦點三單元各兩頁，每段保有逐字注音和可播放的曉臻音檔', () => {
+  const {titles, sections, clips} = lesson12LanguageData;
+  const routes = ['recognize', 'sounds', 'sentences'].flatMap(id =>
+    ['lesson12-' + id, 'lesson12-' + id + '-2']);
+  assert.deepEqual([...lesson12Language.routes.keys()], routes);
+  const used = new Set(Object.keys(titles));
+  for (const route of routes) {
+    const page = lesson12Language.render(route);
+    const {id} = lesson12Language.routes.get(route);
+    const {number, bookPage} = sections[id];
+    assert.ok(page.includes(number + '、'));
+    assert.ok(page.includes('課本 ' + bookPage + ' 頁'));
+    assert.match(page, /data-focus-section[^>]*>.*整部分朗讀/);
+    assert.match(page, /data-focus-audio="all"/);
+    assert.doesNotMatch(page, /教學走廊|課習對照|認字真好玩/);
+    for (const [, keys] of page.matchAll(/data-focus-audio="([^"]+)"/g)) {
+      if (keys === 'all') continue;
+      for (const key of keys.split(' ')) {
+        assert.ok(clips[key], key);
+        used.add(key);
+      }
+    }
+    for (const [, art] of page.matchAll(/src="(lesson12-art\/language\/[^"]+\.webp)"/g)) {
+      assert.ok(fs.statSync(path.join(__dirname, art)).size);
+    }
+  }
+  assert.equal(used.size, Object.keys(titles).length + Object.keys(clips).length);
+  for (const [id, [text, reading]] of Object.entries({...titles, ...clips})) {
+    assert.equal([...text.matchAll(/\p{Script=Han}/gu)].length, reading.split(' ').length, id);
+    assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio', 'language', id + '.mp3')).size, id);
+  }
+  for (const [id, {secondPageAt}] of Object.entries(sections)) {
+    assert.ok(Number.isFinite(secondPageAt) && secondPageAt > 0, id);
+    assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio', 'language', id + '-full.mp3')).size, id);
+  }
+});
 
 test('六頁原文、標點、插圖、圈詞和朗讀均可從課文頁取得', () => {
   const {lines, sounds, terms} = lesson12ReaderData;
@@ -83,6 +122,13 @@ test('散文跨原書行號接排，每段縮兩格、每欄最多十三格，�
       .flatMap(col => col.cells).map(c => c.char).join('');
     assert.equal(text, source.join(''));
   }
+});
+
+test('小精靈影片只出現在第七頁的最後一欄，另開 YouTube 分頁', () => {
+  const pages = lesson12Reader.pages.map((_, index) => lesson12Reader.render(index));
+  assert.deepEqual(pages.flatMap((html, index) => html.includes('l12-elf-video') ? [index] : []), [6]);
+  assert.equal(lesson12Reader.pages[6].columns.at(-1).cells.map(cell => cell.char).join(''), '作卻十分靈巧，很快就做好了');
+  assert.match(pages[6], /data-token="p131-l9-c25"[^>]*>[\s\S]*?<\/div><a class="l12-tab l12-elf-video" href="https:\/\/youtu\.be\/n0nXTJ7qovg" target="_blank" rel="noopener noreferrer"/);
 });
 
 test('出版社朗讀的切點依序對應十一張實際課文頁，包含跨頁的半句', () => {

@@ -2,11 +2,13 @@ window.lesson12 = (() => {
  'use strict';
  const prefix='lesson12',overview=prefix+'-write';
  const reader=lesson12Reader;
+ const language=lesson12Language;
  const sections=[
   [reader.pages[0].route.slice(prefix.length+1),'課文','▤','故事便利貼與課文'],
   ['write','我會寫字','✎','本課十五個生字與筆順'],
-  [null,'認識摹聲詞','聲','準備中'],
-  [null,'認識句子','句','準備中'],
+  ['recognize','我會認字','字','比較賣和買、鐘和鍾'],
+  ['sounds','認識摹聲詞','聲','聽句子裡的聲音'],
+  ['sentences','認識句子','句','「不是……就是……」'],
   [null,'大意、主旨、結構','讀','準備中'],
   [null,'閱讀測驗','問','準備中'],
   [null,'習作','習','準備中']
@@ -16,7 +18,7 @@ window.lesson12 = (() => {
  const book=createClassroomDictionary(lesson12Dictionary,lesson12DictionaryArt,{},practice);
  const writing=createClassroomWriting({prefix,order:Object.keys(entries),writing:entries,book,practice,
   strokePaths:lesson12StrokePaths,cardPage:134,publisherShapes,shapeFile:'lesson12-shape-components.svg'});
- const sequence=[...reader.pages.map(p=>p.route),overview];
+ const sequence=[...reader.pages.map(p=>p.route),overview,...language.routes.keys()];
  function annotate(root){if(root)annotateReading(root,sounds,phrases,true);}
  function openNote(id,content,button){
   lesson9.openLessonNote(id,button,content,'l12-');
@@ -41,10 +43,11 @@ window.lesson12 = (() => {
  function render(app,route,catalogue){
   const view=writing.lookup.get(route),position=sequence.indexOf(view?overview:reader.resolveRoute(route));
   const menu=position<0,reading=!menu&&position<reader.pages.length;
+  const focus=language.routes.has(route);
   document.body.dataset.lesson=prefix;
   document.title='老鞋匠和小精靈｜國語科備課';
-  document.body.classList.toggle('reading-mode',reading);
-  document.body.classList.toggle('teaching-page',reading||Boolean(view));
+  document.body.classList.toggle('reading-mode',reading||focus);
+  document.body.classList.toggle('teaching-page',reading||focus||Boolean(view));
   document.body.classList.remove('sentence-practice-page');
   for(const link of document.querySelectorAll('[data-menu]')){link.hidden=menu;link.href='#'+prefix}
   for(const button of document.querySelectorAll('[data-step]')){
@@ -59,6 +62,9 @@ window.lesson12 = (() => {
   }else if(reading){
    app.innerHTML=reader.render(position);
    cleanup=reader.bind(app);
+  }else if(focus){
+   app.innerHTML=language.render(route);
+   cleanup=language.bind(app,route);
   }else{
    app.innerHTML=writing.render(route);
    if(!view)app.firstElementChild.dataset.inkPage='write';
