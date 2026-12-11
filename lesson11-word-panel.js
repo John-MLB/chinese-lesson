@@ -111,6 +111,9 @@ function create(board,{onPage,onClose,onReplay,onStop,onArtOpen,onArtClose,id='l
   onArtOpen?.();
  };
  closeArt.onclick=hideArt;
+ largeImage.onclick=()=>{
+  if(panel.classList.contains('l11-guided-example'))hideArt();
+ };
  viewer.oncancel=event=>{event.preventDefault();hideArt();};
  document.addEventListener('fullscreenchange',fullscreenChanged);
  let opener=null;
