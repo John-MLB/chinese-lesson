@@ -95,3 +95,18 @@ const {pinStroke,resolve}=require('./ink.js');
  assert.throws(()=>validate(mixed));
 }
 console.log('PASS: one circle follows its character across a column break, frame validation and reload');
+
+// Every language spread must accept the content anchor and normal page blocks.
+{
+ const notes={format:original.format,version:1,lesson:'lesson12',surfaces:{}};
+ const stroke=a=>({tool:'pen',color:'#195fc0',width:3,points:[{a,x:.4,y:.5}]});
+ for(const name of ['recognize','sounds','sentences']){
+  for(const suffix of ['','-2'])notes.surfaces['page:lesson12-'+name+suffix]=['content','b0','b1'].map(stroke);
+ }
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(notes))),notes);
+ const check=(page,a)=>validate({...notes,surfaces:{[page]:[stroke(a)]}});
+ assert.throws(()=>check('page:lesson12-recognize-3','b1'),/頁面名稱/);
+ assert.throws(()=>check('page:lesson12-sounds','unknown'),/座標/);
+ assert.throws(()=>check('page:write','content'),/座標/);
+ assert.throws(()=>validate({...notes,lesson:'lesson11'}),/頁面名稱/);
+}
