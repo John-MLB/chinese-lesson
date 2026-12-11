@@ -18,12 +18,14 @@ window.lesson12Reader = (() => {
   132:{line:1,items:[['workshop','兩個小精靈合力做鞋，老鞋匠夫妻躲在門後觀察。']]},
   133:{line:9,items:[['farewell','小精靈穿上新衣新鞋，開心地跳出店門。']]}
  };
- const cards=new Map([...terms,...idioms].map(({key,word,sound,meaning,example,readings,art,guided},i)=>{
+ const cards=new Map([...terms,...idioms].map(({key,word,sound,meaning,example,readings,art,guided,newExample},i)=>{
   const audio=key||String(i+1).padStart(2,'0');
-  return [word,{word,sound,note:'l12-word-'+word,source:key?null:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages:[
+  const pages=[
    {label:'詞義',headingSound:'ㄘˊ ㄧˋ',text:meaning,reading:readings.meaning,audio:audio+'-meaning'},
-   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:audio+'-example',art,guided}
-  ]}];
+   {label:'例句',headingSound:'ㄌㄧˋ ㄐㄩˋ',text:example,reading:readings.example,audio:audio+'-example',art,guided,holdAfterReading:Boolean(newExample)}
+  ];
+  if(newExample)pages.push({label:'新例句',headingSound:'ㄒㄧㄣ ㄌㄧˋ ㄐㄩˋ',...newExample});
+  return [word,{word,sound,note:'l12-word-'+word,source:key?null:{label:'萌典',url:'https://www.moedict.tw/'+encodeURIComponent(word)},pages}];
  }));
  function sourceCells(page,line){
   const text=lines[page][line-1],readings=sounds[page][line-1].split(' ');

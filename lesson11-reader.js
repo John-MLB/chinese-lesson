@@ -279,8 +279,8 @@ function bind(root,wordCards=cards,audioDir='lesson11-reader-audio',artwork=illu
   audio.onended=()=>{
    if(current!==request || !audio.ended)return;
    finishCaption?.();
-   // The definition recording ends with a pause. Turn the page on its actual end.
-   if(page+1<selected.card.pages.length)showPage(page+1);
+   // Advance after the recording's final pause unless the teacher controls the next page.
+   if(!part.holdAfterReading&&page+1<selected.card.pages.length)showPage(page+1);
    else stop();
   };
   // Reuse the element started by the user's click when the example plays automatically.

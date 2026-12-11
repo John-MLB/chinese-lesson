@@ -200,9 +200,22 @@ test('兩種課文入口都可套用圖像示造句，跨分句的字幕時間�
   const lastPages = lesson12Reader.pages.slice(8).map((_, i) =>
     [...lesson12Reader.render(i + 8).matchAll(/data-l11-word="([^"]+)"/g)].map(match => match[1]));
   assert.deepEqual(lastPages, [[], [], ['手舞足蹈', '蹦蹦跳跳', '內心']]);
-  for (const {example, art, guided} of guidedWords) {
-    assert.equal(guided.preview, example.split('，')[0] + '……');
-    assert.equal(guided.cueMs.length, [...example].length);
+  const addedExamples = lesson12ReaderData.terms.filter(({newExample}) => newExample);
+  assert.deepEqual(addedExamples.map(({word}) => word),
+    ['妻子', '耐心', '皮革', '賣', '雙倍', '謎團', '鐘聲', '敲', '小精靈', '鐵鎚']);
+  for (const {word, example, guided, newExample} of addedExamples) {
+    assert.equal(guided, undefined, word);
+    assert.notEqual(newExample.text, example, word);
+    assert.ok(newExample.text.includes(word), word);
+    assert.equal(newExample.reading.split(' ').length, [...newExample.text.matchAll(/\p{Script=Han}/gu)].length, word);
+  }
+  const guidedExamples = [
+    ...guidedWords.map(({example: text, art, guided}) => ({text, art, guided})),
+    ...addedExamples.map(({newExample}) => newExample)
+  ];
+  for (const {text, art, guided} of guidedExamples) {
+    assert.equal(guided.preview, text.split('，')[0] + '……');
+    assert.equal(guided.cueMs.length, [...text].length);
     assert.ok(guided.cueMs.every((time, i) => Number.isInteger(time) && time > (guided.cueMs[i - 1] ?? 0)));
     for (const clip of [guided.promptAudio, guided.fullAudio]) {
       assert.ok(fs.statSync(path.join(__dirname, 'lesson12-reader-audio', 'hsiaochen', clip + '.mp3')).size > 0);
